@@ -1,8 +1,8 @@
 import { weightKg } from "./progress";
-import { isoWeek, rowTonnage } from "./tonnage";
+import { isoWeek, rowTonnage, workoutDurationMinutes } from "./tonnage";
 
 /** Multi-sheet log report (pure). All values derived from completed log facts at export time; never stored. Weeks are ISO 8601 (Monday start). */
-export type ReportRow = { sets?: number | null; date: string; created_at: string; code: string; exercise_id: string | null; exercise_name: string; gym_id: string | null; workout_id?: string | null; reps: number | null; load: string; reps_unit: string };
+export type ReportRow = { sets?: number | null; date: string; created_at: string; code: string; exercise_id: string | null; exercise_name: string; gym_id: string | null; workout_id?: string | null; reps: number | null; load: string; reps_unit: string; workout?: { completed_at?: string | null } | null };
 type Ex = { id: string; code: string; name: string; category: string; equipment: string };
 type Gym = { id: string; name: string };
 export type Cell = string | number;
@@ -11,7 +11,7 @@ const r1 = (n: number) => Math.round(n * 10) / 10;
 const pct = (a: number, b: number) => (b ? r1((a / b) * 100) : 0);
 const sets = (r: ReportRow) => Math.max(1, r.sets ?? 1);
 const ton = (r: ReportRow) => rowTonnage({ sets: r.sets ?? 1, reps: r.reps, load: r.load, reps_unit: r.reps_unit });
-const minutes = (rs: readonly ReportRow[]) => { const t = rs.map((r) => Date.parse(r.created_at)).filter(Number.isFinite); return t.length > 1 ? Math.round((Math.max(...t) - Math.min(...t)) / 60000) : 0; };
+const minutes = (rs: readonly ReportRow[]) => workoutDurationMinutes(rs);
 const avg = (ns: number[]) => (ns.length ? r1(ns.reduce((a, b) => a + b, 0) / ns.length) : "");
 const group = <T,>(xs: readonly T[], key: (x: T) => string) => { const m = new Map<string, T[]>(); for (const x of xs) { const k = key(x); const a = m.get(k); if (a) a.push(x); else m.set(k, [x]); } return m; };
 /** Monday = 1 … Sunday = 7 (ISO 8601). */

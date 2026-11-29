@@ -25,4 +25,12 @@ describe("log report", () => {
     expect([sq[9], sq[12], sq[13]]).toEqual([50, 10, 900]);
     expect(r.categories[0]).toEqual(["Legs", 2, 66.7, 900, 81.8, 450]);
   });
+  it("uses the shared timed intro, outro and completion calculation", () => {
+    const completed_at = "2026-11-29T10:47:00Z";
+    const intro = { ...row("2026-11-29", "10:15", "e1", ""), reps: 15, reps_unit: "min", workout: { completed_at } };
+    const outro = { ...row("2026-11-29", "10:47", "e2", ""), reps: 5, reps_unit: "min", workout: { completed_at } };
+    const r = buildLogReport([intro, outro], ex, [{ id: "g1", name: "Hemma" }], days);
+    expect(r.workouts[0]?.[7]).toBe(47);
+    expect(r.places[0]?.[4]).toBe(47);
+  });
 });

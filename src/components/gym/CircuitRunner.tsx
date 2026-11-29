@@ -101,10 +101,10 @@ export function CircuitRunner({ workoutId, onClose, onFinished }: { workoutId: s
     if (readOnly) { onClose(); return; }
     if (finished) {
       await finishWorkout(workoutId, true);
-      onFinished?.(workoutId);
       sessionStorage.removeItem(storageKey);
     }
     await Promise.all([refresh(), qc.invalidateQueries({ queryKey: ["accepted-ai-workouts"] })]);
+    if (finished) onFinished?.(workoutId);
     onClose();
   }
   const endWorkout = () => run(async () => {

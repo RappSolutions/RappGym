@@ -16,6 +16,15 @@ describe("summarizeWorkout", () => {
   it("sums tonnage, sets, reps and duration of this workout only", () => {
     expect(s).toMatchObject({ kg: 450, sets: 3, reps: 20, exercises: 2, minutes: 20, kgPerMin: 23 });
   });
+  it("uses actual completion after a timed intro without adding a timed outro twice", () => {
+    const completed_at = "2026-11-29T11:59:06Z";
+    const rows = [
+      row({ created_at: "2026-11-29T11:26:54Z", reps: 15, reps_unit: "min", load: "", workout: { completed_at } }),
+      row({ created_at: "2026-11-29T11:58:41Z" }),
+      row({ created_at: "2026-11-29T11:59:06Z", reps: 5, reps_unit: "min", load: "", workout: { completed_at } }),
+    ];
+    expect(summarizeWorkout("w", rows, cat).minutes).toBe(47);
+  });
   it("averages effort over sets that have one", () => {
     expect(s.avgEffort).toBe(4);
     expect(s.effortCounts).toEqual([0, 0, 1, 0, 1]);

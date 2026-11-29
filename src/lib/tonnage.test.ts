@@ -13,6 +13,26 @@ describe("tonnage", () => {
   it("multiplies grouped rows by sets", () => {
     expect(rowTonnage({ sets: 3, reps: 10, load: "40" })).toBe(1200);
   });
+  it("subtracts a timed intro and uses the actual completion time instead of extending a timed outro", () => {
+    const completed_at = "2026-11-29T11:59:06Z";
+    const s = tonnageSummary([
+      { sets: 1, reps: 15, reps_unit: "min", load: "", created_at: "2026-11-29T11:26:54Z", workout: { completed_at } },
+      { sets: 1, reps: 10, load: "20", created_at: "2026-11-29T11:58:41Z", workout: { completed_at } },
+      { sets: 1, reps: 5, reps_unit: "min", load: "", created_at: "2026-11-29T11:59:06Z", workout: { completed_at } },
+    ]);
+    expect(s.minutes).toBe(47);
+  });
+  it("extends the fallback end by a timed outro when completion time is absent", () => {
+    const s = tonnageSummary([
+      { sets: 1, reps: 15, reps_unit: "min", load: "", created_at: "2026-11-29T11:26:54Z" },
+      { sets: 1, reps: 10, load: "20", created_at: "2026-11-29T11:58:41Z" },
+      { sets: 1, reps: 5, reps_unit: "min", load: "", created_at: "2026-11-29T11:59:06Z" },
+    ]);
+    expect(s.minutes).toBe(52);
+  });
+  it("counts one timed row only once", () => {
+    expect(tonnageSummary([{ sets: 1, reps: 15, reps_unit: "min", load: "", created_at: "2026-11-29T11:26:54Z" }]).minutes).toBe(15);
+  });
 });
 
 import { densityByWorkout, isoWeek, tonnageByDay, tonnageByWeek } from "./tonnage";

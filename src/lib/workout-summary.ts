@@ -1,7 +1,7 @@
 import { weightKg } from "./progress";
 import { rowTonnage, tonnageSummary } from "./tonnage";
 
-type Row = { workout_id: string | null; code: string; sets: number | null; reps: number | null; load: string; reps_unit?: string | null; status?: string; created_at: string; effort?: number | null };
+type Row = { workout_id: string | null; code: string; sets: number | null; reps: number | null; load: string; reps_unit?: string | null; status?: string; created_at: string; effort?: number | null; workout?: { completed_at?: string | null } | null };
 
 export type WorkoutSummary = {
   kg: number; sets: number; reps: number; exercises: number; minutes: number; kgPerMin: number | null;

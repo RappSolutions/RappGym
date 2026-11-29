@@ -11,8 +11,8 @@ export type Workout = Tables<"workouts">;
 /** Log row with its optional workout header (title, circuit, origin). */
 /** Log row with its optional workout header. `code` is the exercise's current code (for lookups);
  * `recorded_code` is the code stored on the row — frozen for completed rows, so history shows what was done. */
-export type LogEntry = LogRow & { workout?: Pick<Workout, "id" | "title" | "created_by" | "is_circuit" | "scheduled_date" | "created_at"> | null };
-const ENTRY_SELECT = "*, workout:workouts(id,title,created_by,is_circuit,scheduled_date,created_at), ex:exercises(code)";
+export type LogEntry = LogRow & { workout?: Pick<Workout, "id" | "title" | "created_by" | "is_circuit" | "scheduled_date" | "created_at" | "completed_at"> | null };
+const ENTRY_SELECT = "*, workout:workouts(id,title,created_by,is_circuit,scheduled_date,created_at,completed_at), ex:exercises(code)";
 
 export const exercisesQuery = queryOptions({
   queryKey: ["exercises"],

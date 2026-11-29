@@ -1,6 +1,6 @@
 import { weightKg } from "./progress";
 
-type Row = { sets: number | null; reps: number | null; load: string; reps_unit?: string | null; status?: string; created_at?: string };
+type Row = { sets?: number | null; reps: number | null; load: string; reps_unit?: string | null; status?: string; created_at?: string; workout?: { completed_at?: string | null } | null };
 
 /** Lifted volume of one log row: sets × reps × kg. Time-based rows and non-numeric loads (bodyweight, band) count as 0. Derived, never stored. */
 export function rowTonnage(r: Row): number {
@@ -9,13 +9,36 @@ export function rowTonnage(r: Row): number {
   return kg && kg > 0 ? Math.max(1, r.sets ?? 1) * r.reps * kg : 0;
 }
 
-/** Summary of completed rows: total kg, sets, minutes between first and last recorded set, kg per minute. */
+function timedRowMs(r: Row): number {
+  const value = r.reps ?? 0;
+  if (value <= 0) return 0;
+  const sets = Math.max(1, r.sets ?? 1);
+  return r.reps_unit === "min" ? value * sets * 60000 : r.reps_unit === "sec" ? value * sets * 1000 : 0;
+}
+
+/** Derived workout duration: subtract the first timed row, then end at completed_at; without completed_at, add the last timed row. A lone timed row is counted once. */
+export function workoutDurationMinutes(rows: readonly Row[]): number {
+  const recorded = rows
+    .filter((r) => (!r.status || r.status === "completed") && Number.isFinite(Date.parse(r.created_at ?? "")))
+    .map((r) => ({ row: r, time: Date.parse(r.created_at ?? "") }))
+    .sort((a, b) => a.time - b.time);
+  if (!recorded.length) return 0;
+  const first = recorded[0]!;
+  const last = recorded[recorded.length - 1]!;
+  const completedTimes = recorded.map((x) => Date.parse(x.row.workout?.completed_at ?? "")).filter(Number.isFinite);
+  const start = first.time - timedRowMs(first.row);
+  const end = completedTimes.length
+    ? Math.max(...completedTimes)
+    : last.time + (recorded.length === 1 ? 0 : timedRowMs(last.row));
+  return Math.max(0, Math.round((end - start) / 60000));
+}
+
+/** Summary of completed rows: total kg, sets, derived workout minutes and kg per minute. */
 export function tonnageSummary(rows: readonly Row[]) {
   const done = rows.filter((r) => !r.status || r.status === "completed");
   const kg = done.reduce((n, r) => n + rowTonnage(r), 0);
   const sets = done.reduce((n, r) => n + Math.max(1, r.sets ?? 1), 0);
-  const times = done.map((r) => (r.created_at ? Date.parse(r.created_at) : NaN)).filter(Number.isFinite);
-  const minutes = times.length > 1 ? Math.round((Math.max(...times) - Math.min(...times)) / 60000) : 0;
+  const minutes = workoutDurationMinutes(done);
   return { kg: Math.round(kg), sets, minutes, kgPerMin: minutes > 0 ? Math.round(kg / minutes) : null };
 }
 
