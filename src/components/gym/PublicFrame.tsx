@@ -24,7 +24,7 @@ export function PublicFrame({ children, subtitle }: { children: ReactNode; subti
         >
           <img src={logo} alt="" className="size-12 shrink-0 sm:size-14" />
           <span className="min-w-0">
-            <span className="block truncate">{site === "marketing" ? "RappGym" : "RappGym.app"}</span>
+            <span className="block truncate">RappGym</span>
             {subtitle && <span className="block truncate text-sm font-normal sm:text-base">{subtitle}</span>}
           </span>
         </Link>
