@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { completedStepKeys, emptyRunnerState, lapMinutes, logSectionHeaders, parseRunnerState, remainingLapMinutes, nextRunnerStep, runnerStepKey } from "./runner-state";
+import { completedStepKeys, emptyRunnerState, lapMinutes, logSectionHeaders, parseRunnerState, remainingLapMinutes, nextRunnerStep, runnerStepKey, getLapProgress } from "./runner-state";
 import { workoutSteps } from "./circuit";
 
 describe("runner recovery", () => {
@@ -49,6 +49,27 @@ describe("out-of-order runner completion", () => {
     const result = transition(7, plan.filter((s) => runnerStepKey(s) !== "2:1").map(runnerStepKey), false, plan);
     expect(result.next && runnerStepKey(result.next)).toBe("2:1");
     expect(result.complete).toBe(false);
+  });
+});
+describe("lap progress", () => {
+  const steps = workoutSteps([
+    ...[1, 2, 3, 4].map((id) => ({ id: String(id), sets: 2, phase: "main" })),
+    { id: "outro", sets: 1, phase: "outro" },
+  ], true);
+  it("treats 0 of 4 as unstarted", () => {
+    expect(getLapProgress(steps, new Set(), "main", 1)).toEqual({ done: 0, total: 4, status: "unstarted" });
+  });
+  it("counts one completed set as partial", () => {
+    expect(getLapProgress(steps, new Set(["2:1"]), "main", 1)).toEqual({ done: 1, total: 4, status: "partial" });
+  });
+  it("counts 3 of 4 despite out-of-order completion and excludes other laps and phases", () => {
+    expect(getLapProgress(steps, new Set(["1:1", "3:1", "4:1", "2:2", "outro:1"]), "main", 1)).toEqual({ done: 3, total: 4, status: "partial" });
+  });
+  it("treats 4 of 4 as completed", () => {
+    expect(getLapProgress(steps, new Set(["1:1", "2:1", "3:1", "4:1"]), "main", 1)).toEqual({ done: 4, total: 4, status: "completed" });
+  });
+  it("never treats an empty lap as completed", () => {
+    expect(getLapProgress(steps, new Set(steps.map(runnerStepKey)), "main", 3)).toEqual({ done: 0, total: 0, status: "unstarted" });
   });
 });
 describe("lap timing", () => {

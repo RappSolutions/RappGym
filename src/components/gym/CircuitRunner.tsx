@@ -19,7 +19,7 @@ import { categoriesOf, categoryToken, exercisesQuery, lastByCode, logQuery, sugg
 import { gymEquipmentQuery, exercisesAtLocation } from "@/lib/exercise-locations";
 import { adjustLoad, defaultPlannedSets, workoutSteps, PHASES, type Phase } from "@/lib/circuit";
 import { addPlannedExercise, finishWorkout, applyPlacement, orderedRows, removePlannedRow } from "@/lib/workout-edit";
-import { emptyRunnerState, parseRunnerState, lapMinutes, remainingLapMinutes, completedStepKeys, nextRunnerStep, type RunnerState } from "@/lib/runner-state";
+import { emptyRunnerState, parseRunnerState, lapMinutes, remainingLapMinutes, completedStepKeys, nextRunnerStep, getLapProgress, type RunnerState } from "@/lib/runner-state";
 import { AdminExerciseEdit } from "@/components/gym/AdminExerciseEdit";
 import { repsUnit } from "@/lib/reps-unit";
 import { SortablePlan } from "@/components/gym/SortablePlan";
@@ -204,7 +204,11 @@ export function CircuitRunner({ workoutId, onClose, onFinished }: { workoutId: s
                 {phases.length > 1 && phases.map((ph) => <Button key={ph} variant={step?.phase === ph ? "secondary" : "ghost"} size="sm" className="px-2" aria-pressed={step?.phase === ph} onClick={() => jumpPhase(ph)}>{phaseDone(ph) && step?.phase !== ph ? "✓ " : ""}{t(`phase.${ph}`)}</Button>)}
               </div>
               {circuit && lapNos.length > 1 && <select className="h-8 shrink-0 rounded-md border border-input bg-background px-2 text-xs" aria-label={t("circuitRunner.laps")} value={String(step?.lap)} onChange={(event) => { const first = allSteps.find((s) => s.phase === step?.phase && s.lap === Number(event.target.value)); if (first) setCursor(keyOf(first)); }}>
-                {lapNos.map((lap) => <option key={lap} value={String(lap)}>{t("circuitRunner.lap", { v0: lap, laps })}</option>)}
+                {lapNos.map((lap) => {
+                  const progress = getLapProgress(allSteps, doneKeys, step?.phase ?? "main", lap);
+                  const suffix = progress.status === "completed" ? " ✓" : progress.status === "partial" ? ` (${progress.done}/${progress.total})` : "";
+                  return <option key={lap} value={String(lap)}>{t("circuitRunner.lap", { v0: lap, laps })}{suffix}</option>;
+                })}
               </select>}
             </div>
             {total > 0 && <div className="flex gap-1.5 overflow-x-auto px-1.5 py-1.5" aria-label={t("circuitRunner.exercisesInWorkout")}>

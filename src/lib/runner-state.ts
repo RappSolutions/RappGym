@@ -19,6 +19,15 @@ export function lapMinutes(start: number | null, end: number): number | null {
 }
 export const runnerStepKey = <T extends { id: string }>(step: Step<T>): string => `${step.row.id}:${step.set}`;
 
+/** Count completed set identities within one phase and lap, without changing recorded facts. */
+export function getLapProgress<T extends { id: string }>(steps: readonly Step<T>[], done: ReadonlySet<string>, phase: Phase, lap: number) {
+  const inLap = steps.filter((s) => s.phase === phase && s.lap === lap);
+  const completed = inLap.filter((s) => done.has(runnerStepKey(s))).length;
+  const total = inLap.length;
+  const status = completed === 0 ? "unstarted" : completed === total ? "completed" : "partial";
+  return { done: completed, total, status };
+}
+
 /** Resolve remaining work within lap, then phase, then workout; completed facts alone close a scope. */
 export function nextRunnerStep<T extends { id: string }>(steps: readonly Step<T>[], current: Step<T>, done: ReadonlySet<string>, circuit: boolean) {
   const remaining = steps.filter((s) => !done.has(runnerStepKey(s)));
