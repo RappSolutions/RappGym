@@ -10,9 +10,14 @@ import { authProviders, type AuthProvider } from "@/lib/auth-providers";
 import rappgymLogo from "@/assets/RappGym_1024.png";
 import rappSolutionsLogo from "@/assets/RappSolutionsAB_200x112.png";
 import { StartupSplash } from "@/components/gym/StartupSplash";
+import { MarketingHome } from "@/components/gym/MarketingHome";
+import { publicHead } from "@/lib/public-head";
 
 export const Route = createFileRoute("/")({
-  head: () => ({
+  head: ({ match }) =>
+    match.context.site === "marketing"
+      ? publicHead("Your workout diary", "Log sets in seconds, train circuits anywhere and see real progress. RappGym keeps up with you.")
+      : {
     meta: [
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },
@@ -24,11 +29,16 @@ export const Route = createFileRoute("/")({
         content: "Your workout diary and exercise bank. Sign in with Google or Microsoft.",
       },
     ],
-  }),
+  },
   component: Index,
 });
 
 function Index() {
+  const { site } = Route.useRouteContext();
+  return site === "marketing" ? <MarketingHome /> : <SignIn />;
+}
+
+function SignIn() {
   const { t } = useLanguage();
   const navigate = useNavigate();
   const [authError, setAuthError] = useState<AuthCallbackError | null>(null);

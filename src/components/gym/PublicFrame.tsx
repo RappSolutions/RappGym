@@ -1,13 +1,25 @@
-import { Link } from "@tanstack/react-router";
+import { Link, useRouteContext } from "@tanstack/react-router";
+import { APP_ORIGIN } from "@/lib/site-host";
 import type { ReactNode } from "react";
 import logo from "@/assets/RappGym_1024.png";
 import { Button } from "@/components/ui/button";
+/** "/" is the marketing landing on rappgym.com, so app entry links go to the app origin there. */
+export function AppEntryLink({ children, className }: { children: ReactNode; className?: string }) {
+  const { site } = useRouteContext({ from: "__root__" });
+  return site === "marketing" ? (
+    <a href={APP_ORIGIN} className={className}>{children}</a>
+  ) : (
+    <Link to="/" className={className}>{children}</Link>
+  );
+}
+
 export function PublicFrame({ children, subtitle }: { children: ReactNode; subtitle?: string }) {
+  const { site } = useRouteContext({ from: "__root__" });
   return (
     <div lang="en" className="app-sheet mx-auto min-h-screen max-w-4xl">
       <header className="app-masthead flex items-center justify-between gap-3 px-4 py-4 sm:px-6">
         <Link
-          to="/about"
+          to={site === "marketing" ? "/" : "/about"}
           className="brand-wordmark flex min-w-0 items-center gap-3 font-display text-2xl font-bold sm:text-3xl"
         >
           <img src={logo} alt="" className="size-12 shrink-0 sm:size-14" />
@@ -21,7 +33,7 @@ export function PublicFrame({ children, subtitle }: { children: ReactNode; subti
           size="sm"
           className="shrink-0 border border-primary-foreground/50 bg-brand-royal text-primary-foreground hover:bg-brand-blue hover:text-primary-foreground"
         >
-          <Link to="/">Open app</Link>
+          <AppEntryLink>Open app</AppEntryLink>
         </Button>
       </header>
       <nav

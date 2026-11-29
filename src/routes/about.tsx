@@ -1,5 +1,5 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
-import { PublicFrame } from "@/components/gym/PublicFrame";
+import { AppEntryLink, PublicFrame } from "@/components/gym/PublicFrame";
 import { Button } from "@/components/ui/button";
 import { publicHead } from "@/lib/public-head";
 import logo from "@/assets/RappGym_1024.png";
@@ -30,7 +30,7 @@ function About() {
         </p>
         <div className="mt-5 flex justify-center gap-3">
           <Button asChild>
-            <Link to="/">Start training</Link>
+            <AppEntryLink>Start training</AppEntryLink>
           </Button>
           <Button asChild variant="outline">
             <Link to="/exercises">Browse exercises</Link>

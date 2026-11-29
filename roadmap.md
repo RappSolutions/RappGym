@@ -1,4 +1,5 @@
 # Roadmap
+- [x] rappgym.com marketing landing at "/" via hostname routing, rappgym.app keeps sign-in; Playwright verified both hosts (SSR + client) on mobile/desktop. Owner step: unset rappgym.app as primary domain so rappgym.com is not redirected.
 - [x] Derive workout duration with timed intro/outro and completed_at consistently in Log, summary, statistics and Excel; signed-in mobile Playwright verified 47/52 minutes and Excel, test data removed, 286 tests passed.
 - [x] Correct out-of-order runner completion and remove strike/skip shortcuts; signed-in Playwright verified 1 → 3 → 4 → 2, earlier-lap/phase gaps, with/without outro, persisted sets and final summary on mobile/desktop; test rows removed, 276 tests passed.
 - [x] Rebuild admin user overview as a dense sortable desktop table and compact mobile cards, with direct read-only Inspect action, consolidated actions and current-month AI counts (Lean).
