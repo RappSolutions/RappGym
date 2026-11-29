@@ -24,7 +24,7 @@ export function PublicFrame({ children, subtitle }: { children: ReactNode; subti
         >
           <img src={logo} alt="" className="size-12 shrink-0 sm:size-14" />
           <span className="min-w-0">
-            <span className="block truncate">RappGym</span>
+            <span className="block truncate">{site === "marketing" ? "RappGym" : "RappGym.app"}</span>
             {subtitle && <span className="block truncate text-sm font-normal sm:text-base">{subtitle}</span>}
           </span>
         </Link>
@@ -40,7 +40,7 @@ export function PublicFrame({ children, subtitle }: { children: ReactNode; subti
         aria-label="RappGym"
         className="flex flex-wrap gap-x-5 gap-y-2 border-b px-4 py-3 text-sm"
       >
-        <Link to="/about">Meet RappGym</Link>
+        <Link to={site === "marketing" ? "/" : "/about"}>Home</Link>
         <Link to="/features">Features</Link>
         <Link to="/exercises">Exercises</Link>
         <Link to="/membership">Supporter</Link>

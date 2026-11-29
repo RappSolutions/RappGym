@@ -68,7 +68,7 @@ function AppFrame() {
         >
           <img src={logo} alt="" className="size-12 shrink-0 sm:size-14" />
           <span className="min-w-0">
-            <span className="block truncate text-2xl sm:text-3xl">RappGym</span>
+            <span className="block truncate text-2xl sm:text-3xl">RappGym.app</span>
             {page && <span className="block truncate text-sm font-normal sm:text-base">{page}</span>}
           </span>
         </Link>
