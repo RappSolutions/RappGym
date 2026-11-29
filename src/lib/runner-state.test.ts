@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { completedStepKeys, emptyRunnerState, lapMinutes, logSectionHeaders, parseRunnerState, remainingLapMinutes } from "./runner-state";
+import { completedStepKeys, emptyRunnerState, lapMinutes, logSectionHeaders, parseRunnerState, remainingLapMinutes, nextRunnerStep, runnerStepKey } from "./runner-state";
 import { workoutSteps } from "./circuit";
 
 describe("runner recovery", () => {
@@ -8,6 +8,48 @@ describe("runner recovery", () => {
     expect(parseRunnerState(JSON.stringify(state))).toEqual(state);
   });
   it("ignores malformed storage", () => expect(parseRunnerState("broken")).toEqual(emptyRunnerState()));
+});
+describe("out-of-order runner completion", () => {
+  const rows = [1, 2, 3, 4].map((id) => ({ id: String(id), sets: 2, phase: "main" }));
+  const steps = workoutSteps(rows, true);
+  function transition(index: number, keys: string[], circuit = true, plan = steps) {
+    const current = plan[index];
+    if (!current) throw new Error("Missing test step");
+    return nextRunnerStep(plan, current, new Set(keys), circuit);
+  }
+  it("1 → 3 → 4 returns to 2 without announcing lap completion", () => {
+    const result = transition(3, ["1:1", "3:1", "4:1"]);
+    expect(result.next && runnerStepKey(result.next)).toBe("2:1");
+    expect(result.lapComplete).toBe(false);
+  });
+  it("announces lap completion only after 2 is also completed", () => {
+    const result = transition(1, ["1:1", "2:1", "3:1", "4:1"]);
+    expect(result.lapComplete).toBe(true);
+    expect(result.next && runnerStepKey(result.next)).toBe("1:2");
+    expect(result.complete).toBe(false);
+  });
+  it("returns to a missing set in an earlier lap before leaving the phase", () => {
+    const result = transition(7, steps.filter((s) => runnerStepKey(s) !== "2:1").map(runnerStepKey));
+    expect(result.next && runnerStepKey(result.next)).toBe("2:1");
+    expect(result.phaseComplete).toBe(false);
+    expect(result.complete).toBe(false);
+  });
+  it("cannot finish outro while an earlier phase contains unfinished work", () => {
+    const plan = workoutSteps([...rows, { id: "outro", sets: 1, phase: "outro" }], true);
+    const result = transition(8, plan.filter((s) => runnerStepKey(s) !== "2:1").map(runnerStepKey), true, plan);
+    expect(result.next && runnerStepKey(result.next)).toBe("2:1");
+    expect(result.complete).toBe(false);
+  });
+  it("finishes without outro only when every set in every lap is completed", () => {
+    expect(transition(7, steps.map(runnerStepKey)).complete).toBe(true);
+    expect(transition(7, steps.map(runnerStepKey)).next).toBeNull();
+  });
+  it("linear mode also returns to earlier unfinished sets", () => {
+    const plan = workoutSteps(rows, false);
+    const result = transition(7, plan.filter((s) => runnerStepKey(s) !== "2:1").map(runnerStepKey), false, plan);
+    expect(result.next && runnerStepKey(result.next)).toBe("2:1");
+    expect(result.complete).toBe(false);
+  });
 });
 describe("lap timing", () => {
   it("includes exercise one, from actual lap start to completion", () => expect(lapMinutes(0, 660000)).toBe(11));

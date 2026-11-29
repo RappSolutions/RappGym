@@ -17,6 +17,18 @@ export function parseRunnerState(raw: string | null): RunnerState {
 export function lapMinutes(start: number | null, end: number): number | null {
   return start !== null && end >= start ? (end - start) / 60000 : null;
 }
+export const runnerStepKey = <T extends { id: string }>(step: Step<T>): string => `${step.row.id}:${step.set}`;
+
+/** Resolve remaining work within lap, then phase, then workout; completed facts alone close a scope. */
+export function nextRunnerStep<T extends { id: string }>(steps: readonly Step<T>[], current: Step<T>, done: ReadonlySet<string>, circuit: boolean) {
+  const remaining = steps.filter((s) => !done.has(runnerStepKey(s)));
+  const index = steps.indexOf(current);
+  const inPhase = remaining.filter((s) => s.phase === current.phase);
+  const inLap = inPhase.filter((s) => s.lap === current.lap);
+  const scope = circuit && inLap.length ? inLap : inPhase.length ? inPhase : remaining;
+  const next = scope.find((s) => steps.indexOf(s) > index) ?? scope[0] ?? null;
+  return { next, lapComplete: inLap.length === 0, phaseComplete: inPhase.length === 0, complete: steps.length > 0 && remaining.length === 0 };
+}
 /** Only extrapolate comparable remaining laps in the same phase; add one minute of rest per upcoming lap. */
 export function remainingLapMinutes(durations: readonly number[], remainingLaps: number, spontaneous: boolean): number | null {
   if (spontaneous || !durations.length || remainingLaps <= 0) return null;

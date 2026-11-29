@@ -8,7 +8,7 @@ import { RatingPicker } from "@/components/gym/RatingPicker";
 import { ExercisePickList } from "@/components/gym/ExercisePickList";
 import { EffortRuler } from "@/components/gym/EffortRuler";
 import { DEFAULT_EFFORT, effortPhrase, type Effort } from "@/lib/effort";
-import { Minus, Plus, Check, SkipForward, ListOrdered, Trash2, Undo2, Octagon, Settings, Redo2 } from "lucide-react";
+import { Minus, Plus, Check, ListOrdered, Trash2, Undo2, Settings } from "lucide-react";
 import { toast } from "sonner";
 import { Drawer, DrawerContent, DrawerHeader, DrawerTitle, DrawerDescription } from "@/components/ui/drawer";
 import { Button } from "@/components/ui/button";
@@ -17,9 +17,9 @@ import { supabase } from "@/integrations/supabase/client";
 import { useLanguage } from "@/lib/i18n";
 import { categoriesOf, categoryToken, exercisesQuery, lastByCode, logQuery, suggestionsQuery, todayISO } from "@/lib/gym";
 import { gymEquipmentQuery, exercisesAtLocation } from "@/lib/exercise-locations";
-import { adjustLoad, defaultPlannedSets, groupByPhase, workoutSteps, PHASES, type Phase } from "@/lib/circuit";
-import { addPlannedExercise, finishWorkout, applyPlacement, orderedRows, removePlannedRow, updatePlannedRow } from "@/lib/workout-edit";
-import { emptyRunnerState, parseRunnerState, lapMinutes, remainingLapMinutes, completedStepKeys, type RunnerState } from "@/lib/runner-state";
+import { adjustLoad, defaultPlannedSets, workoutSteps, PHASES, type Phase } from "@/lib/circuit";
+import { addPlannedExercise, finishWorkout, applyPlacement, orderedRows, removePlannedRow } from "@/lib/workout-edit";
+import { emptyRunnerState, parseRunnerState, lapMinutes, remainingLapMinutes, completedStepKeys, nextRunnerStep, type RunnerState } from "@/lib/runner-state";
 import { AdminExerciseEdit } from "@/components/gym/AdminExerciseEdit";
 import { repsUnit } from "@/lib/reps-unit";
 import { SortablePlan } from "@/components/gym/SortablePlan";
@@ -57,8 +57,7 @@ export function CircuitRunner({ workoutId, onClose, onFinished }: { workoutId: s
   const storageKey = `rappgym-run:${view?.actorId}:${view?.userId}:${workoutId}`;
   useEffect(() => { setRuntime(parseRunnerState(sessionStorage.getItem(storageKey))); setRestored(true); }, [storageKey]);
   useEffect(() => { if (restored) sessionStorage.setItem(storageKey, JSON.stringify(runtime)); }, [runtime, restored, storageKey]);
-  const skipped = useMemo(() => new Set(runtime.skipped), [runtime.skipped]);
-  const steps = useMemo(() => allSteps.filter((s) => !doneKeys.has(`${s.row.id}:${s.set}`) && !skipped.has(`${s.row.id}:${s.set}`)), [allSteps, doneKeys, skipped]);
+  const steps = useMemo(() => allSteps.filter((s) => !doneKeys.has(`${s.row.id}:${s.set}`)), [allSteps, doneKeys]);
   const keyOf = (s: { row: { id: string }; set: number }) => `${s.row.id}:${s.set}`;
   const { cursor, fromIdx } = runtime;
   const setCursor = (cursor: string | null) => setRuntime((v) => ({ ...v, cursor, pause: null }));
@@ -66,7 +65,6 @@ export function CircuitRunner({ workoutId, onClose, onFinished }: { workoutId: s
   const step = (cursor ? allSteps.find((s) => keyOf(s) === cursor) : undefined)
     ?? allSteps.find((s, i) => i > fromIdx && remainingKeys.has(keyOf(s))) ?? steps[0];
   const stepIdx = step ? allSteps.findIndex((s) => keyOf(s) === keyOf(step)) : -1;
-  const advance = () => setRuntime((v) => ({ ...v, cursor: null, fromIdx: stepIdx }));
   const jumpPhase = (ph: Phase) => setRuntime((v) => ({ ...v, cursor: null, fromIdx: allSteps.findIndex((s) => s.phase === ph) - 1, pause: null }));
   const total = allSteps.length;
   const doneCount = doneKeys.size;
@@ -133,24 +131,14 @@ export function CircuitRunner({ workoutId, onClose, onFinished }: { workoutId: s
     if (!step || !r || doneKeys.has(keyOf(step))) return;
     const endedAt = Date.now();
     const { error } = await supabase.from("log_entries").insert({ code: r.code, exercise_id: r.exercise_id, sets: 1, reps: rep, load, date: todayISO(), gym_id: r.gym_id, status: "completed", workout_id: workoutId, phase: step.phase, lap: circuit ? step.lap : null, set_number: step.set, note: step.set === 1 ? r.note : null, effort });
-    setEffort(DEFAULT_EFFORT);
     if (error) throw error;
-    advance();
-    const next = steps.find((s) => allSteps.indexOf(s) > stepIdx);
-    const isLast = steps.every((s) => keyOf(s) === keyOf(step));
-    if (circuit && !isLast && (!next || next.phase !== step.phase || next.lap !== step.lap)) {
-      const minutes = lapMinutes(runtime.lapStartedAt, endedAt);
-      setRuntime((v) => ({ ...v, pause: { phase: step.phase, lap: step.lap, endedAt, minutes }, durations: minutes === null ? v.durations : [...v.durations, minutes] }));
-    }
+    setEffort(DEFAULT_EFFORT);
+    const result = nextRunnerStep(allSteps, step, new Set([...doneKeys, keyOf(step)]), circuit);
+    const minutes = lapMinutes(runtime.lapStartedAt, endedAt);
     await refresh();
-  });
-
-  const strikeSet = () => run(async () => {
-    if (!r || !await confirmDialog(t("circuitRunner.strikeConfirm"))) return;
-    if (r.sets <= 1) await removePlannedRow(r.id);
-    else await updatePlannedRow(r.id, { sets: r.sets - 1, reps: r.reps ?? 0, load: r.load, note: r.note });
-    setRuntime((v) => ({ ...v, cursor: null }));
-    await refresh();
+    setRuntime((v) => ({ ...v, cursor: result.next ? keyOf(result.next) : null, fromIdx: stepIdx, skipped: [],
+      pause: circuit && result.lapComplete && !result.complete ? { phase: step.phase, lap: step.lap, endedAt, minutes } : null,
+      durations: circuit && result.lapComplete && minutes !== null ? [...v.durations, minutes] : v.durations }));
   });
 
   const undo = () => run(async () => {
@@ -183,8 +171,8 @@ export function CircuitRunner({ workoutId, onClose, onFinished }: { workoutId: s
   const nameByCode = useMemo(() => { const m = new Map<string, string>(); for (const e of allExercises) m.set(e.code, localize(e).name); return m; }, [allExercises, localize]);
   const lapNos = [...new Set(allSteps.filter((s) => s.phase === step?.phase).map((s) => s.lap))];
   const visibleSteps = allSteps.filter((s) => s.phase === step?.phase && (!circuit || s.lap === step.lap));
-  const complete = total > 0 && steps.length === 0 && !cursor && !adding;
-  const pause = complete ? null : runtime.pause;
+  const complete = total > 0 && allSteps.every((s) => doneKeys.has(keyOf(s))) && !cursor && !adding;
+  const pause = !complete && runtime.pause && allSteps.filter((s) => s.phase === runtime.pause?.phase && s.lap === runtime.pause?.lap).every((s) => doneKeys.has(keyOf(s))) ? runtime.pause : null;
   const effortPhrases = t("effort.fun", { returnObjects: true }) as Record<Effort, string[]>;
   const effortButtonText = effortPhrase(step ? keyOf(step) : workoutId, effort, effortPhrases[effort], t(`effort.l${effort}`));
   const pausedLaps = Math.max(1, ...allSteps.filter((s) => s.phase === pause?.phase).map((s) => s.lap));
@@ -223,9 +211,8 @@ export function CircuitRunner({ workoutId, onClose, onFinished }: { workoutId: s
               {visibleSteps.map((s) => {
                 const isDone = doneKeys.has(keyOf(s));
                 const isCurrent = step && keyOf(s) === keyOf(step);
-                const isSkipped = !isDone && skipped.has(keyOf(s));
                 const name = nameByCode.get(s.row.code) ?? s.row.code;
-                return <Button variant="outline" size="sm" ref={isCurrent ? activeBlip : undefined} key={keyOf(s)} aria-label={`${name} · ${s.row.code} · ${s.lap}`} aria-current={isCurrent ? "step" : undefined} title={`${s.row.code} · ${name}`} onClick={() => setCursor(keyOf(s))} data-category={catOf(s.row.code)} className={`category-theme relative min-w-10 shrink-0 border-category-ink bg-category-fill px-2 text-category-on-fill ${isCurrent ? "ring-2 ring-foreground" : isDone || isSkipped ? "" : "opacity-60"}`}>{s.row.code}{isDone ? <Check aria-hidden className="absolute -right-1 -top-1 size-3.5 rounded-full bg-background p-0.5 text-foreground" /> : isSkipped ? <Redo2 aria-hidden className="absolute -right-1 -top-1 size-3.5 rounded-full bg-background p-0.5 text-foreground" /> : null}{!circuit && s.row.sets > 1 ? ` · ${s.set}` : ""}</Button>;
+                return <Button variant="outline" size="sm" ref={isCurrent ? activeBlip : undefined} key={keyOf(s)} aria-label={`${name} · ${s.row.code} · ${s.lap}`} aria-current={isCurrent ? "step" : undefined} title={`${s.row.code} · ${name}`} onClick={() => setCursor(keyOf(s))} data-category={catOf(s.row.code)} className={`category-theme relative min-w-10 shrink-0 border-category-ink bg-category-fill px-2 text-category-on-fill ${isCurrent ? "ring-2 ring-foreground" : isDone ? "" : "opacity-60"}`}>{s.row.code}{isDone ? <Check aria-hidden className="absolute -right-1 -top-1 size-3.5 rounded-full bg-background p-0.5 text-foreground" /> : null}{!circuit && s.row.sets > 1 ? ` · ${s.set}` : ""}</Button>;
               })}
             </div>}
           </DrawerHeader>
@@ -270,11 +257,9 @@ export function CircuitRunner({ workoutId, onClose, onFinished }: { workoutId: s
             {step && doneKeys.has(keyOf(step)) ? <div className="flex items-center gap-2 rounded-lg border px-3 py-2">
               <Check className="size-5 text-primary" /><span className="flex-1 font-semibold">{t("circuitRunner.doneResult", { reps: stepEntry?.reps ?? "", load: stepEntry?.load ? ` @ ${stepEntry.load} kg` : "" })}</span>
               {stepEntry && <Button variant="outline" size="sm" disabled={readOnly || busy} onClick={() => void undoStep()}><Undo2 className="size-4" />{t("circuitRunner.undoSet")}</Button>}
-            </div> : <div className="space-y-2"><EffortRuler value={effort} onChange={setEffort} disabled={readOnly || busy} /><div className="flex flex-wrap gap-2">
-              <Button variant="outline" size="icon" className="h-12 w-12 shrink-0 text-destructive" title={t("circuitRunner.strikeSet")} aria-label={t("circuitRunner.strikeSet")} disabled={readOnly || busy} onClick={() => void strikeSet()}><Octagon className="size-5" /></Button>
-              <Button variant="outline" className="h-12" title={t("circuitRunner.goNext")} disabled={readOnly || busy} onClick={() => { if (step) setRuntime((v) => ({ ...v, skipped: [...new Set([...v.skipped, keyOf(step)])], cursor: null, fromIdx: stepIdx })); }}><SkipForward className="size-4" />{t("circuitRunner.moveOn")}</Button>
-              <Button className="h-12 min-w-0 flex-1 whitespace-normal text-base leading-tight" disabled={readOnly || busy} onClick={() => void logStep()}><Check /><span>{t("circuitRunner.done")} – {effortButtonText}</span></Button>
-            </div></div>}
+            </div> : <div className="space-y-2"><EffortRuler value={effort} onChange={setEffort} disabled={readOnly || busy} />
+              <Button className="h-12 w-full min-w-0 whitespace-normal text-base leading-tight" disabled={readOnly || busy} onClick={() => void logStep()}><Check /><span>{t("circuitRunner.done")} – {effortButtonText}</span></Button>
+            </div>}
           </div>}
           {complete && <section className="space-y-4 border-y py-8 text-center" aria-live="polite">
             <FinishFlag className="mx-auto size-12 text-primary" />
