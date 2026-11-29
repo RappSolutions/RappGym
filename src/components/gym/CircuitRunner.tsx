@@ -8,7 +8,7 @@ import { RatingPicker } from "@/components/gym/RatingPicker";
 import { ExercisePickList } from "@/components/gym/ExercisePickList";
 import { EffortRuler } from "@/components/gym/EffortRuler";
 import { DEFAULT_EFFORT, effortPhrase, type Effort } from "@/lib/effort";
-import { Minus, Plus, Check, ListOrdered, Trash2, Undo2, Settings } from "lucide-react";
+import { Minus, Plus, Check, ListOrdered, Trash2, Undo2, Settings, ChevronDown } from "lucide-react";
 import { toast } from "sonner";
 import { Drawer, DrawerContent, DrawerHeader, DrawerTitle, DrawerDescription } from "@/components/ui/drawer";
 import { Button } from "@/components/ui/button";
@@ -203,13 +203,22 @@ export function CircuitRunner({ workoutId, onClose, onFinished }: { workoutId: s
               <div className="flex min-w-0 items-center gap-1 text-xs" aria-label={t("phase.phases")}>
                 {phases.length > 1 && phases.map((ph) => <Button key={ph} variant={step?.phase === ph ? "secondary" : "ghost"} size="sm" className="px-2" aria-pressed={step?.phase === ph} onClick={() => jumpPhase(ph)}>{phaseDone(ph) && step?.phase !== ph ? "✓ " : ""}{t(`phase.${ph}`)}</Button>)}
               </div>
-              {circuit && lapNos.length > 1 && <select className="h-8 shrink-0 rounded-md border border-input bg-background px-2 text-xs" aria-label={t("circuitRunner.laps")} value={String(step?.lap)} onChange={(event) => { const first = allSteps.find((s) => s.phase === step?.phase && s.lap === Number(event.target.value)); if (first) setCursor(keyOf(first)); }}>
-                {lapNos.map((lap) => {
-                  const progress = getLapProgress(allSteps, doneKeys, step?.phase ?? "main", lap);
-                  const suffix = progress.status === "completed" ? " ✓" : progress.status === "partial" ? ` (${progress.done}/${progress.total})` : "";
-                  return <option key={lap} value={String(lap)}>{t("circuitRunner.lap", { v0: lap, laps })}{suffix}</option>;
-                })}
-              </select>}
+              {circuit && lapNos.length > 1 && <DropdownMenu>
+                <DropdownMenuTrigger asChild>
+                  <Button variant="outline" size="sm" className="h-8 shrink-0 gap-1 px-2 text-xs" aria-label={t("circuitRunner.laps")}>
+                    {t("circuitRunner.lap", { v0: step?.lap ?? 1, laps })}<ChevronDown className="size-3.5" aria-hidden />
+                  </Button>
+                </DropdownMenuTrigger>
+                <DropdownMenuContent align="end">
+                  {lapNos.map((lap) => {
+                    const progress = getLapProgress(allSteps, doneKeys, step?.phase ?? "main", lap);
+                    const suffix = progress.status === "completed" ? " ✓" : progress.status === "partial" ? ` (${progress.done}/${progress.total})` : "";
+                    return <DropdownMenuItem key={lap} onSelect={() => { const first = allSteps.find((s) => s.phase === step?.phase && s.lap === lap); if (first) setCursor(keyOf(first)); }}>
+                      {t("circuitRunner.lap", { v0: lap, laps })}{suffix}
+                    </DropdownMenuItem>;
+                  })}
+                </DropdownMenuContent>
+              </DropdownMenu>}
             </div>
             {total > 0 && <div className="flex gap-1.5 overflow-x-auto px-1.5 py-1.5" aria-label={t("circuitRunner.exercisesInWorkout")}>
               {visibleSteps.map((s) => {
