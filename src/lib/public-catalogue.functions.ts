@@ -29,7 +29,7 @@ export const getPublicCatalogue = createServerFn({ method: "GET" }).handler(asyn
           if (!ref.startsWith("storage:")) return ref.startsWith("https://") ? ref : null;
           const signed = await client.storage
             .from("exercise-images")
-            .createSignedUrl(ref.slice(8), 3600);
+            .createSignedUrl(ref.slice(8), 300);
           if (!signed.data) return null;
           return signed.data.signedUrl.replace(url, import.meta.env["VITE_SUPABASE_URL"]);
         }),

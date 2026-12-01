@@ -1,5 +1,5 @@
+import { APP_ORIGIN } from "@/lib/site-host";
 import { createServerFn } from "@tanstack/react-start";
-import { getRequest } from "@tanstack/react-start/server";
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
 import { assertUserViewWritable } from "@/lib/user-view-guard";
 import { z } from "zod";
@@ -83,7 +83,7 @@ export const startCheckout = createServerFn({ method: "POST" })
         .upsert({ user_id: context.userId, stripe_customer_id: customerId });
       if (saved.error) throw new Error("Billing identity could not be saved");
     }
-    const origin = new URL(getRequest().url).origin;
+    const origin = APP_ORIGIN;
     const session = await stripe.checkout.sessions.create(
       {
         customer: customerId,
@@ -114,7 +114,7 @@ export const openBillingPortal = createServerFn({ method: "POST" })
     const { stripeClient } = await import("@/lib/billing.server");
     const portal = await stripeClient().billingPortal.sessions.create({
       customer: account.data.stripe_customer_id,
-      return_url: `${new URL(getRequest().url).origin}/settings`,
+      return_url: `${APP_ORIGIN}/settings`,
     });
     return { url: portal.url };
   });

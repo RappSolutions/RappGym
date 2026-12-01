@@ -365,6 +365,13 @@
       "when": 1795811026556,
       "tag": "0051_avatars_policies",
       "breakpoints": true
+    },
+    {
+      "idx": 52,
+      "version": "7",
+      "when": 1796138845442,
+      "tag": "0052_lock_ai_history_and_exercise_locations",
+      "breakpoints": true
     }
   ]
 }

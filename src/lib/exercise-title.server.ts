@@ -74,7 +74,7 @@ export async function fetchExerciseTitle(input: string): Promise<string | null> 
 }
 
 /** YouTube adds creator and the public meta description; other pages only give a title. */
-export async function fetchExerciseDetails(input: string): Promise<{ title: string | null; description: string | null }> {
+export async function fetchExerciseDetails(input: string, allowAnyHost = true): Promise<{ title: string | null; description: string | null }> {
   const none = { title: null, description: null };
   try {
     const parsed = exerciseNameUrl(input);
@@ -96,6 +96,7 @@ export async function fetchExerciseDetails(input: string): Promise<{ title: stri
       const description = [author ? `Video: ${author}` : null, summary].filter(Boolean).join("\n") || null;
       return { title, description };
     }
+    if (!allowAnyHost) return none;
     let url = new URL(parsed);
     for (let redirects = 0; redirects <= 3; redirects++) {
       await validateDestination(url, signal);
