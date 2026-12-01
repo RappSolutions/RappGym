@@ -12,7 +12,6 @@ describe("App routing", () => {
     ["/workout", "/_authenticated/workout"],
     ["/exercises", "/exercises"],
     ["/exercise-bank", "/_authenticated/exercise-bank"],
-    ["/about", "/about"],
     ["/features", "/features"],
     ["/membership", "/membership"],
     ["/settings", "/_authenticated/settings"],

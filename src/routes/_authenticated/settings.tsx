@@ -1,10 +1,10 @@
 import { createFileRoute } from "@tanstack/react-router";
-import { ExerciseManager } from "@/components/gym/ExerciseManager";
-import { UsersManager } from "@/components/gym/UsersManager";
-import { AiUsageManager } from "@/components/gym/AiUsageManager";
-import { RefsManager } from "@/components/gym/RefsManager";
-import { SettingsBlock } from "@/components/gym/SettingsBlock";
-import { LocationsManager } from "@/components/gym/LocationsManager";
+import { ExerciseManager } from "@/components/exercises/ExerciseManager";
+import { UsersManager } from "@/components/settings/UsersManager";
+import { AiUsageManager } from "@/components/settings/AiUsageManager";
+import { RefsManager } from "@/components/settings/RefsManager";
+import { SettingsBlock } from "@/components/settings/SettingsBlock";
+import { LocationsManager } from "@/components/settings/LocationsManager";
 import { gymEquipmentQuery } from "@/lib/exercise-locations";
 import { exerciseEquipmentQuery, exercisesQuery, gymsQuery, logQuery } from "@/lib/gym";
 import { useIsAdmin } from "@/lib/roles";

@@ -1,5 +1,6 @@
+import { MARKETING_ORIGIN } from "@/lib/site-host";
 import { useLanguage, LanguagePicker } from "@/lib/i18n";
-import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
+import { createFileRoute, useNavigate } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
 import { parseAuthCallbackError, type AuthCallbackError } from "@/lib/auth-callback-error";
 import { toast } from "sonner";
@@ -9,8 +10,8 @@ import { lovable } from "@/integrations/lovable/index";
 import { authProviders, type AuthProvider } from "@/lib/auth-providers";
 import rappgymLogo from "@/assets/RappGym_1024.png";
 import rappSolutionsLogo from "@/assets/RappSolutionsAB_200x112.png";
-import { StartupSplash } from "@/components/gym/StartupSplash";
-import { MarketingHome } from "@/components/gym/MarketingHome";
+import { StartupSplash } from "@/components/shared/StartupSplash";
+import { MarketingHome } from "@/components/dotcom/MarketingHome";
 import { publicHead } from "@/lib/public-head";
 
 export const Route = createFileRoute("/")({
@@ -185,8 +186,8 @@ function SignIn() {
         <span>
           Provided by <a href="https://rappsol.com" target="_blank" rel="noopener noreferrer" className="font-semibold text-foreground/80 hover:underline">Rapp Solutions AB</a> · Sweden
         </span>
-        <nav aria-label="About RappGym" className="flex flex-wrap justify-center gap-4"><Link to="/about" className="hover:underline">Meet RappGym</Link><Link to="/exercises" className="hover:underline">Exercise bank</Link><Link to="/features" className="hover:underline">Features</Link></nav>
-        <a href="/privacy" className="hover:underline">{t("consent.footerLink")}</a>
+        <nav aria-label="About RappGym" className="flex flex-wrap justify-center gap-4"><a href={MARKETING_ORIGIN} target="_blank" rel="noopener noreferrer" className="hover:underline">Meet RappGym</a><a href={`${MARKETING_ORIGIN}/exercises`} target="_blank" rel="noopener noreferrer" className="hover:underline">Exercise bank</a><a href={`${MARKETING_ORIGIN}/features`} target="_blank" rel="noopener noreferrer" className="hover:underline">Features</a></nav>
+        <a href={`${MARKETING_ORIGIN}/privacy`} target="_blank" rel="noopener noreferrer" className="hover:underline">{t("consent.footerLink")}</a>
       </footer>
     </div>
   );

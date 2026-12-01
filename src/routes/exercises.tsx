@@ -1,10 +1,10 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useState } from "react";
 import { Search } from "lucide-react";
-import { PublicFrame } from "@/components/gym/PublicFrame";
+import { PublicFrame } from "@/components/dotcom/PublicFrame";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
-import { InstructionText } from "@/components/gym/InstructionText";
+import { InstructionText } from "@/components/exercises/InstructionText";
 import { getPublicCatalogue } from "@/lib/public-catalogue.functions";
 import { publicHead } from "@/lib/public-head";
 export const Route = createFileRoute("/exercises")({

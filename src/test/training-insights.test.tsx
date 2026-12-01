@@ -1,6 +1,6 @@
 import { cleanup, fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { TrainingInsights } from "@/components/gym/TrainingInsights";
+import { TrainingInsights } from "@/components/stats/TrainingInsights";
 
 const { generate, viewState } = vi.hoisted(() => ({ generate: vi.fn(), viewState: { readOnly: false } }));
 

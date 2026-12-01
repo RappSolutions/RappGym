@@ -42,7 +42,8 @@ bunx vitest run    # run the test suite
 | Path | Contents |
 | --- | --- |
 | `src/routes/` | Pages. English URLs; legacy Swedish URLs redirect. |
-| `src/components/gym/` | Feature components (runner, builder, log sheet, AI) |
+| `src/components/{workout,exercises,settings,stats,shared}/` | App components grouped by domain |
+| `src/components/dotcom/` | Public rappgym.com pages (landing, PublicFrame) |
 | `src/lib/` | Pure domain logic, queries and server functions (`*.functions.ts`) |
 | `drizzle/migrations/` | SQL migrations, the source of truth for the schema |
 | `supabase/schema.puml` | PlantUML data model, kept in sync with the migrations |

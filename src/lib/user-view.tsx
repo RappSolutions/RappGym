@@ -1,4 +1,4 @@
-import { StartupSplash } from "@/components/gym/StartupSplash";
+import { StartupSplash } from "@/components/shared/StartupSplash";
 import { createContext, useContext, useEffect, useState, type ReactNode } from "react";
 import { useServerFn } from "@tanstack/react-start";
 import { Eye, LogOut } from "lucide-react";

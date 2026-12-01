@@ -11,10 +11,10 @@ import {
 } from "@tanstack/react-router";
 import { useEffect, useState, type ReactNode } from "react";
 import { Toaster } from "@/components/ui/sonner";
-import { ConfirmHost } from "@/components/gym/ConfirmHost";
+import { ConfirmHost } from "@/components/shared/ConfirmHost";
 import { supabase } from "@/integrations/supabase/client";
 import { LanguageProvider } from "@/lib/i18n";
-import { StartupOverlay } from "@/components/gym/StartupSplash";
+import { StartupOverlay } from "@/components/shared/StartupSplash";
 import { useSplashHold } from "@/lib/startup-splash";
 import { currentSiteKind } from "@/lib/site-kind";
 

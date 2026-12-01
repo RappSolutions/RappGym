@@ -2,12 +2,12 @@ import { createFileRoute, Link, Outlet, redirect, useNavigate, useRouterState } 
 import { House, Dumbbell, CalendarDays, ClipboardCheck, Sparkles } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 import { useLanguage } from "@/lib/i18n";
-import { CategoryStyles } from "@/components/gym/CategoryStyles";
-import { ProfileMenu } from "@/components/gym/ProfileMenu";
+import { CategoryStyles } from "@/components/exercises/CategoryStyles";
+import { ProfileMenu } from "@/components/shared/ProfileMenu";
 import { cn } from "@/lib/utils";
-import { ActiveWorkout } from "@/components/gym/ActiveWorkout";
+import { ActiveWorkout } from "@/components/workout/ActiveWorkout";
 import { UserViewProvider } from "@/lib/user-view";
-import { ConsentGate } from "@/components/gym/ConsentGate";
+import { ConsentGate } from "@/components/shared/ConsentGate";
 import logo from "@/assets/RappGym_1024.png";
 
 export const Route = createFileRoute("/_authenticated")({

@@ -21,14 +21,14 @@ import {
   AlertDialogAction,
 } from "@/components/ui/alert-dialog";
 import { useLanguage } from "@/lib/i18n";
-import { LogSheet } from "@/components/gym/LogSheet";
-import { WorkoutSummary } from "@/components/gym/WorkoutSummary";
-import { RatingMark } from "@/components/gym/RatingPicker";
+import { LogSheet } from "@/components/workout/LogSheet";
+import { WorkoutSummary } from "@/components/workout/WorkoutSummary";
+import { RatingMark } from "@/components/exercises/RatingPicker";
 import { Drawer, DrawerContent, DrawerHeader, DrawerTitle, DrawerDescription } from "@/components/ui/drawer";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Switch } from "@/components/ui/switch";
-import { LogDatePicker } from "@/components/gym/LogDatePicker";
+import { LogDatePicker } from "@/components/workout/LogDatePicker";
 import { createdStamp } from "@/lib/workout-meta";
 import { downloadLogXlsx, LOG_EXPORT_COLUMNS, logExportRows } from "@/lib/workout-export";
 import { buildLogReport, REPORT_COLUMNS } from "@/lib/log-report";

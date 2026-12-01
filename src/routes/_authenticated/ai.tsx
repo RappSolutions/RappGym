@@ -1,6 +1,6 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { useSuspenseQuery } from "@tanstack/react-query";
-import { TrainingInsights } from "@/components/gym/TrainingInsights";
+import { TrainingInsights } from "@/components/stats/TrainingInsights";
 import { exercisesQuery, gymsQuery, logQuery } from "@/lib/gym";
 import { aiHistoryQuery, acceptedAiQuery } from "@/lib/ai-history";
 

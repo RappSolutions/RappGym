@@ -1,5 +1,5 @@
 import { createFileRoute } from "@tanstack/react-router";
-import { PublicFrame } from "@/components/gym/PublicFrame";
+import { PublicFrame } from "@/components/dotcom/PublicFrame";
 import { publicHead } from "@/lib/public-head";
 export const Route = createFileRoute("/features")({
   staticData: { sitemap: true },
