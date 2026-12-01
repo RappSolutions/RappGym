@@ -64,7 +64,7 @@ export function RefsManager({ only }: { only: "cat" | "eq" }) {
   async function saveEq() {
     if (!draft) return;
     const cur = equipment.find((q) => q.id === draft.id);
-    const row = { name: draft.name.trim(), translations: withNames(cur?.translations, draft.tr) };
+    const row = { name: draft.name.trim(), translations: withNames(cur?.translations, draft.tr) ?? {} };
     const { error } = draft.id === NEW
       ? await supabase.from("exercise_equipment").insert(row)
       : await supabase.from("exercise_equipment").update(row).eq("id", draft.id);
