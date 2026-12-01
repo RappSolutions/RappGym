@@ -17,9 +17,15 @@ export function MarketingHome() {
     <PublicFrame>
       <section className="border-b pb-10 text-center">
         <img src={logo} alt="RappGym" width={176} height={176} fetchPriority="high" className="mx-auto size-44 object-contain" />
-        <h1 className="mt-4 font-display text-4xl font-bold text-brand-blue sm:text-5xl">Less typing. More training.</h1>
+        <h1 className="mt-4 font-display text-4xl font-bold text-brand-blue sm:text-5xl">Smart workouts. Zero friction.</h1>
         <p className="mx-auto mt-3 max-w-xl text-lg">
-          RappGym is the workout diary that keeps up with you, from the first set to the last lap.
+          <b>Log sets in seconds</b> with pre-filled weights and reps.
+          <br/>
+          <b>Train in circuits or straight sets</b>, jumping between stations.
+          <br/>
+          <b>Generate AI workouts</b> tailored to your goals, limits, and gear.
+          <br/>
+          <b>Track instant stats</b> — rounds, duration, pace, and total tonnage.
         </p>
         <div className="mt-6 flex flex-wrap justify-center gap-3">
           <Button asChild>
