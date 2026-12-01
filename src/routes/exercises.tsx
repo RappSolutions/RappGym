@@ -1,4 +1,5 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
+import { redirectPublicToMarketing } from "@/lib/site-kind";
 import { useState } from "react";
 import { Search } from "lucide-react";
 import { PublicFrame } from "@/components/dotcom/PublicFrame";
@@ -8,6 +9,7 @@ import { InstructionText } from "@/components/exercises/InstructionText";
 import { getPublicCatalogue } from "@/lib/public-catalogue.functions";
 import { publicHead } from "@/lib/public-head";
 export const Route = createFileRoute("/exercises")({
+  beforeLoad: redirectPublicToMarketing,
   staticData: { sitemap: true },
   head: () =>
     publicHead(

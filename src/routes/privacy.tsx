@@ -1,7 +1,9 @@
 import { createFileRoute } from "@tanstack/react-router";
+import { redirectPublicToMarketing } from "@/lib/site-kind";
 import { PublicFrame } from "@/components/dotcom/PublicFrame";
 import { publicHead } from "@/lib/public-head";
 export const Route = createFileRoute("/privacy")({
+  beforeLoad: redirectPublicToMarketing,
   staticData: { sitemap: true },
   head: () =>
     publicHead(
