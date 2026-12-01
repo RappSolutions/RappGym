@@ -31,6 +31,10 @@ export const getTrainingInsights = createServerFn({ method: "POST" })
       const msg = quota.isBlocked
         ? i18n.getFixedT(data.language)("server.aiSuggestionsAreDisabledFor")
         : i18n.getFixedT(data.language)("server.thisMonthSAiQuota", { used: quota.used, quota: quota.quota, periodEnd: quota.periodEnd });
+      if (!quota.isBlocked && !quota.isAdmin) {
+        const { notifyAdmins } = await import("@/lib/admin-notify.server");
+        await notifyAdmins(userId, "ai_quota_exceeded", quota.periodStart, `Quota: ${quota.used}/${quota.quota ?? "-"}`);
+      }
       return { insights: null, error: msg, generatedAt: null };
     }
     const log: LogEntry[] = [];
@@ -89,6 +93,9 @@ export const getTrainingInsights = createServerFn({ method: "POST" })
       const cost = inputTokens != null && outputTokens != null ? aiCostUsd(inputTokens, outputTokens) : null;
       const { data: history, error: saveError } = await supabase.from("training_ai_history").insert({ user_id: userId, language: data.language, gym_id: data.gymId, today: data.today, request, insights, generated_at: generatedAt, model: MODEL, input_tokens: inputTokens, output_tokens: outputTokens, cost_usd: cost }).select("id").single();
       if (saveError) return { insights, generatedAt, error: i18n.getFixedT(data.language)("server.theAnswerCouldNotBe") };
+      const { notifyAdmins } = await import("@/lib/admin-notify.server");
+      await notifyAdmins(userId, "ai_request", history.id, `Type: ${request ? "plan" : "analysis"}`);
+      if (quota.quota != null && !quota.isAdmin && quota.used + 1 >= quota.quota) await notifyAdmins(userId, "ai_quota_exceeded", quota.periodStart, `Quota: ${quota.used + 1}/${quota.quota}`);
       return { insights, error: null, generatedAt, historyId: history.id };
     } catch (error) {
       if (error instanceof Error && error.message === "invalid-plan") return fail(i18n.getFixedT(data.language)("server.theAiPlanDidNot"));

@@ -15,6 +15,8 @@ export const getUserView = createServerFn({ method: "POST" })
       // A removed admin role, deleted target or target promotion revokes inspection immediately.
       const { error: endError } = await context.supabase.rpc("end_user_view");
       if (endError) throw new Error(endError.message);
+      const { notifyAdmins } = await import("@/lib/admin-notify.server");
+      await notifyAdmins(userId, "new_user", "1");
       return { actorId: context.userId, userId, readOnly: false, name: "", email: "" };
     }
     const { data: isAdmin, error: roleError } = await context.supabase.rpc("has_role", { _user_id: context.userId, _role: "admin" });

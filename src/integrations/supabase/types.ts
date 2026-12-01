@@ -14,6 +14,34 @@ export type Database = {
   }
   public: {
     Tables: {
+      admin_notification_events: {
+        Row: {
+          created_at: string
+          event_key: string
+          event_type: string
+          id: string
+          sent_at: string | null
+          user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          event_key: string
+          event_type: string
+          id?: string
+          sent_at?: string | null
+          user_id: string
+        }
+        Update: {
+          created_at?: string
+          event_key?: string
+          event_type?: string
+          id?: string
+          sent_at?: string | null
+          user_id?: string
+        }
+        Relationships: []
+      }
       admin_user_views: {
         Row: {
           actor_id: string

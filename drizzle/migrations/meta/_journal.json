@@ -372,6 +372,13 @@
       "when": 1796138845442,
       "tag": "0052_lock_ai_history_and_exercise_locations",
       "breakpoints": true
+    },
+    {
+      "idx": 53,
+      "version": "7",
+      "when": 1796157170939,
+      "tag": "0053_admin_notification_events",
+      "breakpoints": true
     }
   ]
 }

@@ -1,3 +1,5 @@
+import { useServerFn } from "@tanstack/react-start";
+import { notifyWorkoutCompleted } from "@/lib/admin-notify.functions";
 import { useUserView } from "@/lib/user-view";
 import { confirmDialog } from "@/components/shared/ConfirmHost";
 import { useEffect, useMemo, useRef, useState } from "react";
@@ -29,6 +31,7 @@ import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuLabel,
 
 /** Guided runner for one workout. Rows and completed sets are read live, so exercises can be added, reordered and removed mid-workout. */
 export function CircuitRunner({ workoutId, onClose, onFinished }: { workoutId: string; onClose: () => void; onFinished?: (id: string) => void }) {
+  const notifyCompleted = useServerFn(notifyWorkoutCompleted);
   const { t, localize } = useLanguage();
   const { readOnly, view } = useUserView();
   const qc = useQueryClient();
@@ -105,6 +108,7 @@ export function CircuitRunner({ workoutId, onClose, onFinished }: { workoutId: s
     if (readOnly) { onClose(); return; }
     if (finished) {
       await finishWorkout(workoutId, true);
+      void notifyCompleted().catch(() => undefined);
       sessionStorage.removeItem(storageKey);
     }
     await Promise.all([refresh(), qc.invalidateQueries({ queryKey: ["accepted-ai-workouts"] })]);
