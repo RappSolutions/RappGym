@@ -186,7 +186,7 @@ function SignIn() {
         <span>
           Provided by <a href="https://rappsol.com" target="_blank" rel="noopener noreferrer" className="font-semibold text-foreground/80 hover:underline">Rapp Solutions AB</a> · Sweden
         </span>
-        <nav aria-label="About RappGym" className="flex flex-wrap justify-center gap-4"><a href={MARKETING_ORIGIN} target="_blank" rel="noopener noreferrer" className="hover:underline">Meet RappGym</a><a href={`${MARKETING_ORIGIN}/exercises`} target="_blank" rel="noopener noreferrer" className="hover:underline">Exercise bank</a><a href={`${MARKETING_ORIGIN}/features`} target="_blank" rel="noopener noreferrer" className="hover:underline">Features</a></nav>
+        <nav aria-label="About RappGym" className="flex flex-wrap justify-center gap-4"><a href={MARKETING_ORIGIN} target="_blank" rel="noopener noreferrer" className="hover:underline">RappGym.com</a><a href={`${MARKETING_ORIGIN}/exercises`} target="_blank" rel="noopener noreferrer" className="hover:underline">Exercise bank</a><a href={`${MARKETING_ORIGIN}/features`} target="_blank" rel="noopener noreferrer" className="hover:underline">Features</a></nav>
         <a href={`${MARKETING_ORIGIN}/privacy`} target="_blank" rel="noopener noreferrer" className="hover:underline">{t("consent.footerLink")}</a>
       </footer>
     </div>

@@ -13,7 +13,7 @@ Stripe integration is connected using the existing-account option; the merchant/
 1. Confirm VAT collection, product tax classification, price, renewal/cancellation wording and any withdrawal-right requirements for the markets served.
 2. Create a separate product named **RappGym Supporter**, with a recurring monthly SEK price. Do not reuse the other tools' donation product or price. Use `app=rappgym` metadata for reports.
 3. Configure `RAPPGYM_STRIPE_PRODUCT_ID` and `RAPPGYM_STRIPE_PRICE_ID`. Product/price IDs are configuration, not private credentials.
-4. Publish the code, then register `https://gym.rappsol.com/api/public/stripe-webhook` for `customer.subscription.created`, `.updated`, `.deleted`. Store its provider-issued signing secret as `RAPPGYM_STRIPE_WEBHOOK_SECRET` using the secure secret form.
+4. Publish the code, then register `https://rappgym.app/api/public/stripe-webhook` for `customer.subscription.created`, `.updated`, `.deleted`. Store its provider-issued signing secret as `RAPPGYM_STRIPE_WEBHOOK_SECRET` using the secure secret form.
 5. Configure Stripe Customer Portal to permit cancellation and show the agreed terms. Separate RappGym customer objects prevent this portal from exposing subscriptions to other tools.
 6. Test with Stripe test keys/price first: different receipt email, subscription renewal, duplicate/out-of-order events, failed payment, cancellation and account deletion. Use matching live/test configuration.
 7. Only after those checks set `RAPPGYM_BILLING_ENABLED=true`. No value is currently set by this implementation.
@@ -51,8 +51,8 @@ I built another tool. This one does not write queries. It records squats.
 
 RappGym started because I wanted to remember what I actually did at the gym without spending half the workout typing. It now handles circuits, quick set logging, workout summaries and optional AI plans. The Done button occasionally questions my life choices.
 
-Browse the exercises without an account: https://gym.rappsol.com/exercises
-Meet the app: https://gym.rappsol.com/about
+Browse the exercises without an account: https://rappgym.com/exercises
+The app official site: https://rappgym.com/
 
 I am looking for a few people willing to try it during a real workout and tell me exactly what gets in the way. Home gym, hotel gym, ordinary gym — all useful. Feedback: gym@rappsol.com
 
