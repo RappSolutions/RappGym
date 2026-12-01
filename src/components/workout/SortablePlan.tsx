@@ -1,4 +1,4 @@
-import { DndContext, PointerSensor, TouchSensor, KeyboardSensor, closestCenter, useSensor, useSensors, type DragEndEvent } from "@dnd-kit/core";
+import { DndContext, PointerSensor, TouchSensor, KeyboardSensor, closestCenter, pointerWithin, useSensor, type CollisionDetection, useSensors, type DragEndEvent } from "@dnd-kit/core";
 import { SortableContext, arrayMove, sortableKeyboardCoordinates, useSortable, verticalListSortingStrategy } from "@dnd-kit/sortable";
 import { CSS } from "@dnd-kit/utilities";
 import { GripVertical } from "lucide-react";
@@ -16,6 +16,8 @@ function Item({ id, header, disabled, children }: { id: string; header?: boolean
   );
   return <div ref={setNodeRef} style={{ transform: CSS.Transform.toString(transform), transition }} className={isDragging ? "relative z-10 opacity-80 shadow-md" : undefined}>{children(handle)}</div>;
 }
+
+const collision: CollisionDetection = (args) => { const hits = pointerWithin(args); return hits.length ? hits : closestCenter(args); };
 
 /** Shared drag-and-drop plan list: drag a row by its handle; dropping under a phase header moves it to that phase. */
 export function SortablePlan({ rows, disabled, onPlace, renderHeader, renderRow }: {
@@ -41,8 +43,8 @@ export function SortablePlan({ rows, disabled, onPlace, renderHeader, renderRow 
     if (!over || active.id === over.id) return;
     let to = flat.indexOf(String(over.id));
     const from = flat.indexOf(String(active.id));
-    // Dropping on a header always lands directly under it (that phase), also when dragging upwards.
-    if (String(over.id).startsWith("h:") && from > to) to += 1;
+    // Matches what the list shows while dragging: passing a header upwards puts the row above it (previous phase),
+    // passing it downwards puts the row below it (that phase).
     if (to === 0) to = 1; // never above the first header
     const next = arrayMove(flat, from, to);
     const u = placementFromFlat(next, rows);
@@ -52,7 +54,7 @@ export function SortablePlan({ rows, disabled, onPlace, renderHeader, renderRow 
     onPlace(u);
   };
   return (
-    <DndContext sensors={sensors} collisionDetection={closestCenter} onDragEnd={onDragEnd}>
+    <DndContext sensors={sensors} collisionDetection={collision} onDragEnd={onDragEnd}>
       <SortableContext items={flat} strategy={verticalListSortingStrategy}>
         {flat.map((k) => {
           if (k.startsWith("h:")) {

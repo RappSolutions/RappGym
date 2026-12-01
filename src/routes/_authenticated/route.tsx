@@ -60,7 +60,7 @@ function AppFrame() {
     navigate({ to: "/", replace: true });
   }
   return (
-    <div className="app-sheet mx-auto min-h-screen max-w-2xl pb-24 md:max-w-4xl">
+    <div className="app-sheet mx-auto min-h-screen max-w-2xl pb-24 md:max-w-4xl phone-landscape:max-w-none">
       <header className="app-masthead mb-6 flex items-center justify-between gap-3 px-4 py-4 sm:px-6">
         <Link
           to="/home"
@@ -78,7 +78,7 @@ function AppFrame() {
       <CategoryStyles />
       <ConsentGate userId={user.id}><ActiveWorkout><Outlet /></ActiveWorkout></ConsentGate>
       <nav className="app-navigation fixed inset-x-0 bottom-0 z-40 border-t bg-card/95 backdrop-blur">
-        <div className="mx-auto grid max-w-2xl grid-cols-5">
+        <div className="mx-auto grid max-w-2xl grid-cols-5 phone-landscape:max-w-none">
           {tabs.map(({ to, label, icon: Icon }) => (
             <Link
               key={to}

@@ -30,7 +30,7 @@ export function SpontaneousButton({ gymId, size = "default", exercise, last, onS
   }
   return (
     <>
-      <Button variant="secondary" size={size} className="w-full px-4" disabled={readOnly || busy} onClick={() => void start()}>{exercise ? <Play className="size-4" /> : <Zap className="size-4" />}{exercise ? t("exercisesDetail.startSpontaneous") : t("spontaneousButton.spontaneous")}</Button>
+      <Button variant={size === "lg" ? "secondary" : "outline"} size={size} className="w-full px-4" disabled={readOnly || busy} onClick={() => void start()}>{exercise ? <Play className="size-4" /> : <Zap className="size-4" />}{exercise ? t("exercisesDetail.startSpontaneous") : t("spontaneousButton.spontaneous")}</Button>
     </>
   );
 }

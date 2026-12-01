@@ -2,7 +2,9 @@ import { useUserView } from "@/lib/user-view";
 import { useState } from "react";
 import { useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
-import { ChevronDown, ChevronRight, ListPlus, Play } from "lucide-react";
+import { ChevronDown, ChevronRight, ListPlus, Minus, Play, Plus, X } from "lucide-react";
+import { PHASES, type Phase } from "@/lib/circuit";
+import { PhaseSelect } from "@/components/workout/PhaseSelect";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription } from "@/components/ui/dialog";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -31,7 +33,11 @@ export function WorkoutBuilder({
   const { readOnly } = useUserView();
   const qc = useQueryClient();
   const [open, setOpen] = useState(false);
-  const [picked, setPicked] = useState<string[]>([]);
+  const [picked, setPicked] = useState<{ code: string; sets: number; phase: Phase }[]>([]);
+  const [phase, setPhase] = useState<Phase>("main");
+  const pickedCodes = picked.map((p) => p.code);
+  const setSets = (code: string, sets: number) => setPicked((p) => p.map((x) => x.code === code ? { ...x, sets: Math.max(1, sets) } : x));
+  const ordered = PHASES.flatMap((ph) => picked.filter((p) => p.phase === ph));
   const [laps, setLaps] = useState(3);
   const [reps, setReps] = useState(12);
   const [title, setTitle] = useState("");
@@ -60,7 +66,7 @@ export function WorkoutBuilder({
       toast.error(t("workoutBuilder.couldNotSaveTheWorkout"));
       return;
     }
-    const error = await insertPlannedExercises(workoutId, picked.map((code) => ({ code, sets: Math.max(1, laps), reps, load: last.get(code)?.load ?? "" }))).then(() => null, (e: unknown) => e);
+    const error = await insertPlannedExercises(workoutId, ordered.map((p) => ({ code: p.code, sets: p.sets, reps, phase: p.phase, load: last.get(p.code)?.load ?? "" }))).then(() => null, (e: unknown) => e);
     setBusy(false);
     if (error) {
       toast.error(t("workoutBuilder.couldNotSaveTheWorkout"));
@@ -104,7 +110,7 @@ export function WorkoutBuilder({
           <div className="grid grid-cols-2 gap-2">
             <label className="text-sm">
               {t("common.sets2")}
-              <Input type="number" min={1} value={laps} onChange={(e) => setLaps(Number(e.target.value) || 1)} />
+              <Input type="number" min={1} value={laps} onChange={(e) => { const v = Math.max(1, Number(e.target.value) || 1); setPicked((p) => p.map((x) => x.sets === laps ? { ...x, sets: v } : x)); setLaps(v); }} />
             </label>
             <label className="text-sm">
               {t("common.reps")}
@@ -112,15 +118,33 @@ export function WorkoutBuilder({
             </label>
           </div>
           {picked.length > 0 && (
-            <p className="text-sm">
-              <span className="font-semibold">{t("workoutBuilder.order")}</span> {picked.join(" → ")}
-            </p>
+            <div className="rounded-md border text-sm" aria-label={t("workoutBuilder.order")}>
+              {PHASES.filter((ph) => picked.some((p) => p.phase === ph)).map((ph) => (
+                <div key={ph}>
+                  <p className="border-b bg-muted/50 px-2 py-0.5 text-xs font-semibold uppercase tracking-wider text-muted-foreground">{t(`phase.${ph}`)}</p>
+                  {picked.filter((p) => p.phase === ph).map((p) => {
+                    const ex = exercises.find((e) => e.code === p.code);
+                    return (
+                      <div key={p.code} data-category={categoryToken(ex?.category ?? "", cats)} className="category-theme flex items-center gap-1 border-b border-l-4 border-l-category-fill py-1 pl-2 pr-1 last:border-b-0">
+                        <span className="w-10 shrink-0 font-bold text-category-ink">{p.code}</span>
+                        <span className="min-w-0 flex-1 truncate">{ex ? localize(ex).name : p.code}</span>
+                        <PhaseSelect value={p.phase} onChange={(v) => setPicked((all) => all.map((x) => x.code === p.code ? { ...x, phase: v } : x))} />
+                        <Button type="button" variant="ghost" size="icon" className="size-8 shrink-0" aria-label={`${p.code} -1 ${t("common.sets2")}`} disabled={p.sets <= 1} onClick={() => setSets(p.code, p.sets - 1)}><Minus className="size-3.5" /></Button>
+                        <span className="w-5 text-center tabular-nums font-semibold" data-testid={`sets-${p.code}`}>{p.sets}</span>
+                        <Button type="button" variant="ghost" size="icon" className="size-8 shrink-0" aria-label={`${p.code} +1 ${t("common.sets2")}`} onClick={() => setSets(p.code, p.sets + 1)}><Plus className="size-3.5" /></Button>
+                        <Button type="button" variant="ghost" size="icon" className="size-8 shrink-0 text-muted-foreground" aria-label={`${t("common.remove")} ${p.code}`} onClick={() => setPicked((all) => all.filter((x) => x.code !== p.code))}><X className="size-3.5" /></Button>
+                      </div>
+                    );
+                  })}
+                </div>
+              ))}
+            </div>
           )}
           <div className="space-y-2">
-            <ExerciseGroupingSelect value={groupBy} onChange={setGroupBy} />
+            <div className="flex items-center gap-2"><div className="min-w-0 flex-1"><ExerciseGroupingSelect value={groupBy} onChange={setGroupBy} /></div><PhaseSelect value={phase} onChange={setPhase} /></div>
             {groups.map((group) => {
               const list = group.exercises;
-              const count = list.filter((e) => picked.includes(e.code)).length;
+              const count = list.filter((e) => pickedCodes.includes(e.code)).length;
               const isOpen = openCats.has(group.id);
               return (
                 <div
@@ -155,7 +179,7 @@ export function WorkoutBuilder({
                     <div className="divide-y border-t">
                       {list.map((ex) => {
                         const l = localize(ex);
-                        const n = picked.indexOf(ex.code);
+                        const n = pickedCodes.indexOf(ex.code);
                         return (
                           <label key={ex.id} data-category={categoryToken(ex.category, cats)} className={`flex min-h-11 cursor-pointer items-center gap-3 px-3 py-2 ${groupBy === "equipment" ? "category-theme border-l-4 border-l-category-fill" : ""}`}>
                             <input
@@ -163,12 +187,12 @@ export function WorkoutBuilder({
                               className="size-4"
                               checked={n >= 0}
                               onChange={() =>
-                                setPicked((p) => (n >= 0 ? p.filter((c) => c !== ex.code) : [...p, ex.code]))
+                                setPicked((p) => (n >= 0 ? p.filter((c) => c.code !== ex.code) : [...p, { code: ex.code, sets: Math.max(1, laps), phase }]))
                               }
                             />
                             <span className="w-10 font-bold">{l.code}</span>
                             <span className="flex-1 truncate">{l.name}</span>
-                            {n >= 0 && <span className="text-sm font-bold text-primary">#{n + 1}</span>}
+                            {n >= 0 && <span className="text-sm font-bold text-primary">✓</span>}
                           </label>
                         );
                       })}

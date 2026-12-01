@@ -77,3 +77,6 @@ use the editor.
 - User-view bootstrap runs only inside the authenticated layout; public pages SSR their content without waiting for browser auth, while identity changes remount the Outlet.
 - Complimentary access reuses dated manual memberships with a nullable payment reference and separate note; the admin RPC enforces authority and inclusive expiry, without changing Stripe subscriptions.
 - Avatar menu: one merged account+profile dialog (consent status links /privacy) and one contact dialog opening suggestions; policy text only on /privacy.
+- Linear (non-circuit) runner shows one blip per exercise (empty/pie/✓) plus a Set menu; circuit shows per-set blips plus a Lap menu; the menu sits in the title row when there is one phase, to save vertical space.
+- Plan drag-and-drop uses pointerWithin (fallback closestCenter); passing a phase header upwards drops into the previous phase, matching the live sort preview.
+- Phone landscape uses the `phone-landscape` custom variant (landscape and max-height 500px), so desktop layouts stay unchanged.

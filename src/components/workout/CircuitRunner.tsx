@@ -181,13 +181,43 @@ export function CircuitRunner({ workoutId, onClose, onFinished }: { workoutId: s
     setRuntime((v) => ({ ...v, pause: null, lapStartedAt: Date.now(), lapKey: activeLapKey, durations: pause?.phase === step?.phase ? v.durations : [] }));
   }
   const showExercisePicker = adding || (workout?.is_spontaneous === true && !suggestionsLoading && rows.length === 0);
+  const phaseRows = rows.filter((row) => (row.phase ?? "main") === (step?.phase ?? "main"));
+  const rowSets = step ? allSteps.filter((s) => s.row.id === step.row.id) : [];
+  const progressMenu = circuit ? (lapNos.length > 1 ? <DropdownMenu>
+    <DropdownMenuTrigger asChild>
+      <Button variant="outline" size="sm" className="h-8 shrink-0 gap-1 px-2 text-xs" aria-label={t("circuitRunner.laps")}>
+        {t("circuitRunner.lap", { v0: step?.lap ?? 1, laps })}<ChevronDown className="size-3.5" aria-hidden />
+      </Button>
+    </DropdownMenuTrigger>
+    <DropdownMenuContent align="end">
+      {lapNos.map((lap) => {
+        const progress = getLapProgress(allSteps, doneKeys, step?.phase ?? "main", lap);
+        const suffix = progress.status === "completed" ? " ✓" : progress.status === "partial" ? ` (${progress.done}/${progress.total})` : "";
+        return <DropdownMenuItem key={lap} onSelect={() => { const first = allSteps.find((s) => s.phase === step?.phase && s.lap === lap); if (first) setCursor(keyOf(first)); }}>
+          {t("circuitRunner.lap", { v0: lap, laps })}{suffix}
+        </DropdownMenuItem>;
+      })}
+    </DropdownMenuContent>
+  </DropdownMenu> : null) : (step && rowSets.length > 1 ? <DropdownMenu>
+    <DropdownMenuTrigger asChild>
+      <Button variant="outline" size="sm" className="h-8 shrink-0 gap-1 px-2 text-xs" aria-label={t("circuitRunner.setsMenu")}>
+        {t("circuitRunner.setOf", { v0: step.set, sets: rowSets.length })}<ChevronDown className="size-3.5" aria-hidden />
+      </Button>
+    </DropdownMenuTrigger>
+    <DropdownMenuContent align="end">
+      {rowSets.map((s) => <DropdownMenuItem key={keyOf(s)} onSelect={() => setCursor(keyOf(s))}>
+        {t("circuitRunner.setOf", { v0: s.set, sets: rowSets.length })}{doneKeys.has(keyOf(s)) ? " ✓" : ""}
+      </DropdownMenuItem>)}
+    </DropdownMenuContent>
+  </DropdownMenu> : null);
   if (!restored) return null;
   return (
     <Drawer open onOpenChange={(o) => { if (!o) void close(false); }}>
       <DrawerContent>
-        <div className="mx-auto max-h-[85vh] w-full max-w-md space-y-3 overflow-y-auto px-4 pb-8">
+        <div className="mx-auto max-h-[85vh] w-full max-w-md space-y-3 overflow-y-auto px-4 pb-8 phone-landscape:max-h-[92dvh] phone-landscape:max-w-none phone-landscape:px-6">
           <DrawerHeader className="space-y-2 px-0">
             <div className="flex items-center gap-1"><Input disabled={readOnly} aria-label={t("circuitRunner.workoutName")} value={title ?? workout?.title ?? ""} onChange={(e) => setTitle(e.target.value)} onBlur={saveTitle} onKeyDown={(e) => { if (e.key === "Enter") (e.target as HTMLInputElement).blur(); }} className="h-9 flex-1 border-transparent px-1 text-sm font-semibold shadow-none" />
+              {phases.length <= 1 && progressMenu}
               <DropdownMenu><DropdownMenuTrigger asChild><Button variant="ghost" size="icon" className="size-9 shrink-0" aria-label={t("circuitRunner.settings")} title={t("circuitRunner.settings")}><Settings className="size-4" /></Button></DropdownMenuTrigger>
                 <DropdownMenuContent align="end">
                   <DropdownMenuLabel className="flex items-center justify-between gap-3 font-normal"><span>{t("common.runAsCircuit")}</span><Switch checked={circuit} disabled={readOnly || busy} onCheckedChange={(value) => void run(async () => { const { error } = await supabase.from("workouts").update({ is_circuit: value }).eq("id", workoutId); if (error) throw error; await qc.invalidateQueries({ queryKey: ["workout", workoutId] }); })} /></DropdownMenuLabel>
@@ -199,33 +229,28 @@ export function CircuitRunner({ workoutId, onClose, onFinished }: { workoutId: s
               <Button variant="ghost" size="icon" className="size-9 shrink-0" disabled={readOnly || busy} aria-label={t("circuitRunner.endWorkout")} title={t("circuitRunner.endWorkout")} onClick={() => void endWorkout()}><FinishFlag className="size-5" /></Button></div>
             <DrawerTitle className="sr-only">{workout?.title ?? t("circuitRunner.workoutName")}</DrawerTitle>
             <DrawerDescription className="sr-only">{`${doneCount}/${total}`}</DrawerDescription>
-            <div className="flex items-center justify-between gap-2">
+            {phases.length > 1 && <div className="flex items-center justify-between gap-2">
               <div className="flex min-w-0 items-center gap-1 text-xs" aria-label={t("phase.phases")}>
-                {phases.length > 1 && phases.map((ph) => <Button key={ph} variant={step?.phase === ph ? "secondary" : "ghost"} size="sm" className="px-2" aria-pressed={step?.phase === ph} onClick={() => jumpPhase(ph)}>{phaseDone(ph) && step?.phase !== ph ? "✓ " : ""}{t(`phase.${ph}`)}</Button>)}
+                {phases.map((ph) => <Button key={ph} variant={step?.phase === ph ? "secondary" : "ghost"} size="sm" className="px-2" aria-pressed={step?.phase === ph} onClick={() => jumpPhase(ph)}>{phaseDone(ph) && step?.phase !== ph ? "✓ " : ""}{t(`phase.${ph}`)}</Button>)}
               </div>
-              {circuit && lapNos.length > 1 && <DropdownMenu>
-                <DropdownMenuTrigger asChild>
-                  <Button variant="outline" size="sm" className="h-8 shrink-0 gap-1 px-2 text-xs" aria-label={t("circuitRunner.laps")}>
-                    {t("circuitRunner.lap", { v0: step?.lap ?? 1, laps })}<ChevronDown className="size-3.5" aria-hidden />
-                  </Button>
-                </DropdownMenuTrigger>
-                <DropdownMenuContent align="end">
-                  {lapNos.map((lap) => {
-                    const progress = getLapProgress(allSteps, doneKeys, step?.phase ?? "main", lap);
-                    const suffix = progress.status === "completed" ? " ✓" : progress.status === "partial" ? ` (${progress.done}/${progress.total})` : "";
-                    return <DropdownMenuItem key={lap} onSelect={() => { const first = allSteps.find((s) => s.phase === step?.phase && s.lap === lap); if (first) setCursor(keyOf(first)); }}>
-                      {t("circuitRunner.lap", { v0: lap, laps })}{suffix}
-                    </DropdownMenuItem>;
-                  })}
-                </DropdownMenuContent>
-              </DropdownMenu>}
-            </div>
+              {progressMenu}
+            </div>}
             {total > 0 && <div className="flex gap-1.5 overflow-x-auto px-1.5 py-1.5" aria-label={t("circuitRunner.exercisesInWorkout")}>
-              {visibleSteps.map((s) => {
+              {circuit ? visibleSteps.map((s) => {
                 const isDone = doneKeys.has(keyOf(s));
                 const isCurrent = step && keyOf(s) === keyOf(step);
                 const name = nameByCode.get(s.row.code) ?? s.row.code;
-                return <Button variant="outline" size="sm" ref={isCurrent ? activeBlip : undefined} key={keyOf(s)} aria-label={`${name} · ${s.row.code} · ${s.lap}`} aria-current={isCurrent ? "step" : undefined} title={`${s.row.code} · ${name}`} onClick={() => setCursor(keyOf(s))} data-category={catOf(s.row.code)} className={`category-theme relative min-w-10 shrink-0 border-category-ink bg-category-fill px-2 text-category-on-fill ${isCurrent ? "ring-2 ring-foreground" : isDone ? "" : "opacity-60"}`}>{s.row.code}{isDone ? <Check aria-hidden className="absolute -right-1 -top-1 size-3.5 rounded-full bg-background p-0.5 text-foreground" /> : null}{!circuit && s.row.sets > 1 ? ` · ${s.set}` : ""}</Button>;
+                return <Button variant="outline" size="sm" ref={isCurrent ? activeBlip : undefined} key={keyOf(s)} aria-label={`${name} · ${s.row.code} · ${s.lap}`} aria-current={isCurrent ? "step" : undefined} title={`${s.row.code} · ${name}`} onClick={() => setCursor(keyOf(s))} data-category={catOf(s.row.code)} className={`category-theme relative min-w-10 shrink-0 border-category-ink bg-category-fill px-2 text-category-on-fill ${isCurrent ? "ring-2 ring-foreground" : isDone ? "" : "opacity-60"}`}>{s.row.code}{isDone ? <Check aria-hidden className="absolute -right-1 -top-1 size-3.5 rounded-full bg-background p-0.5 text-foreground" /> : null}</Button>;
+              }) : phaseRows.map((row) => {
+                const own = allSteps.filter((s) => s.row.id === row.id);
+                const doneN = own.filter((s) => doneKeys.has(keyOf(s))).length;
+                const isCurrent = step?.row.id === row.id;
+                const name = nameByCode.get(row.code) ?? row.code;
+                const target = own.find((s) => !doneKeys.has(keyOf(s))) ?? own[0];
+                return <Button variant="outline" size="sm" ref={isCurrent ? activeBlip : undefined} key={row.id} aria-label={`${name} · ${row.code} · ${doneN}/${own.length}`} aria-current={isCurrent ? "step" : undefined} title={`${row.code} · ${name} · ${doneN}/${own.length}`} onClick={() => target && setCursor(keyOf(target))} data-category={catOf(row.code)} className={`category-theme relative min-w-10 shrink-0 border-category-ink bg-category-fill px-2 text-category-on-fill ${isCurrent ? "ring-2 ring-foreground" : doneN > 0 ? "" : "opacity-60"}`}>{row.code}
+                  {doneN > 0 && doneN === own.length ? <Check aria-hidden data-testid="blip-done" className="absolute -right-1 -top-1 size-3.5 rounded-full bg-background p-0.5 text-foreground" />
+                    : doneN > 0 ? <span aria-hidden data-testid="blip-partial" className="absolute -right-1 -top-1 flex size-3.5 items-center justify-center rounded-full bg-background"><span className="size-2.5 rounded-full border border-foreground" style={{ background: `conic-gradient(currentColor ${(doneN / own.length) * 360}deg, transparent 0)` }} /></span> : null}
+                </Button>;
               })}
             </div>}
           </DrawerHeader>
@@ -256,11 +281,11 @@ export function CircuitRunner({ workoutId, onClose, onFinished }: { workoutId: s
               <Button variant={step ? "ghost" : "outline"} disabled={readOnly || busy} onClick={() => void endWorkout()}><FinishFlag className="size-4" />{t("circuitRunner.endWorkout")}</Button>
             </div> : step && <Button onClick={continueLap}>{step.phase === pause.phase ? t("circuitRunner.nextLap", { lap: step.lap }) : t("circuitRunner.nextPhase", { phase: t(`phase.${step.phase}`) })}</Button>}
           </section>}
-          {r && !pause && <div className="space-y-3">
-            <div><p className="flex items-center gap-1 font-bold text-primary">{r.code}<AdminExerciseEdit exercise={rawEx} /></p><p className="flex items-start justify-between gap-2 text-xl font-bold"><span className="min-w-0">{ex?.name ?? r.code}</span>{rawEx && <RatingPicker exerciseId={rawEx.id} />}</p>{r.note && <p className="text-sm text-muted-foreground">{r.note}</p>}</div>
+          {r && !pause && <div className="space-y-3 phone-landscape:grid phone-landscape:grid-cols-2 phone-landscape:items-start phone-landscape:gap-x-6 phone-landscape:space-y-0">
+            <div className="space-y-3"><div><p className="flex items-center gap-1 font-bold text-primary">{r.code}<AdminExerciseEdit exercise={rawEx} /></p><p className="flex items-start justify-between gap-2 text-xl font-bold"><span className="min-w-0">{ex?.name ?? r.code}</span>{rawEx && <RatingPicker exerciseId={rawEx.id} />}</p>{r.note && <p className="text-sm text-muted-foreground">{r.note}</p>}</div>
             {ex && <ExerciseImages exercise={ex} />}
             {ex?.instructions && <InstructionText text={ex.instructions} className="text-sm" />}
-            
+            </div><div className="space-y-3">
             <fieldset disabled={readOnly} className="grid grid-cols-2 gap-3">
               <div className="space-y-1"><p className="text-sm font-medium">{t("common.weightKg")}</p>
                 <div className="flex items-center gap-1"><Button variant="outline" size="icon" className="size-10 shrink-0" aria-label="-5 kg" onClick={() => setLoad(adjustLoad(load, -5))}><Minus /></Button><Input inputMode="decimal" value={load} onChange={(e) => setLoad(e.target.value)} className="h-10 min-w-0 px-1 text-center text-lg font-bold" /><Button variant="outline" size="icon" className="size-10 shrink-0" aria-label="+5 kg" onClick={() => setLoad(adjustLoad(load, 5))}><Plus /></Button></div></div>
@@ -273,7 +298,7 @@ export function CircuitRunner({ workoutId, onClose, onFinished }: { workoutId: s
             </div> : <div className="space-y-2"><EffortRuler value={effort} onChange={setEffort} disabled={readOnly || busy} />
               <Button className="h-12 w-full min-w-0 whitespace-normal text-base leading-tight" disabled={readOnly || busy} onClick={() => void logStep()}><Check /><span>{t("circuitRunner.done")} – {effortButtonText}</span></Button>
             </div>}
-          </div>}
+          </div></div>}
           {complete && <section className="space-y-4 border-y py-8 text-center" aria-live="polite">
             <FinishFlag className="mx-auto size-12 text-primary" />
             <h2 className="text-2xl font-bold">{t("circuitRunner.workoutComplete")}</h2>
