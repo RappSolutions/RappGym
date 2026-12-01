@@ -14,6 +14,7 @@ import { MarketingHome } from "@/components/gym/MarketingHome";
 import { publicHead } from "@/lib/public-head";
 
 export const Route = createFileRoute("/")({
+  staticData: { sitemap: true },
   head: ({ match }) =>
     match.context.site === "marketing"
       ? publicHead("Your workout diary", "Log sets in seconds, train circuits anywhere and see real progress. RappGym keeps up with you.")

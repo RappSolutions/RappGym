@@ -4,6 +4,7 @@ import { Button } from "@/components/ui/button";
 import { publicHead } from "@/lib/public-head";
 import logo from "@/assets/RappGym_1024.png";
 export const Route = createFileRoute("/about")({
+  staticData: { sitemap: true },
   head: () =>
     publicHead(
       "Meet RappGym",

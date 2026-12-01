@@ -12,6 +12,7 @@ import { gymEquipmentQuery, exercisesAtLocation } from "@/lib/exercise-locations
 import { exercisesQuery, gymsQuery, lastByCode, logQuery, suggestionsQuery } from "@/lib/gym";
 
 export const Route = createFileRoute("/_authenticated/workout")({
+  staticData: { sitemap: false },
   validateSearch: (search: Record<string, unknown>): { cat?: string | undefined } => ({ cat: typeof search["cat"] === "string" ? search["cat"] : undefined }),
   head: () => ({
     meta: [

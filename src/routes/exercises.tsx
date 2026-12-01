@@ -8,6 +8,7 @@ import { InstructionText } from "@/components/gym/InstructionText";
 import { getPublicCatalogue } from "@/lib/public-catalogue.functions";
 import { publicHead } from "@/lib/public-head";
 export const Route = createFileRoute("/exercises")({
+  staticData: { sitemap: true },
   head: () =>
     publicHead(
       "Exercise bank",

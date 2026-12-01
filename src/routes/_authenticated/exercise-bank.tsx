@@ -23,6 +23,7 @@ import { NEVER, exercisePreferencesQuery, ratingOf } from "@/lib/exercise-prefer
 import { categoriesOf, categoryToken, exercisesQuery, gymsQuery, lastByCode, logQuery, todayISO, type Exercise } from "@/lib/gym";
 
 export const Route = createFileRoute("/_authenticated/exercise-bank")({
+  staticData: { sitemap: false },
   validateSearch: z.object({ cat: z.string().optional() }),
   head: () => ({
     meta: [

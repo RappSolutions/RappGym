@@ -5,6 +5,7 @@ import { exercisesQuery, gymsQuery, logQuery } from "@/lib/gym";
 import { aiHistoryQuery, acceptedAiQuery } from "@/lib/ai-history";
 
 export const Route = createFileRoute("/_authenticated/ai")({
+  staticData: { sitemap: false },
   head: () => ({
     meta: [
       { title: "✨AI – RappGym" },

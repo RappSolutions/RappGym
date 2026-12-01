@@ -48,6 +48,7 @@ import {
 } from "@/lib/gym";
 
 export const Route = createFileRoute("/_authenticated/log")({
+  staticData: { sitemap: false },
   head: () => ({
     meta: [
       { property: "og:type", content: "website" },

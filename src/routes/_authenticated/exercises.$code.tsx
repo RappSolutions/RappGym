@@ -20,6 +20,7 @@ import { categoriesOf, categoryToken, exercisesQuery, logQuery, useInvalidateGym
 import { exerciseHistory } from "@/lib/exercise-history";
 
 export const Route = createFileRoute("/_authenticated/exercises/$code")({
+  staticData: { sitemap: false },
   head: ({ params }) => ({
     meta: [
       { property: "og:type", content: "website" },

@@ -11,6 +11,7 @@ import { ConsentGate } from "@/components/gym/ConsentGate";
 import logo from "@/assets/RappGym_1024.png";
 
 export const Route = createFileRoute("/_authenticated")({
+  staticData: { sitemap: "exclude-subtree" },
   ssr: false,
   validateSearch: (search: Record<string, unknown>): { run?: string | undefined } => ({ run: typeof search['run'] === "string" && /^[0-9a-f-]{36}$/i.test(search['run']) ? search['run'] : undefined }),
   beforeLoad: async () => {

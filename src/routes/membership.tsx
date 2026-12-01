@@ -2,6 +2,7 @@ import { createFileRoute } from "@tanstack/react-router";
 import { PublicFrame } from "@/components/gym/PublicFrame";
 import { publicHead } from "@/lib/public-head";
 export const Route = createFileRoute("/membership")({
+  staticData: { sitemap: true },
   head: () =>
     publicHead(
       "Supporter",

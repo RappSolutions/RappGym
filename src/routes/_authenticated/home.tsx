@@ -28,6 +28,7 @@ import { useLanguage } from "@/lib/i18n";
 import rappgymLogo from "@/assets/RappGym_1024.png";
 
 export const Route = createFileRoute("/_authenticated/home")({
+  staticData: { sitemap: false },
   head: () => ({
     meta: [
       { property: "og:type", content: "website" },

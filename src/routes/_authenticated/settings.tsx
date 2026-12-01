@@ -11,6 +11,7 @@ import { useIsAdmin } from "@/lib/roles";
 import { useLanguage } from "@/lib/i18n";
 
 export const Route = createFileRoute("/_authenticated/settings")({
+  staticData: { sitemap: false },
   head: () => ({
     meta: [
       { property: "og:type", content: "website" },

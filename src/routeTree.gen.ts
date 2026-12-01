@@ -17,6 +17,7 @@ import { Route as ExercisesRouteImport } from './routes/exercises'
 import { Route as FeaturesRouteImport } from './routes/features'
 import { Route as MembershipRouteImport } from './routes/membership'
 import { Route as PrivacyRouteImport } from './routes/privacy'
+import { Route as SitemapDotxmlRouteImport } from './routes/sitemap[.]xml'
 import { Route as AuthenticatedAiRouteImport } from './routes/_authenticated/ai'
 import { Route as AuthenticatedExerciseBankRouteImport } from './routes/_authenticated/exercise-bank'
 import { Route as AuthenticatedHomeRouteImport } from './routes/_authenticated/home'
@@ -70,6 +71,11 @@ const MembershipRoute = MembershipRouteImport.update({
 const PrivacyRoute = PrivacyRouteImport.update({
   id: '/privacy',
   path: '/privacy',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const SitemapDotxmlRoute = SitemapDotxmlRouteImport.update({
+  id: '/sitemap.xml',
+  path: '/sitemap.xml',
   getParentRoute: () => rootRouteImport,
 } as any)
 const AuthenticatedAiRoute = AuthenticatedAiRouteImport.update({
@@ -161,6 +167,7 @@ export interface FileRoutesByFullPath {
   '/features': typeof FeaturesRoute
   '/membership': typeof MembershipRoute
   '/privacy': typeof PrivacyRoute
+  '/sitemap.xml': typeof SitemapDotxmlRoute
   '/ai': typeof AuthenticatedAiRoute
   '/exercise-bank': typeof AuthenticatedExerciseBankRoute
   '/home': typeof AuthenticatedHomeRoute
@@ -185,6 +192,7 @@ export interface FileRoutesByTo {
   '/features': typeof FeaturesRoute
   '/membership': typeof MembershipRoute
   '/privacy': typeof PrivacyRoute
+  '/sitemap.xml': typeof SitemapDotxmlRoute
   '/ai': typeof AuthenticatedAiRoute
   '/exercise-bank': typeof AuthenticatedExerciseBankRoute
   '/home': typeof AuthenticatedHomeRoute
@@ -211,6 +219,7 @@ export interface FileRoutesById {
   '/features': typeof FeaturesRoute
   '/membership': typeof MembershipRoute
   '/privacy': typeof PrivacyRoute
+  '/sitemap.xml': typeof SitemapDotxmlRoute
   '/_authenticated/ai': typeof AuthenticatedAiRoute
   '/_authenticated/exercise-bank': typeof AuthenticatedExerciseBankRoute
   '/_authenticated/home': typeof AuthenticatedHomeRoute
@@ -237,6 +246,7 @@ export interface FileRouteTypes {
     | '/features'
     | '/membership'
     | '/privacy'
+    | '/sitemap.xml'
     | '/ai'
     | '/exercise-bank'
     | '/home'
@@ -261,6 +271,7 @@ export interface FileRouteTypes {
     | '/features'
     | '/membership'
     | '/privacy'
+    | '/sitemap.xml'
     | '/ai'
     | '/exercise-bank'
     | '/home'
@@ -286,6 +297,7 @@ export interface FileRouteTypes {
     | '/features'
     | '/membership'
     | '/privacy'
+    | '/sitemap.xml'
     | '/_authenticated/ai'
     | '/_authenticated/exercise-bank'
     | '/_authenticated/home'
@@ -312,6 +324,7 @@ export interface RootRouteChildren {
   FeaturesRoute: typeof FeaturesRoute
   MembershipRoute: typeof MembershipRoute
   PrivacyRoute: typeof PrivacyRoute
+  SitemapDotxmlRoute: typeof SitemapDotxmlRoute
   ApiPublicStripeWebhookRoute: typeof ApiPublicStripeWebhookRoute
   LovableEmailTransactionalPreviewRoute: typeof LovableEmailTransactionalPreviewRoute
 }
@@ -372,6 +385,13 @@ declare module '@tanstack/react-router' {
       path: '/privacy'
       fullPath: '/privacy'
       preLoaderRoute: typeof PrivacyRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/sitemap.xml': {
+      id: '/sitemap.xml'
+      path: '/sitemap.xml'
+      fullPath: '/sitemap.xml'
+      preLoaderRoute: typeof SitemapDotxmlRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/_authenticated/ai': {
@@ -526,6 +546,7 @@ const rootRouteChildren: RootRouteChildren = {
   FeaturesRoute: FeaturesRoute,
   MembershipRoute: MembershipRoute,
   PrivacyRoute: PrivacyRoute,
+  SitemapDotxmlRoute: SitemapDotxmlRoute,
   ApiPublicStripeWebhookRoute: ApiPublicStripeWebhookRoute,
   LovableEmailTransactionalPreviewRoute: LovableEmailTransactionalPreviewRoute,
 }
