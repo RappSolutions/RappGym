@@ -25,8 +25,12 @@ export function MarketingHome() {
     <PublicFrame>
       <section className="border-b pb-10 text-center">
         <img src={logo} alt="RappGym" width={176} height={176} fetchPriority="high" className="mx-auto size-44 object-contain" />
-        <h1 className="mt-4 font-display text-4xl font-bold text-brand-blue sm:text-5xl">Smart workouts. Zero friction.</h1>
-        <p className="mx-auto mt-3 max-w-xl text-lg">The only cheating allowed at the gym: let the app remember for you.</p>
+        <h1 className="mt-4 font-display text-4xl font-bold text-brand-blue sm:text-5xl">
+          Smart workouts.
+          <br />
+          Zero friction.
+        </h1>
+        <p className="mx-auto mt-3 max-w-xl text-lg">A gym log built for lifting, not scrolling.</p>
         <ul className="mx-auto mt-6 grid max-w-2xl gap-x-6 gap-y-3 text-left sm:grid-cols-2">
           {heroPoints.map(([title, text]) => (
             <li key={title} className="grid grid-cols-[auto_minmax(0,1fr)] gap-2">
@@ -35,6 +39,9 @@ export function MarketingHome() {
             </li>
           ))}
         </ul>
+        <p className="mx-auto mt-5 max-w-xl text-base text-muted-foreground">
+          No social feeds or vanity metrics. Just your weights, your gear, and your progress.
+        </p>
         <div className="mt-6 flex flex-wrap justify-center gap-3">
           <Button asChild>
             <AppEntryLink>Open the app</AppEntryLink>
