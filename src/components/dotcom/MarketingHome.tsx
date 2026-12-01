@@ -69,7 +69,7 @@ export function MarketingHome() {
         <div>
           <h2 className="font-display text-2xl font-bold">Built by someone who trains</h2>
           <p className="mt-2 leading-relaxed">I built RappGym for my own workouts at home, in hotels and at the gym. Now it is yours too.</p>
-          <a href="https://jonasr.app/me/" target="_blank" rel="noopener noreferrer" className="mt-2 inline-block text-sm underline">Jonas Rapp →</a>
+          <Link to="/about" className="mt-2 inline-block text-sm underline">Jonas and the app →</Link>
         </div>
       </section>
     </PublicFrame>

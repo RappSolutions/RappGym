@@ -38,19 +38,15 @@ export function PublicFrame({ children, subtitle }: { children: ReactNode; subti
         <Link to="/features">Features</Link>
         <Link to="/exercises">Exercises</Link>
         <Link to="/membership">Supporter</Link>
+        <Link to="/about">About</Link>
         <Link to="/privacy">Privacy</Link>
       </nav>
       <main className="space-y-8 px-4 py-8 sm:px-8">{children}</main>
       <footer className="flex flex-wrap justify-between gap-3 border-t px-4 py-5 text-xs text-muted-foreground">
         <span>Rapp Solutions AB · Sweden</span>
-        <a
-          href="https://jonasr.app/me/"
-          target="_blank"
-          rel="noopener noreferrer"
-          className="underline"
-        >
+        <Link to="/about" className="underline">
           Made by Jonas Rapp
-        </a>
+        </Link>
         <a href="mailto:gym@rappsol.com" className="underline">
           gym@rappsol.com
         </a>
