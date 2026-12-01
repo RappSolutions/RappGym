@@ -15,7 +15,7 @@ import { groupExerciseChoices, type ExerciseGrouping } from "@/lib/exercise-sele
 export function ExercisePickList({ exercises, onPick, disabled, spontaneous = false, title }: { exercises: Exercise[]; onPick: (ex: Exercise, phase: Phase) => void; disabled?: boolean; spontaneous?: boolean; title?: string }) {
   const { localize, t, language } = useLanguage();
   const [groupBy, setGroupBy] = useState<ExerciseGrouping>("category");
-  const [open, setOpen] = useState<Set<string>>(new Set());
+  const [open, setOpen] = useState<string | null>(null);
   const [shown, setShown] = useState<string | null>(null);
   const [phase, setPhase] = useState<Phase>("main");
   const cats = categoriesOf(exercises);
@@ -26,10 +26,10 @@ export function ExercisePickList({ exercises, onPick, disabled, spontaneous = fa
       <ExerciseGroupingSelect value={groupBy} onChange={setGroupBy} />
       {groups.map((group) => {
         const list = group.exercises;
-        const isOpen = open.has(group.id);
+        const isOpen = open === group.id;
         return (
           <div key={group.id} data-category={groupBy === "category" ? categoryToken(list[0]?.category ?? "", cats) : undefined} className={`overflow-hidden rounded-md border bg-background ${groupBy === "category" ? "category-theme border-l-4 border-l-category-fill" : ""}`}>
-            <Button type="button" variant="ghost" aria-expanded={isOpen} className={`flex min-h-10 h-auto w-full justify-start gap-2 px-3 text-left text-sm font-bold ${groupBy === "category" ? "text-category-ink" : ""}`} onClick={() => setOpen((s) => { const n = new Set(s); if (n.has(group.id)) n.delete(group.id); else n.add(group.id); return n; })}>
+            <Button type="button" variant="ghost" aria-expanded={isOpen} className={`flex min-h-10 h-auto w-full justify-start gap-2 px-3 text-left text-sm font-bold ${groupBy === "category" ? "text-category-ink" : ""}`} onClick={() => setOpen((c) => (c === group.id ? null : group.id))}>
               {isOpen ? <ChevronDown className="size-4" /> : <ChevronRight className="size-4" />}
               <span className="min-w-0 flex-1 whitespace-normal">{group.label}</span>
               <span className="text-xs font-normal text-muted-foreground">{list.length}</span>

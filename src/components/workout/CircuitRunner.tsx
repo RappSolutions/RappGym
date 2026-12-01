@@ -65,7 +65,11 @@ export function CircuitRunner({ workoutId, onClose, onFinished }: { workoutId: s
   const step = (cursor ? allSteps.find((s) => keyOf(s) === cursor) : undefined)
     ?? allSteps.find((s, i) => i > fromIdx && remainingKeys.has(keyOf(s))) ?? steps[0];
   const stepIdx = step ? allSteps.findIndex((s) => keyOf(s) === keyOf(step)) : -1;
-  const jumpPhase = (ph: Phase) => setRuntime((v) => ({ ...v, cursor: null, fromIdx: allSteps.findIndex((s) => s.phase === ph) - 1, pause: null }));
+  const jumpPhase = (ph: Phase) => {
+    const inPhase = allSteps.filter((s) => s.phase === ph);
+    const target = inPhase.find((s) => remainingKeys.has(keyOf(s))) ?? inPhase[0];
+    setRuntime((v) => ({ ...v, cursor: target ? keyOf(target) : null, fromIdx: allSteps.findIndex((s) => s.phase === ph) - 1, pause: null }));
+  };
   const total = allSteps.length;
   const doneCount = doneKeys.size;
   const laps = Math.max(0, ...allSteps.filter((s) => s.phase === (step?.phase ?? "main")).map((s) => s.lap));
@@ -281,7 +285,7 @@ export function CircuitRunner({ workoutId, onClose, onFinished }: { workoutId: s
               <Button variant={step ? "ghost" : "outline"} disabled={readOnly || busy} onClick={() => void endWorkout()}><FinishFlag className="size-4" />{t("circuitRunner.endWorkout")}</Button>
             </div> : step && <Button onClick={continueLap}>{step.phase === pause.phase ? t("circuitRunner.nextLap", { lap: step.lap }) : t("circuitRunner.nextPhase", { phase: t(`phase.${step.phase}`) })}</Button>}
           </section>}
-          {r && !pause && <div className="space-y-3 phone-landscape:grid phone-landscape:grid-cols-2 phone-landscape:items-start phone-landscape:gap-x-6 phone-landscape:space-y-0">
+          {r && !pause && <div className="space-y-3">
             <div className="space-y-3"><div><p className="flex items-center gap-1 font-bold text-primary">{r.code}<AdminExerciseEdit exercise={rawEx} /></p><p className="flex items-start justify-between gap-2 text-xl font-bold"><span className="min-w-0">{ex?.name ?? r.code}</span>{rawEx && <RatingPicker exerciseId={rawEx.id} />}</p>{r.note && <p className="text-sm text-muted-foreground">{r.note}</p>}</div>
             {ex && <ExerciseImages exercise={ex} />}
             {ex?.instructions && <InstructionText text={ex.instructions} className="text-sm" />}

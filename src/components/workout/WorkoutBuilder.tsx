@@ -42,7 +42,7 @@ export function WorkoutBuilder({
   const [reps, setReps] = useState(12);
   const [title, setTitle] = useState("");
   const [busy, setBusy] = useState(false);
-  const [openCats, setOpenCats] = useState<Set<string>>(new Set());
+  const [openCat, setOpenCat] = useState<string | null>(null);
   const startWorkout = useStartWorkout();
   const cats = categoriesOf(exercises);
   const groups = groupExerciseChoices(exercises, groupBy, (ex, by) => by === "category" ? localize(ex).category : localize(ex).equipment || t("common.noEquipment"), language);
@@ -93,7 +93,7 @@ export function WorkoutBuilder({
         {quickStart ? t("workoutBuilder.createWorkout") : t("workoutBuilder.createWorkout")}
       </Button>
       <Dialog open={open} onOpenChange={setOpen}>
-        <DialogContent className="max-h-[90dvh] max-w-md overflow-y-auto">
+        <DialogContent className="max-h-[90dvh] max-w-md overflow-x-hidden overflow-y-auto [&>*]:min-w-0">
           <DialogHeader>
             <DialogTitle>
               {quickStart ? t("workoutBuilder.createWorkout") : t("workoutBuilder.createWorkout")}
@@ -118,14 +118,14 @@ export function WorkoutBuilder({
             </label>
           </div>
           {picked.length > 0 && (
-            <div className="rounded-md border text-sm" aria-label={t("workoutBuilder.order")}>
+            <div className="min-w-0 overflow-hidden rounded-md border text-sm" aria-label={t("workoutBuilder.order")}>
               {PHASES.filter((ph) => picked.some((p) => p.phase === ph)).map((ph) => (
                 <div key={ph}>
                   <p className="border-b bg-muted/50 px-2 py-0.5 text-xs font-semibold uppercase tracking-wider text-muted-foreground">{t(`phase.${ph}`)}</p>
                   {picked.filter((p) => p.phase === ph).map((p) => {
                     const ex = exercises.find((e) => e.code === p.code);
                     return (
-                      <div key={p.code} data-category={categoryToken(ex?.category ?? "", cats)} className="category-theme flex items-center gap-1 border-b border-l-4 border-l-category-fill py-1 pl-2 pr-1 last:border-b-0">
+                      <div key={p.code} data-category={categoryToken(ex?.category ?? "", cats)} className="category-theme flex min-w-0 items-center gap-1 border-b border-l-4 border-l-category-fill py-1 pl-2 pr-1 last:border-b-0">
                         <span className="w-10 shrink-0 font-bold text-category-ink">{p.code}</span>
                         <span className="min-w-0 flex-1 truncate">{ex ? localize(ex).name : p.code}</span>
                         <PhaseSelect value={p.phase} onChange={(v) => setPicked((all) => all.map((x) => x.code === p.code ? { ...x, phase: v } : x))} />
@@ -145,7 +145,7 @@ export function WorkoutBuilder({
             {groups.map((group) => {
               const list = group.exercises;
               const count = list.filter((e) => pickedCodes.includes(e.code)).length;
-              const isOpen = openCats.has(group.id);
+              const isOpen = openCat === group.id;
               return (
                 <div
                   key={group.id}
@@ -158,12 +158,7 @@ export function WorkoutBuilder({
                     aria-expanded={isOpen}
                     className={`flex min-h-11 h-auto w-full justify-start gap-2 px-3 text-left font-bold ${groupBy === "category" ? "text-category-ink" : ""}`}
                     onClick={() =>
-                      setOpenCats((s) => {
-                        const n = new Set(s);
-                        if (n.has(group.id)) n.delete(group.id);
-                        else n.add(group.id);
-                        return n;
-                      })
+                      setOpenCat((c) => (c === group.id ? null : group.id))
                     }
                   >
                     {isOpen ? <ChevronDown className="size-4" /> : <ChevronRight className="size-4" />}
