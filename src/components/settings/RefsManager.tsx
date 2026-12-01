@@ -54,7 +54,7 @@ export function RefsManager({ only }: { only: "cat" | "eq" }) {
   async function saveCat() {
     if (!draft) return;
     const cur = categories.find((c) => c.id === draft.id);
-    const row = { name: draft.name.trim(), code_prefix: draft.prefix.trim().toUpperCase(), color_token: draft.color.toLowerCase(), translations: withNames(cur?.translations, draft.tr) };
+    const row = { name: draft.name.trim(), code_prefix: draft.prefix.trim().toUpperCase(), color_token: draft.color.toLowerCase(), translations: withNames(cur?.translations, draft.tr) ?? {} };
     const { error } = draft.id === NEW
       ? await supabase.from("exercise_categories").insert({ ...row, sort_order: categories.length + 1 })
       : await supabase.from("exercise_categories").update(row).eq("id", draft.id);
