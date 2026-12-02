@@ -881,5 +881,10 @@
     "cancel": "Cancel",
     "cropSave": "Save",
     "tooLarge": "The picture must be at most 2 MB"
+  },
+  "stopwatch": {
+    "start": "Start stopwatch",
+    "stop": "Pause stopwatch",
+    "reset": "Reset stopwatch"
   }
 }

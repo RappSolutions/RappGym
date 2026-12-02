@@ -881,5 +881,10 @@
     "cancel": "Avbryt",
     "cropSave": "Spara",
     "tooLarge": "Bilden får vara högst 2 MB"
+  },
+  "stopwatch": {
+    "start": "Starta stoppur",
+    "stop": "Pausa stoppur",
+    "reset": "Nollställ stoppur"
   }
 }

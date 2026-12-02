@@ -2,7 +2,8 @@ import { useUserView } from "@/lib/user-view";
 import { EffortRuler } from "@/components/workout/EffortRuler";
 import { DEFAULT_EFFORT, effortPhrase, isEffort, type Effort } from "@/lib/effort";
 import { AdminExerciseEdit } from "@/components/exercises/AdminExerciseEdit";
-import { repsUnit } from "@/lib/reps-unit";
+import { repsUnit, secondsToUnit } from "@/lib/reps-unit";
+import { Stopwatch } from "@/components/workout/Stopwatch";
 import { confirmDialog } from "@/components/shared/ConfirmHost";
 import { useLanguage } from "@/lib/i18n";
 import { useEffect, useState } from "react";
@@ -23,14 +24,14 @@ import { LogDatePicker } from "./LogDatePicker";
 import { removePlannedRow, updatePlannedRow } from "@/lib/workout-edit";
 import { appendLoadAdvice, splitSuggestedLoad } from "@/lib/suggested-load";
 
-function Stepper({ label, value, onChange }: { label: string; value: number; onChange: (n: number) => void }) {
+function Stepper({ label, value, onChange, locked = false }: { label: string; value: number; onChange: (n: number) => void; locked?: boolean }) {
   return (
     <div className="space-y-2">
       <Label>{label}</Label>
       <div className="flex items-center gap-2">
-        <Button type="button" variant="secondary" className="h-12 w-12 text-xl" onClick={() => onChange(Math.max(0, value - 1))}>−</Button>
-        <Input inputMode="numeric" value={value} onChange={(e) => onChange(Number(e.target.value) || 0)} className="h-12 text-center text-lg font-semibold" />
-        <Button type="button" variant="secondary" className="h-12 w-12 text-xl" onClick={() => onChange(value + 1)}>+</Button>
+        <Button type="button" variant="secondary" className="h-12 w-12 text-xl" disabled={locked} onClick={() => onChange(Math.max(0, value - 1))}>−</Button>
+        <Input inputMode="numeric" aria-label={label} readOnly={locked} value={value} onChange={(e) => onChange(Number(e.target.value) || 0)} className="h-12 text-center text-lg font-semibold" />
+        <Button type="button" variant="secondary" className="h-12 w-12 text-xl" disabled={locked} onClick={() => onChange(value + 1)}>+</Button>
       </div>
     </div>
   );
@@ -59,6 +60,7 @@ export function LogSheet({
   const [round, setRound] = useState(1);
   const [load, setLoad] = useState("");
   const [reps, setReps] = useState(10);
+  const [timed, setTimed] = useState(false);
   const [note, setNote] = useState("");
   const [effort, setEffort] = useState<Effort>(DEFAULT_EFFORT);
   const [date, setDate] = useState(todayISO());
@@ -146,8 +148,9 @@ export function LogSheet({
           <fieldset disabled={readOnly} className="space-y-4">
           <div className={entry?.status === "suggested" ? "grid grid-cols-2 gap-3" : "grid grid-cols-1 gap-3"}>
             {entry?.status === "suggested" && <Stepper label={t("logSheet.numberOfSets")} value={round} onChange={setRound} />}
-            <Stepper label={t(`repsUnit.${repsUnit(exercise)}`)} value={reps} onChange={setReps} />
+            <Stepper label={t(`repsUnit.${repsUnit(exercise)}`)} value={reps} onChange={setReps} locked={timed} />
           </div>
+          {exercise && repsUnit(exercise) !== "reps" && <Stopwatch key={`${exercise.code}:${entry?.id ?? ""}`} onElapsed={(sec) => { setTimed(sec > 0); if (sec > 0) setReps(secondsToUnit(sec, repsUnit(exercise))); }} />}
           <div className="grid grid-cols-2 gap-3">
             <div className="space-y-2">
               <Label htmlFor="log-load">{t("logSheet.loadKgBand")}</Label>

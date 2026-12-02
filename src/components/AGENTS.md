@@ -3,3 +3,4 @@
 - Row actions in lists (users, exercises etc.) live only in one trailing "..." overflow menu beside the row title, never a mix of standalone buttons and a menu, so rows stay compact and consistent.
 - Components are grouped by domain: dotcom/ (public rappgym.com pages), workout/, exercises/, settings/, stats/, shared/; never by widget type, so one feature's files stay together.
 - In-app links to public pages (about, features, exercises, membership, privacy) are external links to MARKETING_ORIGIN in a new tab; rappgym.com is the only public site, with no app-side duplicates or redirects.
+- Timed exercises (reps_unit sec/min) show the shared Stopwatch in LogSheet and CircuitRunner; elapsed > 0 locks the value field and only the confirm button persists it, so a running clock never writes facts. Wake lock lives in src/hooks/use-wake-lock.ts.
