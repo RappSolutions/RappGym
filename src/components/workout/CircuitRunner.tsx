@@ -290,7 +290,7 @@ export function CircuitRunner({ workoutId, onClose, onFinished }: { workoutId: s
           </section>}
           {r && !pause && <div className="space-y-3">
             <div className="space-y-3"><div><p className="flex items-center gap-1 font-bold text-primary">{r.code}<AdminExerciseEdit exercise={rawEx} /></p><p className="flex items-start justify-between gap-2 text-xl font-bold"><span className="min-w-0">{ex?.name ?? r.code}</span>{rawEx && <RatingPicker exerciseId={rawEx.id} />}</p>{r.note && <p className="text-sm text-muted-foreground">{r.note}</p>}</div>
-            {ex && <ExerciseImages exercise={ex} />}
+            {ex && <ExerciseImages exercise={ex} wide />}
             {ex?.instructions && <InstructionText text={ex.instructions} className="text-sm" />}
             </div><div className="space-y-3">
             <fieldset disabled={readOnly} className="grid grid-cols-2 gap-3">

@@ -24,13 +24,13 @@ export function ExerciseImage({ url, alt, className }: { url: string; alt: strin
   return src ? <img src={src} alt={alt} className={className} /> : <div className={`${className ?? ""} aspect-[3/2] animate-pulse bg-muted`} />;
 }
 
-export function ExerciseImages({ exercise }: { exercise: Exercise }) {
+export function ExerciseImages({ exercise, wide = false }: { exercise: Exercise; wide?: boolean }) {
   const { t } = useLanguage();
   const urls = imageUrlsOf(exercise);
   const preview = exerciseYoutubeFallback(urls, exercise.instructions);
   if (preview) return <YoutubeFallback key={preview.image} preview={preview} name={exercise.name} />;
   if (!urls.length) return null;
-  return <div className="space-y-2">{urls.map((url) => <ExerciseImage key={url} url={url} alt={`${exercise.code} ${exercise.name} — ${t("exerciseImages.startAndEndPosition")}`} className="mx-auto block w-full max-w-sm rounded-md border" />)}</div>;
+  return <div className="space-y-2">{urls.map((url) => <ExerciseImage key={url} url={url} alt={`${exercise.code} ${exercise.name} — ${t("exerciseImages.startAndEndPosition")}`} className={`mx-auto block w-full max-w-sm rounded-md border${wide ? " phone-landscape:max-w-none" : ""}`} />)}</div>;
 }
 
 function YoutubeFallback({ preview, name }: { preview: { href: string; image: string }; name: string }) {
