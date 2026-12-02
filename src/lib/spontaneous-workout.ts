@@ -1,3 +1,4 @@
+import { appConfig } from "@/config";
 import { supabase } from "@/integrations/supabase/client";
 import { todayISO, type Exercise, type LogEntry } from "@/lib/gym";
 import { defaultPlannedSets } from "@/lib/circuit";
@@ -5,7 +6,7 @@ import { insertPlannedExercises, type PlanItem } from "@/lib/workout-edit";
 import { repsUnit } from "@/lib/reps-unit";
 
 export function spontaneousFirstExercise(exercise: Exercise, last?: LogEntry): PlanItem {
-  return { code: exercise.code, sets: defaultPlannedSets({ spontaneous: true, circuit: true, laps: 1 }), reps: last?.reps ?? (repsUnit(exercise) === "reps" ? 10 : 1), load: last?.load ?? "", phase: "main" };
+  return { code: exercise.code, sets: defaultPlannedSets({ spontaneous: true, circuit: true, laps: 1 }), reps: last?.reps ?? (repsUnit(exercise) === "reps" ? appConfig.workout.spontaneousDefaultReps : appConfig.workout.spontaneousDefaultTimed), load: last?.load ?? "", phase: "main" };
 }
 
 /** One shared start path; a selected exercise creates a plan, never a completed log entry. */

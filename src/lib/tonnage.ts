@@ -1,3 +1,4 @@
+import { appConfig } from "@/config";
 import { weightKg } from "./progress";
 
 type Row = { sets?: number | null; reps: number | null; load: string; reps_unit?: string | null; status?: string; created_at?: string; workout?: { completed_at?: string | null } | null };
@@ -44,7 +45,7 @@ export function tonnageSummary(rows: readonly Row[]) {
 
 /** "850 kg" below one tonne, otherwise "14,2 t" (locale decimal). */
 export function formatTonnage(kg: number, locale: string): string {
-  return kg < 1000 ? `${kg.toLocaleString(locale)} kg` : `${(kg / 1000).toLocaleString(locale, { maximumFractionDigits: 1 })} t`;
+  return kg < appConfig.stats.tonnageTonneThresholdKg ? `${kg.toLocaleString(locale)} kg` : `${(kg / 1000).toLocaleString(locale, { maximumFractionDigits: 1 })} t`;
 }
 
 type DatedRow = Row & { date: string; workout_id?: string | null };

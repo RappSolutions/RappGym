@@ -1,3 +1,4 @@
+import { appConfig } from "@/config";
 import { useUserView } from "@/lib/user-view";
 import { useState } from "react";
 import { useQueryClient } from "@tanstack/react-query";
@@ -38,8 +39,8 @@ export function WorkoutBuilder({
   const pickedCodes = picked.map((p) => p.code);
   const setSets = (code: string, sets: number) => setPicked((p) => p.map((x) => x.code === code ? { ...x, sets: Math.max(1, sets) } : x));
   const ordered = PHASES.flatMap((ph) => picked.filter((p) => p.phase === ph));
-  const [laps, setLaps] = useState(3);
-  const [reps, setReps] = useState(12);
+  const [laps, setLaps] = useState(appConfig.workout.builderDefaultLaps);
+  const [reps, setReps] = useState(appConfig.workout.builderDefaultReps);
   const [title, setTitle] = useState("");
   const [busy, setBusy] = useState(false);
   const [openCat, setOpenCat] = useState<string | null>(null);

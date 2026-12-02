@@ -1,3 +1,4 @@
+import { appConfig } from "@/config";
 import { useLanguage, localizeExercise } from "@/lib/i18n";
 import { useEffect, useState } from "react";
 import { LoaderCircle } from "lucide-react";
@@ -73,7 +74,7 @@ export function ExerciseForm({
     setTexts((cur) => ({ ...cur, [textLanguage]: { ...cur[textLanguage], [k]: v } }));
   };
   function pickCategory(id: string) {
-    if (id === NEW) { setNewCat({ name: "", prefix: "", color: "#0063ff" }); return; }
+    if (id === NEW) { setNewCat({ name: "", prefix: "", color: appConfig.stats.categoryFallbackColor }); return; }
     setF((cur) => ({ ...cur, category_id: id, code_number: !exercise || id !== exercise.category_id ? suggest(id) : String(exercise.code_number) }));
   }
   async function addCategory() {

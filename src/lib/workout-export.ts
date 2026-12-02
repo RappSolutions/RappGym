@@ -1,3 +1,4 @@
+import { appConfig } from "@/config";
 import { rowTonnage } from "./tonnage";
 import { workoutSteps } from "@/lib/circuit";
 import { jsPDF } from "jspdf";
@@ -39,7 +40,7 @@ export async function loadPdfImages(srcByExercise: ReadonlyMap<string, string>):
     try {
       const img = new Image(); img.crossOrigin = "anonymous";
       await new Promise<void>((res, rej) => { img.onload = () => res(); img.onerror = () => rej(new Error("img")); img.src = src; });
-      const k = Math.min(1, 400 / Math.max(img.naturalWidth, img.naturalHeight));
+      const k = Math.min(1, appConfig.ui.pdf.imageMaxPx / Math.max(img.naturalWidth, img.naturalHeight));
       const c = document.createElement("canvas"); c.width = Math.round(img.naturalWidth * k); c.height = Math.round(img.naturalHeight * k);
       const ctx = c.getContext("2d"); if (!ctx) return;
       ctx.fillStyle = "#fff"; ctx.fillRect(0, 0, c.width, c.height); ctx.drawImage(img, 0, 0, c.width, c.height);
@@ -53,17 +54,17 @@ export async function loadPdfImages(srcByExercise: ReadonlyMap<string, string>):
 export function downloadWorkoutPdf(w: SheetMeta, rows: readonly PrintRow[], exercises: readonly Ex[], images?: ReadonlyMap<string, { data: string; ratio: number }>) {
   const s = workoutSheet(w, rows, exercises);
   const doc = new jsPDF({ unit: "mm", format: "a4" });
-  const W = 210, M = 12, H = 297;
+  const { pageWidthMm: W, marginMm: M, pageHeightMm: H } = appConfig.ui.pdf;
   doc.setFontSize(16); doc.text(s.title, M, 16);
   doc.setFontSize(10); doc.text(s.subtitle, M, 22);
   let y = 28;
   for (const st of s.sets) {
     const img = images?.get(st.exerciseId);
-    const boxH = img ? 38 : 24;
+    const boxH = img ? appConfig.ui.pdf.boxHeightWithImageMm : appConfig.ui.pdf.boxHeightMm;
     if (y + boxH > H - M) { doc.addPage(); y = M; }
     doc.setDrawColor(0); doc.setLineWidth(0.2); doc.rect(M, y, W - 2 * M, boxH);
     let x = M + 3;
-    if (img) { const ih = boxH - 4, iw = Math.min(ih * img.ratio, 50); doc.addImage(img.data, "JPEG", x, y + 2, iw, iw / img.ratio > ih ? ih : iw / img.ratio); x += iw + 4; }
+    if (img) { const ih = boxH - 4, iw = Math.min(ih * img.ratio, appConfig.ui.pdf.maxImageWidthMm); doc.addImage(img.data, "JPEG", x, y + 2, iw, iw / img.ratio > ih ? ih : iw / img.ratio); x += iw + 4; }
     doc.setFontSize(8); doc.setTextColor(90); doc.text(`#${st.n} · ${st.phase} · ${w.labels.lap} ${st.lap}`, x, y + 5);
     doc.setTextColor(0); doc.setFontSize(12); doc.text(`${st.code} ${st.name}`, x, y + 11, { maxWidth: W - M - x - 3 });
     doc.setFontSize(9);

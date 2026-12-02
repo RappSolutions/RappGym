@@ -1,3 +1,4 @@
+import { appConfig } from "@/config";
 import { exercisesAtLocation } from "@/lib/exercise-locations";
 import { i18n } from "@/lib/i18n-core";
 import { assertUserViewWritable } from "@/lib/user-view-guard";
@@ -15,7 +16,7 @@ import { normalizeTrainingPlan, trainingRequestSchema } from "@/lib/training-req
 import { profileForAI } from "@/lib/training-profile";
 import { mapQuotaRow, quotaAllowed } from "@/lib/ai-quota";
 
-const MODEL = "openai/gpt-6-astra";
+const MODEL = appConfig.ai.model;
 
 export const getTrainingInsights = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])

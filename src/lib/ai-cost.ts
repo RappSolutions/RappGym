@@ -7,7 +7,7 @@ export function aiCostUsd(inputTokens: number, outputTokens: number): number {
   return (inputTokens * AI_PRICE_USD_PER_MTOKEN.input + outputTokens * AI_PRICE_USD_PER_MTOKEN.output) / 1_000_000;
 }
 
-export const DEFAULT_USAGE = { summary: { input: 4000, output: 1500 }, plan: { input: 4500, output: 3500 } } as const;
+export const DEFAULT_USAGE = appConfig.ai.defaultUsage;
 
 /** Estimate from earlier runs of the same mode (average), falling back to defaults when there is no history. */
 export function estimateUsage(mode: "summary" | "plan", past: readonly { mode: string; inputTokens: number | null; outputTokens: number | null }[]) {

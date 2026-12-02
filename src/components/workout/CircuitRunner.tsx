@@ -1,3 +1,4 @@
+import { appConfig } from "@/config";
 import { useServerFn } from "@tanstack/react-start";
 import { notifyWorkoutCompleted } from "@/lib/admin-notify.functions";
 import { useUserView } from "@/lib/user-view";
@@ -299,9 +300,9 @@ export function CircuitRunner({ workoutId, onClose, onFinished }: { workoutId: s
             </div><div className="space-y-3">
             <fieldset disabled={readOnly} className="grid grid-cols-2 gap-3">
               <div className="space-y-1"><p className="text-sm font-medium">{t("common.weightKg")}</p>
-                <div className="flex items-center gap-1"><Button variant="outline" size="icon" className="size-10 shrink-0" aria-label="-5 kg" onClick={() => setLoad(adjustLoad(load, -5))}><Minus /></Button><Input inputMode="decimal" value={load} onChange={(e) => setLoad(e.target.value)} className="h-10 min-w-0 px-1 text-center text-lg font-bold" /><Button variant="outline" size="icon" className="size-10 shrink-0" aria-label="+5 kg" onClick={() => setLoad(adjustLoad(load, 5))}><Plus /></Button></div></div>
+                <div className="flex items-center gap-1"><Button variant="outline" size="icon" className="size-10 shrink-0" aria-label="-5 kg" onClick={() => setLoad(adjustLoad(load, -appConfig.workout.loadStepKg))}><Minus /></Button><Input inputMode="decimal" value={load} onChange={(e) => setLoad(e.target.value)} className="h-10 min-w-0 px-1 text-center text-lg font-bold" /><Button variant="outline" size="icon" className="size-10 shrink-0" aria-label="+5 kg" onClick={() => setLoad(adjustLoad(load, appConfig.workout.loadStepKg))}><Plus /></Button></div></div>
               <div className="space-y-1"><p className="text-sm font-medium">{t(`repsUnitLong.${repsUnit(rawEx)}`)}</p>
-                <div className="flex items-center gap-1"><Button variant="outline" size="icon" className="size-10 shrink-0" aria-label="-1" disabled={timed} onClick={() => setRep(rep - 1)}><Minus /></Button><Input inputMode="numeric" aria-label={t(`repsUnitLong.${repsUnit(rawEx)}`)} readOnly={timed} value={rep} onChange={(e) => setRep(Number(e.target.value) || 0)} className="h-10 min-w-0 px-1 text-center text-lg font-bold" /><Button variant="outline" size="icon" className="size-10 shrink-0" aria-label="+1" disabled={timed} onClick={() => setRep(rep + 1)}><Plus /></Button></div></div>
+                <div className="flex items-center gap-1"><Button variant="outline" size="icon" className="size-10 shrink-0" aria-label="-1" disabled={timed} onClick={() => setRep(rep - appConfig.workout.repStep)}><Minus /></Button><Input inputMode="numeric" aria-label={t(`repsUnitLong.${repsUnit(rawEx)}`)} readOnly={timed} value={rep} onChange={(e) => setRep(Number(e.target.value) || 0)} className="h-10 min-w-0 px-1 text-center text-lg font-bold" /><Button variant="outline" size="icon" className="size-10 shrink-0" aria-label="+1" disabled={timed} onClick={() => setRep(rep + appConfig.workout.repStep)}><Plus /></Button></div></div>
             </fieldset>
             {repsUnit(rawEx) !== "reps" && !(step && doneKeys.has(keyOf(step))) && <Stopwatch key={step ? keyOf(step) : r.id} onElapsed={setElapsed} />}
             {step && doneKeys.has(keyOf(step)) ? <div className="flex items-center gap-2 rounded-lg border px-3 py-2">

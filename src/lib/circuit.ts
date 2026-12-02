@@ -1,3 +1,4 @@
+import { appConfig } from "@/config";
 export const PHASES = ["intro", "main", "outro"] as const;
 export type Phase = (typeof PHASES)[number];
 export type Step<T> = { lap: number; set: number; phase: Phase; row: T };
@@ -43,7 +44,7 @@ export function newExercisePhase(spontaneous: boolean, selected: Phase): Phase {
 /** Planned sets for a newly added exercise: spontaneous workouts always start at 1 set per exercise; otherwise circuit mode uses the lap count and station mode 3. */
 export function defaultPlannedSets(opts: { spontaneous: boolean; circuit: boolean; laps: number; phase?: Phase }): number {
   if (opts.spontaneous || (opts.phase !== undefined && opts.phase !== "main")) return 1;
-  return opts.circuit ? Math.max(1, opts.laps) : 3;
+  return opts.circuit ? Math.max(1, opts.laps) : appConfig.workout.stationDefaultSets;
 }
 
 /** Station order: all sets of one exercise before moving to the next. */

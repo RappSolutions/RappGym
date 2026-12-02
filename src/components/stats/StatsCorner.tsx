@@ -1,3 +1,4 @@
+import { appConfig } from "@/config";
 import { formatTonnage, rowTonnage, tonnageSummary } from "@/lib/tonnage";
 import { TonnageChart } from "@/components/stats/TonnageChart";
 import { completedEntries } from "@/lib/workout-suggestions";
@@ -80,7 +81,7 @@ export function StatsCorner() {
   const { data: gyms } = useSuspenseQuery(gymsQuery);
   const [open, setOpen] = useState(false);
   const [place, setPlace] = useState("");
-  const [period, setPeriod] = useState("all");
+  const [period, setPeriod] = useState<string>(appConfig.stats.exportDefaultPeriod);
   const [busy, setBusy] = useState(false);
   const invalidate = useInvalidateGym();
   const from = period === "all" ? null : periodStart(todayISO(), Number(period));
