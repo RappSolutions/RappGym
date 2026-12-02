@@ -17,7 +17,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { supabase } from "@/integrations/supabase/client";
 import { useLanguage } from "@/lib/i18n";
-import { categoriesOf, categoryToken, exercisesQuery, lastByCode, logQuery, suggestionsQuery, todayISO } from "@/lib/gym";
+import { exercisesQuery, lastByCode, logQuery, suggestionsQuery, todayISO } from "@/lib/gym";
 import { gymEquipmentQuery, exercisesAtLocation } from "@/lib/exercise-locations";
 import { adjustLoad, defaultPlannedSets, workoutSteps, PHASES, type Phase } from "@/lib/circuit";
 import { addPlannedExercise, finishWorkout, applyPlacement, orderedRows, removePlannedRow } from "@/lib/workout-edit";
@@ -85,8 +85,7 @@ export function CircuitRunner({ workoutId, onClose, onFinished }: { workoutId: s
   const [listOpen, setListOpen] = useState(false);
   const [adding, setAdding] = useState(false);
   const [title, setTitle] = useState<string | null>(null);
-  const cats = categoriesOf(allExercises);
-  const catOf = (code: string) => categoryToken(allExercises.find((e) => e.code === code)?.category ?? "", cats);
+  const catOf = (code: string) => allExercises.find((e) => e.code === code)?.category_token ?? "cat-1";
   const pickable = exercisesAtLocation(allExercises.filter((e) => e.is_active), links, workout?.gym_id ?? null);
   const refresh = () => Promise.all([qc.invalidateQueries({ queryKey: ["log"] }), qc.invalidateQueries({ queryKey: ["workout-suggestions"] })]);
   const starting = useRef(false);
