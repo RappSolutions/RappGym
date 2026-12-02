@@ -13,6 +13,7 @@ import { StatsCorner } from "@/components/stats/StatsCorner";
 import { GoalsCard } from "@/components/stats/GoalsCard";
 import { Button } from "@/components/ui/button";
 import { dashboardStats } from "@/lib/dashboard";
+import { formatTonnage } from "@/lib/tonnage";
 import { goalsQuery } from "@/lib/goals";
 import {
   exercisesQuery,
@@ -52,7 +53,7 @@ export const Route = createFileRoute("/_authenticated/home")({
 });
 
 function HomePage() {
-  const { t, localize } = useLanguage();
+  const { t, localize, language } = useLanguage();
   const { data: exercises } = useSuspenseQuery(exercisesQuery);
   const { data: log } = useSuspenseQuery(logQuery);
   const { data: proposals } = useSuspenseQuery(suggestionsQuery);
@@ -79,11 +80,11 @@ function HomePage() {
     s.daysSinceLast === null ? "–" : s.daysSinceLast === 0 ? t("home.today") : `${s.daysSinceLast} ${t("home.d")}`;
   const kpis = [
     [t("home.workoutsThisWeek"), s.workoutsThisWeek],
-    [t("home.workoutsLast4Wks"), s.workoutsLast28],
+    [t("home.avgPerWeek4"), s.avgPerWeek4.toLocaleString(language, { minimumFractionDigits: 1, maximumFractionDigits: 1 })],
     [t("home.sinceLastWorkout"), since],
     [t("home.weekStreak"), s.weekStreak],
-    [t("home.totalSets"), s.totalSets],
-    [t("home.totalReps"), s.totalReps],
+    [t("home.volume30"), formatTonnage(s.volume30, language)],
+    [t("home.activeExercises30"), s.activeExercises30],
   ] as const;
 
   return (

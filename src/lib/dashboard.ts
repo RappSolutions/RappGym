@@ -1,5 +1,6 @@
 import type { Exercise, LogEntry } from "@/lib/gym";
 import { completedEntries } from "@/lib/workout-suggestions";
+import { rowTonnage } from "@/lib/tonnage";
 
 const DAY = 86_400_000;
 const toDay = (iso: string) => Math.floor(Date.parse(`${iso}T00:00:00Z`) / DAY);
@@ -11,7 +12,6 @@ export function dashboardStats(log: LogEntry[], exercises: Exercise[], today: st
   const t = toDay(today);
   const dates = [...new Set(log.map((e) => e.date))].sort();
   const days = dates.map(toDay);
-  const reps = (e: LogEntry) => (e.sets ?? 1) * (e.reps ?? 0);
   const last = dates.at(-1) ?? null;
   const weeks = new Set(days.map(weekOf));
   let streak = 0;
@@ -20,18 +20,24 @@ export function dashboardStats(log: LogEntry[], exercises: Exercise[], today: st
   while (weeks.has(w)) { streak++; w--; }
   const catOf = new Map(exercises.map((e) => [e.code, e.category]));
   const perCategory30 = new Map<string, number>();
+  const codes30 = new Set<string>();
+  let volume30 = 0;
   for (const e of log) {
     const d = toDay(e.date);
     if (d > t - 30 && d <= t) {
       const c = catOf.get(e.code) ?? "?";
       perCategory30.set(c, (perCategory30.get(c) ?? 0) + (e.sets ?? 1));
+      codes30.add(e.code);
+      volume30 += rowTonnage(e);
     }
   }
+  const workoutsLast28 = days.filter((d) => d > t - 28 && d <= t).length;
   return {
     workoutsThisWeek: days.filter((d) => weekOf(d) === weekOf(t)).length,
-    workoutsLast28: days.filter((d) => d > t - 28 && d <= t).length,
-    totalSets: log.reduce((s, e) => s + (e.sets ?? 1), 0),
-    totalReps: log.reduce((s, e) => s + reps(e), 0),
+    workoutsLast28,
+    avgPerWeek4: workoutsLast28 / 4,
+    volume30: Math.round(volume30),
+    activeExercises30: codes30.size,
     lastDate: last,
     daysSinceLast: last ? t - toDay(last) : null,
     weekStreak: streak,

@@ -213,13 +213,13 @@
     "recentWorkouts": "Senaste pass",
     "sinceLastWorkout": "Sedan senaste pass",
     "today": "Idag",
-    "totalReps": "Totalt reps",
-    "totalSets": "Totalt set",
     "trainNow": "Träna nu",
     "viewLog": "Visa logg",
     "weekStreak": "Veckor i rad",
-    "workoutsLast4Wks": "Pass senaste 4 v",
-    "workoutsThisWeek": "Pass denna vecka"
+    "workoutsThisWeek": "Pass denna vecka",
+    "avgPerWeek4": "Snitt/v (4 v)",
+    "volume30": "Volym (30 d)",
+    "activeExercises30": "Aktiva övningar (30 d)"
   },
   "i18n": {
     "language": "Språk"

@@ -213,13 +213,13 @@
     "recentWorkouts": "Recent workouts",
     "sinceLastWorkout": "Since last workout",
     "today": "Today",
-    "totalReps": "Total reps",
-    "totalSets": "Total sets",
     "trainNow": "Train now",
     "viewLog": "View log",
     "weekStreak": "Week streak",
-    "workoutsLast4Wks": "Workouts last 4 wks",
-    "workoutsThisWeek": "Workouts this week"
+    "workoutsThisWeek": "Workouts this week",
+    "avgPerWeek4": "Avg/wk (4 wk)",
+    "volume30": "Volume (30 d)",
+    "activeExercises30": "Active exercises (30 d)"
   },
   "i18n": {
     "language": "Language"

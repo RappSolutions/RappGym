@@ -26,7 +26,7 @@ describe("saved suggestions", () => {
     expect(computeStats(rows, []).totalSets).toBe(2);
     expect(computeStats(rows, []).totalReps).toBe(24);
     expect(computeStats(rows, []).sessions).toBe(1);
-    expect(dashboardStats(rows, [], "2026-11-16").totalSets).toBe(2);
+    expect(dashboardStats(rows, [], "2026-11-16").activeExercises30).toBe(1);
     expect(dashboardStats(rows, [], "2026-11-16").lastDate).toBe("2026-11-15");
     expect(progressByDay(rows)).toEqual([{ date: "2026-11-15", sets: 2, weight: 15 }]);
   });
