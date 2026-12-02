@@ -29,7 +29,6 @@ import { useStartWorkout } from "@/components/workout/ActiveWorkout";
 import { createdStamp } from "@/lib/workout-meta";
 import { WorkoutPdfButton } from "@/components/workout/WorkoutPdfButton";
 import {
-  categoriesOf,
   exercisesQuery,
   gymsQuery,
   suggestionsQuery,
@@ -65,7 +64,6 @@ export function PlannedWorkouts() {
   const [deleting, setDeleting] = useState(false);
   const [sortingId, setSortingId] = useState<string | null>(null);
   const today = todayISO();
-  const categories = categoriesOf(exercises);
   const byCode = new Map(exercises.map((e) => [e.code, localize(e)]));
   const rawByCode = new Map(exercises.map((e) => [e.code, e]));
   const days = new Map<string, LogEntry[]>();
