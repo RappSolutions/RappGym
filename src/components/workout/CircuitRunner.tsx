@@ -127,7 +127,8 @@ export function CircuitRunner({ workoutId, onClose, onFinished }: { workoutId: s
   const load = r ? loads.get(r.id) ?? doneRows.find((e) => e.code === r.code)?.load ?? r.load ?? "" : "";
   const setLoad = (load: string) => r && setRuntime((v) => ({ ...v, loads: [...new Map(v.loads).set(r.id, load)] }));
   const rep = r ? reps.get(r.id) ?? r.reps ?? 10 : 10;
-  const [timed, setTimed] = useState(false);
+  const [elapsed, setElapsed] = useState(0);
+  const timed = elapsed > 0;
   const setRep = (rep: number) => r && setRuntime((v) => ({ ...v, reps: [...new Map(v.reps).set(r.id, Math.max(0, rep))] }));
 
   async function run(fn: () => Promise<unknown>) {
@@ -139,9 +140,10 @@ export function CircuitRunner({ workoutId, onClose, onFinished }: { workoutId: s
   const logStep = () => run(async () => {
     if (!step || !r || doneKeys.has(keyOf(step))) return;
     const endedAt = Date.now();
-    const { error } = await supabase.from("log_entries").insert({ code: r.code, exercise_id: r.exercise_id, sets: 1, reps: rep, load, date: todayISO(), gym_id: r.gym_id, status: "completed", workout_id: workoutId, phase: step.phase, lap: circuit ? step.lap : null, set_number: step.set, note: step.set === 1 ? r.note : null, effort });
+    const { error } = await supabase.from("log_entries").insert({ code: r.code, exercise_id: r.exercise_id, sets: 1, reps: timed ? secondsToUnit(elapsed, repsUnit(rawEx)) : rep, load, date: todayISO(), gym_id: r.gym_id, status: "completed", workout_id: workoutId, phase: step.phase, lap: circuit ? step.lap : null, set_number: step.set, note: step.set === 1 ? r.note : null, effort });
     if (error) throw error;
     setEffort(DEFAULT_EFFORT);
+    setElapsed(0);
     const result = nextRunnerStep(allSteps, step, new Set([...doneKeys, keyOf(step)]), circuit);
     const minutes = lapMinutes(runtime.lapStartedAt, endedAt);
     await refresh();
@@ -301,7 +303,7 @@ export function CircuitRunner({ workoutId, onClose, onFinished }: { workoutId: s
               <div className="space-y-1"><p className="text-sm font-medium">{t(`repsUnitLong.${repsUnit(rawEx)}`)}</p>
                 <div className="flex items-center gap-1"><Button variant="outline" size="icon" className="size-10 shrink-0" aria-label="-1" disabled={timed} onClick={() => setRep(rep - 1)}><Minus /></Button><Input inputMode="numeric" aria-label={t(`repsUnitLong.${repsUnit(rawEx)}`)} readOnly={timed} value={rep} onChange={(e) => setRep(Number(e.target.value) || 0)} className="h-10 min-w-0 px-1 text-center text-lg font-bold" /><Button variant="outline" size="icon" className="size-10 shrink-0" aria-label="+1" disabled={timed} onClick={() => setRep(rep + 1)}><Plus /></Button></div></div>
             </fieldset>
-            {repsUnit(rawEx) !== "reps" && !(step && doneKeys.has(keyOf(step))) && <Stopwatch key={step ? keyOf(step) : r.id} onElapsed={(sec) => { setTimed(sec > 0); if (sec > 0) setRep(secondsToUnit(sec, repsUnit(rawEx))); }} />}
+            {repsUnit(rawEx) !== "reps" && !(step && doneKeys.has(keyOf(step))) && <Stopwatch key={step ? keyOf(step) : r.id} onElapsed={setElapsed} />}
             {step && doneKeys.has(keyOf(step)) ? <div className="flex items-center gap-2 rounded-lg border px-3 py-2">
               <Check className="size-5 text-primary" /><span className="flex-1 font-semibold">{t("circuitRunner.doneResult", { reps: stepEntry?.reps ?? "", load: stepEntry?.load ? ` @ ${stepEntry.load} kg` : "" })}</span>
               {stepEntry && <Button variant="outline" size="sm" disabled={readOnly || busy} onClick={() => void undoStep()}><Undo2 className="size-4" />{t("circuitRunner.undoSet")}</Button>}

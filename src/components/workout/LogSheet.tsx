@@ -60,7 +60,8 @@ export function LogSheet({
   const [round, setRound] = useState(1);
   const [load, setLoad] = useState("");
   const [reps, setReps] = useState(10);
-  const [timed, setTimed] = useState(false);
+  const [elapsed, setElapsed] = useState(0);
+  const timed = elapsed > 0;
   const [note, setNote] = useState("");
   const [effort, setEffort] = useState<Effort>(DEFAULT_EFFORT);
   const [date, setDate] = useState(todayISO());
@@ -88,7 +89,7 @@ export function LogSheet({
     if (!exercise || readOnly) return;
     setBusy(true);
     const plan = entry?.status === "suggested" ? (entry as PlannedRow) : null;
-    const row = { code: exercise.code, sets: entry?.status === "suggested" ? Math.max(1, round) : entry?.status === "completed" ? entry.sets ?? 1 : 1, load, reps, note: note || null, date, gym_id: place || null };
+    const row = { code: exercise.code, sets: entry?.status === "suggested" ? Math.max(1, round) : entry?.status === "completed" ? entry.sets ?? 1 : 1, load, reps: timed && exercise ? secondsToUnit(elapsed, repsUnit(exercise)) : reps, note: note || null, date, gym_id: place || null };
     let error: { message: string } | null = null;
     const fact = { ...row, effort };
     if (plan && !complete) error = await updatePlannedRow(plan.id, row).then(() => null, (e: Error) => e);
@@ -150,7 +151,7 @@ export function LogSheet({
             {entry?.status === "suggested" && <Stepper label={t("logSheet.numberOfSets")} value={round} onChange={setRound} />}
             <Stepper label={t(`repsUnit.${repsUnit(exercise)}`)} value={reps} onChange={setReps} locked={timed} />
           </div>
-          {exercise && repsUnit(exercise) !== "reps" && <Stopwatch key={`${exercise.code}:${entry?.id ?? ""}`} onElapsed={(sec) => { setTimed(sec > 0); if (sec > 0) setReps(secondsToUnit(sec, repsUnit(exercise))); }} />}
+          {exercise && repsUnit(exercise) !== "reps" && <Stopwatch key={`${exercise.code}:${entry?.id ?? ""}`} onElapsed={setElapsed} />}
           <div className="grid grid-cols-2 gap-3">
             <div className="space-y-2">
               <Label htmlFor="log-load">{t("logSheet.loadKgBand")}</Label>

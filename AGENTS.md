@@ -78,3 +78,4 @@ use the editor.
 - Complimentary access reuses dated manual memberships with a nullable payment reference and separate note; the admin RPC enforces authority and inclusive expiry, without changing Stripe subscriptions.
 - Avatar menu: one merged account+profile dialog (consent status links /privacy) and one contact dialog opening suggestions; policy text only on /privacy.
 - Runner: linear = one blip/exercise + Set menu, circuit = per-set blips + Lap menu; DnD drops follow the live preview; phone landscape uses the `phone-landscape` variant so desktop is unchanged.
+- Tunable app constants live in typed src/config (app-config.json + index.ts), so values change in one place without touching logic.

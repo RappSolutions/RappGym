@@ -1,3 +1,5 @@
+import { appConfig } from "@/config";
+
 export const REPS_UNITS = ["reps", "sec", "min"] as const;
 export type RepsUnit = (typeof REPS_UNITS)[number];
 
@@ -7,7 +9,7 @@ export function repsUnit(ex: { reps_unit?: string | null } | null | undefined): 
   return u === "sec" || u === "min" ? u : "reps";
 }
 
-/** Converts stopwatch seconds to the integer value stored for a timed unit (minutes rounded, at least 1). */
-export function secondsToUnit(seconds: number, unit: RepsUnit): number {
-  return unit === "min" ? Math.max(1, Math.round(seconds / 60)) : seconds;
+/** Converts stopwatch seconds to the stored integer; minutes drop seconds after a configurable grace margin. */
+export function secondsToUnit(seconds: number, unit: RepsUnit, graceSeconds = appConfig.workout.stopwatch.minuteGraceSeconds): number {
+  return unit === "min" ? Math.floor((seconds + graceSeconds) / 60) : seconds;
 }
