@@ -1,5 +1,6 @@
+import { appConfig } from "@/config";
 /** Pure 1:1 crop geometry for the avatar cropper. Offsets are in viewport px, image centre relative to viewport centre. */
-export const AVATAR_OUTPUT_PX = 256;
+export const AVATAR_OUTPUT_PX = appConfig.ui.avatarOutputPx;
 
 export function cropScale(w: number, h: number, viewport: number, zoom: number) {
   return (viewport / Math.min(w, h)) * zoom;

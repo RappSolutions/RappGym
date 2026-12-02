@@ -1,3 +1,4 @@
+import { appConfig } from "@/config";
 import { useQuery } from "@tanstack/react-query";
 import { useState } from "react";
 import { exerciseYoutubeFallback } from "@/lib/exercise-links";
@@ -14,7 +15,7 @@ export function useImageSrc(url: string) {
   const path = url.startsWith("storage:") ? url.slice(8) : null;
   const { data } = useQuery({
     queryKey: ["exercise-image", path], enabled: !!path, staleTime: 50 * 60_000,
-    queryFn: async () => { if (!path) return null; const { data, error } = await supabase.storage.from("exercise-images").createSignedUrl(path, 3600); if (error) throw error; return data.signedUrl; },
+    queryFn: async () => { if (!path) return null; const { data, error } = await supabase.storage.from("exercise-images").createSignedUrl(path, appConfig.system.exerciseImageUrlTtlSeconds); if (error) throw error; return data.signedUrl; },
   });
   return path ? data : url;
 }

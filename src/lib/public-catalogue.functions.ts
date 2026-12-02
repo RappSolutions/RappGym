@@ -1,3 +1,4 @@
+import { appConfig } from "@/config";
 import { createServerFn } from "@tanstack/react-start";
 import { createClient } from "@supabase/supabase-js";
 import type { Database } from "@/integrations/supabase/types";
@@ -29,7 +30,7 @@ export const getPublicCatalogue = createServerFn({ method: "GET" }).handler(asyn
           if (!ref.startsWith("storage:")) return ref.startsWith("https://") ? ref : null;
           const signed = await client.storage
             .from("exercise-images")
-            .createSignedUrl(ref.slice(8), 300);
+            .createSignedUrl(ref.slice(8), appConfig.system.publicImageUrlTtlSeconds);
           if (!signed.data) return null;
           return signed.data.signedUrl.replace(url, import.meta.env["VITE_SUPABASE_URL"]);
         }),

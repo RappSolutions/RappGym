@@ -1,3 +1,4 @@
+import { appConfig } from "@/config";
 import type { Exercise, LogEntry } from "@/lib/gym";
 import { completedEntries } from "@/lib/workout-suggestions";
 import { rowTonnage } from "@/lib/tonnage";
@@ -24,18 +25,18 @@ export function dashboardStats(log: LogEntry[], exercises: Exercise[], today: st
   let volume30 = 0;
   for (const e of log) {
     const d = toDay(e.date);
-    if (d > t - 30 && d <= t) {
+    if (d > t - appConfig.stats.dashboard.recentWindowDays && d <= t) {
       const c = catOf.get(e.code) ?? "?";
       perCategory30.set(c, (perCategory30.get(c) ?? 0) + (e.sets ?? 1));
       codes30.add(e.code);
       volume30 += rowTonnage(e);
     }
   }
-  const workoutsLast28 = days.filter((d) => d > t - 28 && d <= t).length;
+  const workoutsLast28 = days.filter((d) => d > t - appConfig.stats.dashboard.averageWindowWeeks * 7 && d <= t).length;
   return {
     workoutsThisWeek: days.filter((d) => weekOf(d) === weekOf(t)).length,
     workoutsLast28,
-    avgPerWeek4: workoutsLast28 / 4,
+    avgPerWeek4: workoutsLast28 / appConfig.stats.dashboard.averageWindowWeeks,
     volume30: Math.round(volume30),
     activeExercises30: codes30.size,
     lastDate: last,

@@ -1,5 +1,6 @@
+import { appConfig } from "@/config";
 export const BILLING_APP = "rappgym";
-export const SUPPORTER_AI_QUOTA = 30;
+export const SUPPORTER_AI_QUOTA = appConfig.ai.supporterMonthlyQuota;
 /** RappGym Supporter product in the RappSol Stripe account (live). Amounts in euro cents. */
 export const SUPPORTER_PRODUCT_ID = "prod_Vht9Z4sl29i9dX";
 export const SUPPORTER_PLANS = {

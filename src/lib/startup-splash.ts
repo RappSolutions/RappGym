@@ -1,3 +1,4 @@
+import { appConfig } from "@/config";
 import { useLayoutEffect, useSyncExternalStore } from "react";
 
 /**
@@ -5,7 +6,7 @@ import { useLayoutEffect, useSyncExternalStore } from "react";
  * check, route pending, view bootstrap) hold it; it hides only after the last
  * hold has been released for HANDOFF_MS, so consecutive phases never restart it.
  */
-export const HANDOFF_MS = 180;
+export const HANDOFF_MS = appConfig.ui.splashHandoffMs;
 
 type Timer = ReturnType<typeof setTimeout>;
 

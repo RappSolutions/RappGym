@@ -1,3 +1,4 @@
+import { appConfig } from "@/config";
 import { useMemo, useState } from "react";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useServerFn } from "@tanstack/react-start";
@@ -16,7 +17,7 @@ import { todayISO } from "@/lib/gym";
 import { SEK_PER_USD } from "@/lib/ai-cost";
 import { useLanguage } from "@/lib/i18n";
 
-const MONTHS = 6;
+const MONTHS = appConfig.ai.usageHistoryMonths;
 
 /** Admin view: AI usage per user and month, plus per-user quota overrides (tier, custom limit, block). */
 export function AiUsageManager() {

@@ -1,6 +1,7 @@
+import { appConfig } from "@/config";
 /** Approximate AI Gateway price per 1M tokens (USD) and SEK conversion; the gateway bills in credits, so this is an estimate. */
 export const AI_PRICE_USD_PER_MTOKEN = { input: 1.25, output: 10 } as const;
-export const SEK_PER_USD = 10.5;
+export const SEK_PER_USD = appConfig.ai.sekPerUsd;
 
 export function aiCostUsd(inputTokens: number, outputTokens: number): number {
   return (inputTokens * AI_PRICE_USD_PER_MTOKEN.input + outputTokens * AI_PRICE_USD_PER_MTOKEN.output) / 1_000_000;

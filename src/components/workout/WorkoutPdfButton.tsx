@@ -1,3 +1,4 @@
+import { appConfig } from "@/config";
 import { useEffect, useState } from "react";
 import { FileDown } from "lucide-react";
 import { toast } from "sonner";
@@ -14,7 +15,7 @@ const KEY = "rappgym.pdfImages";
 
 async function resolve(url: string) {
   if (!url.startsWith("storage:")) return url;
-  const { data } = await supabase.storage.from("exercise-images").createSignedUrl(url.slice(8), 600);
+  const { data } = await supabase.storage.from("exercise-images").createSignedUrl(url.slice(8), appConfig.ui.pdfImageUrlTtlSeconds);
   return data?.signedUrl ?? null;
 }
 
