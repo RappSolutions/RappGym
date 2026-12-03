@@ -18,8 +18,13 @@ import {
   Info,
   ChevronDown,
   CircleUserRound,
+  Dumbbell,
 } from "lucide-react";
-import { Drawer, DrawerContent, DrawerHeader, DrawerTitle } from "@/components/ui/drawer";
+import { Drawer, DrawerContent, DrawerHeader, DrawerNested, DrawerTitle } from "@/components/ui/drawer";
+import { Suspense } from "react";
+import { useIsAdmin } from "@/lib/roles";
+import { canEditLocationEquipment } from "@/lib/exercise-locations";
+import { LocationEquipmentEditor } from "@/components/settings/LocationEquipmentEditor";
 import { toast } from "sonner";
 import { supabase } from "@/integrations/supabase/client";
 import rappSolutionsMark from "@/assets/RS_64.png";
@@ -65,6 +70,9 @@ export function ProfileMenu({ user, onSignOut }: { user: User; onSignOut: () => 
   }, [gyms, currentGym, setGym]);
   const avatarUrl = useAvatarUrl(user);
   const [gymOpen, setGymOpen] = useState(false);
+  const { isAdmin } = useIsAdmin();
+  const [equipmentGymId, setEquipmentGymId] = useState<string | null>(null);
+  const equipmentGym = gyms.find((g) => g.id === equipmentGymId);
   const [contactOpen, setContactOpen] = useState(false);
   const [accountOpen, setAccountOpen] = useState(false);
   useEffect(() => {
@@ -247,8 +255,8 @@ export function ProfileMenu({ user, onSignOut }: { user: User; onSignOut: () => 
           </DrawerHeader>
           <div className="max-h-[60dvh] space-y-1 overflow-y-auto px-4 pb-6">
             {gyms.map((g) => (
+              <div key={g.id} className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-1">
               <button
-                key={g.id}
                 type="button"
                 onClick={() => {
                   setGym(g.id);
@@ -267,6 +275,20 @@ export function ProfileMenu({ user, onSignOut }: { user: User; onSignOut: () => 
                 </span>
                 {g.id === gymId && <Check className="size-5 shrink-0 text-primary" />}
               </button>
+              {canEditLocationEquipment(g, { userId: user.id, isAdmin, readOnly }) ? (
+                <Button
+                  size="icon"
+                  variant="ghost"
+                  className="shrink-0"
+                  aria-label={t("locationsManager.editEquipment", { name: g.name })}
+                  onClick={() => setEquipmentGymId(g.id)}
+                >
+                  <Dumbbell />
+                </Button>
+              ) : (
+                <span className="size-9" />
+              )}
+              </div>
             ))}
             {canCreateLocation && !readOnly && (
               <div className="border-t pt-3">
@@ -282,6 +304,22 @@ export function ProfileMenu({ user, onSignOut }: { user: User; onSignOut: () => 
               </div>
             )}
           </div>
+          <DrawerNested open={!!equipmentGym} onOpenChange={(o) => !o && setEquipmentGymId(null)}>
+            <DrawerContent>
+              <DrawerHeader>
+                <DrawerTitle>
+                  {equipmentGym ? t("locationsManager.editEquipment", { name: equipmentGym.name }) : ""}
+                </DrawerTitle>
+              </DrawerHeader>
+              <div className="max-h-[70dvh] overflow-y-auto px-4 pb-6">
+                {equipmentGym && (
+                  <Suspense fallback={<LoaderCircle className="mx-auto size-5 animate-spin" />}>
+                    <LocationEquipmentEditor gym={equipmentGym} />
+                  </Suspense>
+                )}
+              </div>
+            </DrawerContent>
+          </DrawerNested>
         </DrawerContent>
       </Drawer>
       <ContactDialog

@@ -30,7 +30,7 @@ import { equipmentAt, exercisesAtLocation, gymEquipmentQuery } from "@/lib/exerc
 import { useSelectedGym } from "@/hooks/use-gym";
 import { useIsAdmin } from "@/lib/roles";
 import { useUserView } from "@/lib/user-view";
-import { LocationPhotoScan } from "@/components/settings/LocationPhotoScan";
+import { LocationEquipmentEditor } from "@/components/settings/LocationEquipmentEditor";
 import { LocationCreateForm, useLocationCreateAccess } from "@/components/settings/LocationCreateForm";
 
 export function LocationsManager() {
@@ -46,60 +46,6 @@ export function LocationsManager() {
   const { data: links } = useSuspenseQuery(gymEquipmentQuery);
   const { data: equipment } = useSuspenseQuery(exerciseEquipmentQuery);
   const [openId, setOpenId] = useState<string | null>(null);
-  const [busy, setBusy] = useState(false);
-  const refreshLinks = () => qc.invalidateQueries({ queryKey: ["gym-equipment"] });
-  async function addLinks(gymId: string, ids: string[]) {
-    const have = equipmentAt(links, gymId);
-    const rows = ids
-      .filter((id) => !have.has(id))
-      .map((equipment_id) => ({ gym_id: gymId, equipment_id }));
-    if (!rows.length) return;
-    setBusy(true);
-    const { error } = await supabase.from("gym_equipment").insert(rows);
-    setBusy(false);
-    if (error) toast.error(error.message);
-    await refreshLinks();
-  }
-  async function removeLinks(gymId: string, ids: string[]) {
-    if (!ids.length) return;
-    setBusy(true);
-    const { error } = await supabase
-      .from("gym_equipment")
-      .delete()
-      .eq("gym_id", gymId)
-      .in("equipment_id", ids);
-    setBusy(false);
-    if (error) toast.error(error.message);
-    await refreshLinks();
-  }
-  async function setMax(gymId: string, equipmentId: string, raw: string) {
-    const v = raw.trim() === "" ? null : Number(raw.replace(",", "."));
-    if (v !== null && !(v > 0)) {
-      toast.error(t("locationsManager.maxLoadInvalid"));
-      return;
-    }
-    const { error } = await supabase
-      .from("gym_equipment")
-      .update({ max_load_kg: v })
-      .eq("gym_id", gymId)
-      .eq("equipment_id", equipmentId);
-    if (error) toast.error(error.message);
-    await refreshLinks();
-  }
-  async function applyScan(g: Gym, ids: string[], note0: string) {
-    const keep = new Set(ids);
-    const drop = [...equipmentAt(links, g.id)].filter((id) => !keep.has(id));
-    await removeLinks(g.id, drop);
-    await addLinks(g.id, ids);
-    const note = `${t("locationsManager.equipment")}: ${note0}`;
-    const description = (
-      g.description
-        ? `${g.description.split(/\s*—?\s*(?:Utrustning|Equipment): /)[0]!.trim()} — ${note}`
-        : note
-    ).slice(0, 300);
-    await supabase.from("gyms").update({ description }).eq("id", g.id);
-    refresh();
-  }
   const qc = useQueryClient();
   const { data: gyms } = useSuspenseQuery(gymsQuery);
   const [selected, setSelected] = useSelectedGym();
@@ -232,7 +178,6 @@ export function LocationsManager() {
               {(() => {
                 const here = equipmentAt(links, g.id);
                 const open = openId === g.id;
-                const allIds = equipment.map((q) => q.id);
                 const available = exercisesAtLocation(exercises, links, g.id).length;
                 return (
                   <div className="border-t px-3 py-2">
@@ -257,82 +202,7 @@ export function LocationsManager() {
                         })}
                       </span>
                     </Button>
-                    {open && (
-                      <div className="space-y-3 pb-2">
-                        <LocationPhotoScan
-                          gymId={g.id}
-                          onApply={(ids, eq) => applyScan(g, ids, eq)}
-                        />
-                        <div className="flex flex-wrap gap-2">
-                          <Button
-                            size="sm"
-                            variant="outline"
-                            disabled={busy || here.size === equipment.length}
-                            onClick={() => void addLinks(g.id, allIds)}
-                          >
-                            {t("locationsManager.addAll")}
-                          </Button>
-                          <Button
-                            size="sm"
-                            variant="outline"
-                            disabled={busy || here.size === 0}
-                            onClick={() => void removeLinks(g.id, [...here])}
-                          >
-                            {t("locationsManager.removeAll")}
-                          </Button>
-                        </div>
-                        <div className="grid gap-1 sm:grid-cols-2">
-                          {[...equipment]
-                            .sort((a, b) => refName(a).localeCompare(refName(b)))
-                            .map((q) => {
-                              const n = exercises.filter((e) => e.equipment_id === q.id).length;
-                              const link = links.find(
-                                (l) => l.gym_id === g.id && l.equipment_id === q.id,
-                              );
-                              return (
-                                <div key={q.id} className="flex items-center gap-2 text-sm">
-                                  <label className="flex min-w-0 flex-1 items-center gap-2">
-                                    <input
-                                      type="checkbox"
-                                      className="size-4"
-                                      checked={!!link}
-                                      disabled={busy}
-                                      onChange={() =>
-                                        void (link
-                                          ? removeLinks(g.id, [q.id])
-                                          : addLinks(g.id, [q.id]))
-                                      }
-                                    />
-                                    <span className="truncate">{refName(q)}</span>
-                                    <span className="text-xs text-muted-foreground">({n})</span>
-                                  </label>
-                                  {link && (
-                                    <Input
-                                      key={`${link.max_load_kg ?? ""}`}
-                                      inputMode="decimal"
-                                      defaultValue={link.max_load_kg ?? ""}
-                                      placeholder={t("locationsManager.maxKg")}
-                                      aria-label={t("locationsManager.maxLoadFor", {
-                                        name: refName(q),
-                                      })}
-                                      className="h-7 w-20 text-xs"
-                                      onBlur={(e) => {
-                                        if (
-                                          e.target.value.trim() !== String(link.max_load_kg ?? "")
-                                        )
-                                          void setMax(g.id, q.id, e.target.value);
-                                      }}
-                                    />
-                                  )}
-                                </div>
-                              );
-                            })}
-                        </div>
-                        <p className="text-xs text-muted-foreground">
-                          {t("locationsManager.noEquipmentAlways")}
-                        </p>
-                      </div>
-                    )}
+                    {open && <LocationEquipmentEditor gym={g} />}
                   </div>
                 );
               })()}

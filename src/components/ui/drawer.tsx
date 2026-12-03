@@ -11,6 +11,11 @@ const Drawer = ({
 );
 Drawer.displayName = "Drawer";
 
+/** Drawer stacked on top of an open Drawer; render it inside the parent DrawerContent. */
+const DrawerNested = (props: React.ComponentProps<typeof DrawerPrimitive.NestedRoot>) => (
+  <DrawerPrimitive.NestedRoot {...props} />
+);
+
 const DrawerTrigger = DrawerPrimitive.Trigger;
 
 const DrawerPortal = DrawerPrimitive.Portal;
@@ -86,6 +91,7 @@ DrawerDescription.displayName = DrawerPrimitive.Description.displayName;
 
 export {
   Drawer,
+  DrawerNested,
   DrawerPortal,
   DrawerOverlay,
   DrawerTrigger,

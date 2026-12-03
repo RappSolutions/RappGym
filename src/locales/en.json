@@ -254,7 +254,11 @@
     "noEquipmentAlways": "Exercises without equipment (bodyweight, cardio) are always available everywhere.",
     "maxKg": "max kg",
     "maxLoadFor": "Max load for {{name}} (kg)",
-    "maxLoadInvalid": "Max load must be a positive number or empty."
+    "maxLoadInvalid": "Max load must be a positive number or empty.",
+    "all": "All",
+    "none": "None",
+    "otherEquipment": "Other",
+    "editEquipment": "Equipment for {{name}}"
   },
   "log": {
     "cards": "Cards",

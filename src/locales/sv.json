@@ -254,7 +254,11 @@
     "noEquipmentAlways": "Övningar utan redskap (kroppsvikt, kondition) finns alltid på alla platser.",
     "maxKg": "max kg",
     "maxLoadFor": "Maxvikt för {{name}} (kg)",
-    "maxLoadInvalid": "Maxvikt måste vara ett positivt tal eller tomt."
+    "maxLoadInvalid": "Maxvikt måste vara ett positivt tal eller tomt.",
+    "all": "Alla",
+    "none": "Inga",
+    "otherEquipment": "Övrigt",
+    "editEquipment": "Redskap för {{name}}"
   },
   "log": {
     "cards": "Kort",
