@@ -127,7 +127,10 @@ export function ExerciseForm({
           <DialogTitle className="font-display text-2xl uppercase">{exercise ? t("exerciseForm.editExercise") : t("exerciseForm.newExercise")}</DialogTitle>
         </DialogHeader>
         <form onSubmit={save} className="space-y-3">
-          <div className="space-y-1"><Label>{t("exerciseForm.exerciseTextLanguage")}</Label><select aria-label={t("exerciseForm.exerciseTextLanguage")} value={textLanguage} onChange={(e) => setTextLanguage(e.target.value === "en" ? "en" : "sv")} className="h-10 w-full rounded-md border bg-background px-3"><option value="sv">Svenska</option><option value="en">English</option></select></div>
+          <div className="space-y-1"><Label>{t("exerciseForm.exerciseTextLanguage")}</Label><select aria-label={t("exerciseForm.exerciseTextLanguage")} value={textLanguage} onChange={(e) => setTextLanguage(e.target.value === "en" ? "en" : "sv")} className="h-10 w-full rounded-md border bg-background px-3">
+            <option value="en">English</option>
+            <option value="sv">Svenska</option>
+          </select></div>
           <div className="space-y-1"><Label htmlFor="ex-name">{t("exerciseForm.nameOrUrl")}</Label><div className="relative"><Input id="ex-name" className="pr-9" required={textLanguage === "sv" || !texts.sv.name} value={text.name} aria-busy={titleLookup.loading} onChange={(e) => { titleLookup.cancel(); setText("name")(e); }} onPaste={(e) => { const value = e.clipboardData.getData("text").trim(); if (exerciseNameUrl(value)) { e.preventDefault(); setTexts((cur) => ({ ...cur, [textLanguage]: { ...cur[textLanguage], name: value } })); lookupName(value); } }} onBlur={() => { if (!titleLookup.loading) lookupName(text.name); }} />{titleLookup.loading && <LoaderCircle aria-label={t("exerciseForm.fetchingTitle")} className="pointer-events-none absolute right-3 top-3 size-4 animate-spin text-muted-foreground" />}</div></div>
           <div className="grid grid-cols-3 gap-3">
             <div className="col-span-2 space-y-1">

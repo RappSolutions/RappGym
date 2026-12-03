@@ -39,8 +39,8 @@ export function refName(row: { name: string; translations?: Json }, language: La
 }
 /** Native language names and flag assets; add one entry per supported language. */
 const languageMeta: Record<Language, { name: string; flag: string }> = {
-  sv: { name: "Svenska", flag: swedishFlag.url },
   en: { name: "English", flag: britishFlag.url },
+  sv: { name: "Svenska", flag: swedishFlag.url },
 };
 function Flag({ value }: { value: Language }) {
   return <img src={languageMeta[value].flag} alt="" aria-hidden="true" width={24} height={16} className="h-4 w-6 shrink-0 rounded-[2px] object-fill" />;
