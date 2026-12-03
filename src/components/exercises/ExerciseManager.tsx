@@ -11,7 +11,7 @@ import { ExerciseDetails } from "@/components/exercises/ExerciseDetails";
 import { ExerciseForm } from "@/components/exercises/ExerciseForm";
 import { LogSheet } from "@/components/workout/LogSheet";
 import { supabase } from "@/integrations/supabase/client";
-import { categoriesOf, categoryColor, exercisesQuery, logQuery, useInvalidateGym, type Exercise, type LogEntry } from "@/lib/gym";
+import { categoriesOf, exercisesQuery, logQuery, useInvalidateGym, type Exercise, type LogEntry } from "@/lib/gym";
 
 export function ExerciseManager() {
   const { t, localize } = useLanguage();
@@ -92,14 +92,16 @@ export function ExerciseManager() {
       {cats.map((c) => {
         const list = hits.filter((e) => e.category === c);
         if (!list.length) return null;
+        // Group names are localized; the colour comes from the exercise's own category row.
+        const color = list[0]!.category_color;
         return (
-          <section key={c} data-category={categoryColor(c)} className="category-theme space-y-2">
+          <section key={c} data-category={color} className="category-theme space-y-2">
             <Button variant="ghost" aria-expanded={expanded.has(c)} onClick={() => setExpanded((current) => { const next = new Set(current); if (next.has(c)) next.delete(c); else next.add(c); return next; })} className="h-14 w-full justify-start border-l-4 border-category-fill bg-category-fill/10 px-3 font-display text-xl font-bold uppercase text-category-ink hover:bg-category-fill/20 hover:text-category-ink">
               {expanded.has(c) ? <ChevronDown /> : <ChevronRight />}<span className="size-4 shrink-0 rounded-full bg-category-fill" aria-hidden />{c} <span className="text-muted-foreground">({countOf(c)})</span>
             </Button>
             {(expanded.has(c) || !!q.trim()) && <div className="ml-2 space-y-2 border-l-2 border-category-fill/40 pl-3">{list.map((ex) => (
               <div key={ex.id} className="space-y-2">
-                <ExerciseCard ex={ex} hideLast token={categoryColor(c)}
+                <ExerciseCard ex={ex} hideLast token={ex.category_color}
                   action={<div className="flex shrink-0 items-center gap-1 pr-2">
                     <Button size="icon" variant="ghost" onClick={() => setEditing(live(ex))} aria-label={t("common.edit")} title={t("common.edit")}><Pencil className="h-4 w-4" /></Button>
                     {!ex.is_active
