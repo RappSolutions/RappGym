@@ -36,7 +36,7 @@ import { groupLogByWorkout, replanRows } from "@/lib/log-workouts";
 import { formatTonnage, tonnageSummary } from "@/lib/tonnage";
 import {
   categoriesOf,
-  categoryToken,
+  categoryColor,
   exercisesQuery,
   gymsQuery,
   formatDateWithWeekday,
@@ -321,7 +321,7 @@ function LogPage() {
                       <span
                         key={cat}
                         title={cat}
-                        data-category={categoryToken(cat, categories)}
+                        data-category={categoryColor(cat)}
                         className="category-theme size-2.5 rounded-full bg-category-fill"
                       />
                     ))}
@@ -337,7 +337,7 @@ function LogPage() {
                         type="button"
                         key={e.id}
                         onClick={() => setEntry(e)}
-                        data-category={categoryToken(exercises.find((ex) => ex.code === e.code)?.category ?? "", categories)}
+                        data-category={categoryColor(exercises.find((ex) => ex.code === e.code)?.category ?? "")}
                         className="category-theme flex w-full items-center gap-3 border-l-4 border-category-fill px-3 py-1.5 text-left"
                       >
                         <span className="w-12 shrink-0 font-semibold text-category-ink">{e.recorded_code ?? e.code}</span>
@@ -398,7 +398,7 @@ function LogPage() {
                         return (
                           <span
                             key={cat}
-                            data-category={categoryToken(cat, categories)}
+                            data-category={categoryColor(cat)}
                             className="category-theme inline-flex items-center gap-1 font-semibold text-category-ink"
                           >
                             <span className="size-2 rounded-full bg-category-fill" />
@@ -443,10 +443,7 @@ function LogPage() {
                   <Button
                     variant="ghost"
                     key={e.id}
-                    data-category={categoryToken(
-                      exercises.find((ex) => ex.code === e.code)?.category ?? "",
-                      categories,
-                    )}
+                    data-category={categoryColor(exercises.find((ex) => ex.code === e.code)?.category ?? "")}
                     onClick={() => setEntry(e)}
                     className="category-theme flex h-auto w-full items-center gap-3 whitespace-normal rounded-none border-l-4 border-category-fill px-3 py-2.5 text-left"
                   >

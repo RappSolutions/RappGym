@@ -78,3 +78,4 @@ use the editor.
 - Complimentary access reuses dated manual memberships with a nullable payment reference and separate note; the admin RPC enforces authority and inclusive expiry, without changing Stripe subscriptions.
 - Avatar menu: one merged account+profile dialog (consent status links /privacy) and one contact dialog opening suggestions; policy text only on /privacy.
 - Runner: linear = one blip/exercise + Set menu, circuit = per-set blips + Lap menu; DnD drops follow the live preview; phone landscape uses the `phone-landscape` variant so desktop is unchanged.
+- Category colours are exercise_categories.color (#rrggbb, CHECK-constrained); themed only via hexCategoryCss, no cat-N palette tokens or code fallbacks.

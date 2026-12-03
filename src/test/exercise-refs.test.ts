@@ -18,8 +18,8 @@ describe("nextExerciseCode", () => {
 
 describe("normalizeExercise", () => {
   it("takes category and equipment from the FK rows", () => {
-    const row = normalizeExercise({ category: "old", equipment: "old", cat: { name: "Push", code_prefix: "PU", color_token: "cat-1", sort_order: 1, translations: {} }, eq: { name: "Dumbbell", translations: { sv: { name: "Hantel" } } } } as never);
-    expect([row.category, row.equipment, row.category_token]).toEqual(["Push", "Dumbbell", "cat-1"]);
+    const row = normalizeExercise({ category: "old", equipment: "old", cat: { name: "Push", code_prefix: "PU", color: "#0063ff", sort_order: 1, translations: {} }, eq: { name: "Dumbbell", translations: { sv: { name: "Hantel" } } } } as never);
+    expect([row.category, row.equipment, row.category_color]).toEqual(["Push", "Dumbbell", "#0063ff"]);
   });
 });
 

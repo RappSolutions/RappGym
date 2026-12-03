@@ -87,7 +87,7 @@ export function CircuitRunner({ workoutId, onClose, onFinished }: { workoutId: s
   const [listOpen, setListOpen] = useState(false);
   const [adding, setAdding] = useState(false);
   const [title, setTitle] = useState<string | null>(null);
-  const catOf = (code: string) => allExercises.find((e) => e.code === code)?.category_token ?? "cat-1";
+  const catOf = (code: string) => allExercises.find((e) => e.code === code)?.category_color;
   const pickable = exercisesAtLocation(allExercises.filter((e) => e.is_active), links, workout?.gym_id ?? null);
   const refresh = () => Promise.all([qc.invalidateQueries({ queryKey: ["log"] }), qc.invalidateQueries({ queryKey: ["workout-suggestions"] })]);
   const starting = useRef(false);

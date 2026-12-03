@@ -166,7 +166,7 @@ export type Database = {
       exercise_categories: {
         Row: {
           code_prefix: string
-          color_token: string
+          color: string
           created_at: string
           id: string
           name: string
@@ -176,7 +176,7 @@ export type Database = {
         ComputedFields: never
         Insert: {
           code_prefix: string
-          color_token?: string
+          color: string
           created_at?: string
           id?: string
           name: string
@@ -185,7 +185,7 @@ export type Database = {
         }
         Update: {
           code_prefix?: string
-          color_token?: string
+          color?: string
           created_at?: string
           id?: string
           name?: string

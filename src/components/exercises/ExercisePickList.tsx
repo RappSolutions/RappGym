@@ -2,7 +2,7 @@ import { useState } from "react";
 import { ChevronDown, ChevronRight, Plus } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { useLanguage } from "@/lib/i18n";
-import { categoriesOf, categoryToken, type Exercise } from "@/lib/gym";
+import { categoriesOf, categoryColor, type Exercise } from "@/lib/gym";
 import { newExercisePhase, type Phase } from "@/lib/circuit";
 import { PhaseSelect } from "@/components/workout/PhaseSelect";
 import { ExerciseImages } from "@/components/exercises/ExerciseImages";
@@ -28,14 +28,14 @@ export function ExercisePickList({ exercises, onPick, disabled, spontaneous = fa
         const list = group.exercises;
         const isOpen = open === group.id;
         return (
-          <div key={group.id} data-category={groupBy === "category" ? categoryToken(list[0]?.category ?? "", cats) : undefined} className={`overflow-hidden rounded-md border bg-background ${groupBy === "category" ? "category-theme border-l-4 border-l-category-fill" : ""}`}>
+          <div key={group.id} data-category={groupBy === "category" ? categoryColor(list[0]?.category ?? "") : undefined} className={`overflow-hidden rounded-md border bg-background ${groupBy === "category" ? "category-theme border-l-4 border-l-category-fill" : ""}`}>
             <Button type="button" variant="ghost" aria-expanded={isOpen} className={`flex min-h-10 h-auto w-full justify-start gap-2 px-3 text-left text-sm font-bold ${groupBy === "category" ? "text-category-ink" : ""}`} onClick={() => setOpen((c) => (c === group.id ? null : group.id))}>
               {isOpen ? <ChevronDown className="size-4" /> : <ChevronRight className="size-4" />}
               <span className="min-w-0 flex-1 whitespace-normal">{group.label}</span>
               <span className="text-xs font-normal text-muted-foreground">{list.length}</span>
             </Button>
             {isOpen && <div className="divide-y border-t">{list.map((ex) => { const l = localize(ex); const isShown = shown === ex.id; return (
-              <div key={ex.id} data-category={categoryToken(ex.category, cats)} className={groupBy === "equipment" ? "category-theme border-l-4 border-l-category-fill" : undefined}>
+              <div key={ex.id} data-category={categoryColor(ex.category)} className={groupBy === "equipment" ? "category-theme border-l-4 border-l-category-fill" : undefined}>
                 <div className="flex items-center">
                   <button type="button" aria-expanded={isShown} onClick={() => setShown(isShown ? null : ex.id)} className="flex min-h-10 min-w-0 flex-1 items-center gap-3 px-3 py-1.5 text-left text-sm hover:bg-muted/50">
                     <span className="w-10 font-bold">{l.code}</span><span className="flex-1 truncate">{l.name}</span>

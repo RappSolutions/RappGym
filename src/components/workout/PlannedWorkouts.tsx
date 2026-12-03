@@ -182,7 +182,7 @@ export function PlannedWorkouts() {
                     <SortablePlan rows={rows} disabled={readOnly || finished || editBusy || sortingId !== id} onPlace={(u) => void edit(() => applyPlacement(u))}
                       renderHeader={(p, empty) => <p className={`border-b pb-0.5 pt-2 text-xs font-semibold uppercase tracking-wider text-muted-foreground ${empty ? "opacity-50" : ""}`}>{t(`phase.${p}`)}</p>}
                       renderRow={(row, handle) => (
-<div data-category={rawByCode.get(row.code)?.category_token ?? "cat-1"} className="category-theme flex items-center border-l-4 border-category-fill">
+<div data-category={rawByCode.get(row.code)?.category_color} className="category-theme flex items-center border-l-4 border-category-fill">
                         {handle}
                         <Button
                           variant="ghost"

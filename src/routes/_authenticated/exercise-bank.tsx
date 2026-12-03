@@ -20,7 +20,7 @@ import { ExerciseCard } from "@/components/exercises/ExerciseCard";
 import { Button } from "@/components/ui/button";
 import { gymEquipmentQuery, exercisesAtLocation } from "@/lib/exercise-locations";
 import { NEVER, exercisePreferencesQuery, ratingOf } from "@/lib/exercise-preferences";
-import { categoriesOf, categoryToken, exercisesQuery, gymsQuery, lastByCode, logQuery, todayISO, type Exercise } from "@/lib/gym";
+import { categoriesOf, categoryColor, exercisesQuery, gymsQuery, lastByCode, logQuery, todayISO, type Exercise } from "@/lib/gym";
 
 export const Route = createFileRoute("/_authenticated/exercise-bank")({
   staticData: { sitemap: false },
@@ -108,7 +108,7 @@ function ExercisesPage() {
           const items = (s ? list : exercises).filter((e) => e.category === c);
           if (s && !items.length) return null;
           const isOpen = !!s || openCats.has(c);
-          const token = categoryToken(c, cats);
+          const token = categoryColor(c);
           return (
             <section key={c} data-category={token} className="category-theme">
               <Button
@@ -135,7 +135,7 @@ function ExercisesPage() {
       </div>
       <Sheet open={!!open} onOpenChange={(value) => { if (!value) setOpen(null); }}>
         <SheetContent side="bottom" className="mx-auto max-h-[90dvh] max-w-2xl overflow-y-auto rounded-t-lg p-4">
-          {open && <div data-category={categoryToken(open.category, cats)} className="category-theme min-w-0 space-y-4">
+          {open && <div data-category={categoryColor(open.category)} className="category-theme min-w-0 space-y-4">
             <SheetHeader className="pr-6 text-left">
               <SheetDescription className="text-category-ink">{open.code} · {localize(open).category}</SheetDescription>
               <div className="flex items-start justify-between gap-2"><SheetTitle className="min-w-0 break-words font-display text-2xl uppercase">{localize(open).name}</SheetTitle><RatingPicker exerciseId={open.id} /></div>

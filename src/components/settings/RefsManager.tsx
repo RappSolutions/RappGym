@@ -14,7 +14,6 @@ import { useLanguage } from "@/lib/i18n";
 import { exerciseCategoriesQuery, exerciseEquipmentQuery, exercisesQuery, gymsQuery, useInvalidateGym } from "@/lib/gym";
 import { gymEquipmentQuery } from "@/lib/exercise-locations";
 import { appConfig } from "@/config";
-import { tokenToHex } from "@/lib/category-color";
 
 type Draft = { id: string; name: string; tr: Record<string, string>; prefix: string; color: string };
 const NEW = "new";
@@ -55,7 +54,7 @@ export function RefsManager({ only }: { only: "cat" | "eq" }) {
   async function saveCat() {
     if (!draft) return;
     const cur = categories.find((c) => c.id === draft.id);
-    const row = { name: draft.name.trim(), code_prefix: draft.prefix.trim().toUpperCase(), color_token: draft.color.toLowerCase(), translations: withNames(cur?.translations, draft.tr) ?? {} };
+    const row = { name: draft.name.trim(), code_prefix: draft.prefix.trim().toUpperCase(), color: draft.color.toLowerCase(), translations: withNames(cur?.translations, draft.tr) ?? {} };
     const { error } = draft.id === NEW
       ? await supabase.from("exercise_categories").insert({ ...row, sort_order: categories.length + 1 })
       : await supabase.from("exercise_categories").update(row).eq("id", draft.id);
@@ -92,7 +91,7 @@ export function RefsManager({ only }: { only: "cat" | "eq" }) {
       <div><div className="font-medium text-muted-foreground">{t("settings.locations")}</div>
         {at.length ? <div className="flex flex-wrap gap-1 pt-1">{at.map((x) => <span key={x.gym!.id} className="rounded border px-1.5 py-0.5">{x.gym!.name}{x.max != null && ` · max ${x.max} kg`}</span>)}</div> : <div className="text-muted-foreground">{t("refsManager.noLocations")}</div>}</div>
       <div><div className="font-medium text-muted-foreground">{t("common.exercises")}</div>
-        {byCat.length ? byCat.map(({ c, list }) => <div key={c.id} data-category={c.color_token} className="category-theme flex flex-wrap gap-1 pt-1">{list.map((e) => <span key={e.id} className={`rounded bg-category-fill px-1.5 py-0.5 text-category-on ${e.is_active === false ? "opacity-50" : ""}`}><span className="font-mono">{e.code}</span> {localize(e).name}</span>)}</div>) : <div className="text-muted-foreground">{t("refsManager.noExercises")}</div>}</div>
+        {byCat.length ? byCat.map(({ c, list }) => <div key={c.id} data-category={c.color} className="category-theme flex flex-wrap gap-1 pt-1">{list.map((e) => <span key={e.id} className={`rounded bg-category-fill px-1.5 py-0.5 text-category-on ${e.is_active === false ? "opacity-50" : ""}`}><span className="font-mono">{e.code}</span> {localize(e).name}</span>)}</div>) : <div className="text-muted-foreground">{t("refsManager.noExercises")}</div>}</div>
     </div>;
   }
 
@@ -122,12 +121,12 @@ export function RefsManager({ only }: { only: "cat" | "eq" }) {
     <section className="space-y-1">
       {only === "cat" && <div className="space-y-1">{categories.map((c) => {
         const used = catCount(c.id);
-                return <div key={c.id} data-category={c.color_token} className="category-theme flex items-center gap-2 py-0.5">
+                return <div key={c.id} data-category={c.color} className="category-theme flex items-center gap-2 py-0.5">
           {<>
             <span className="size-4 shrink-0 rounded-full bg-category-fill" aria-hidden />
             <span className="flex-1 truncate text-sm">{refName(c)}</span>
             <span className="font-mono text-xs text-muted-foreground">{c.code_prefix}</span>
-            {actions(() => setDraft({ id: c.id, name: c.name, tr: trNames(c.translations), prefix: c.code_prefix, color: tokenToHex(c.color_token) }), () => void remove("exercise_categories", c.id, refName(c), used), used)}
+            {actions(() => setDraft({ id: c.id, name: c.name, tr: trNames(c.translations), prefix: c.code_prefix, color: c.color }), () => void remove("exercise_categories", c.id, refName(c), used), used)}
           </>}
         </div>;
       })}

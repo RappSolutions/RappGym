@@ -3,7 +3,7 @@ import { useQuery } from "@tanstack/react-query";
 import { Trophy } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Drawer, DrawerContent, DrawerDescription, DrawerHeader, DrawerTitle } from "@/components/ui/drawer";
-import { categoriesOf, categoryToken, exercisesQuery, logQuery } from "@/lib/gym";
+import { categoriesOf, categoryColor, exercisesQuery, logQuery } from "@/lib/gym";
 import { useLanguage } from "@/lib/i18n";
 import { formatTonnage } from "@/lib/tonnage";
 import { summarizeWorkout } from "@/lib/workout-summary";
@@ -42,7 +42,7 @@ export function WorkoutSummary({ workoutId, onClose }: { workoutId: string; onCl
           </div>}
           {s.categories.length > 0 && <div className="space-y-1">
             <h3 className="text-sm font-semibold">{t("workoutSummary.categories")}</h3>
-            {s.categories.map((c) => <div key={c.category} data-category={categoryToken(c.category, cats)} className="category-theme grid grid-cols-[minmax(0,1fr)_auto_auto] items-center gap-3 text-sm">
+            {s.categories.map((c) => <div key={c.category} data-category={categoryColor(c.category)} className="category-theme grid grid-cols-[minmax(0,1fr)_auto_auto] items-center gap-3 text-sm">
               <span className="truncate"><span className="mr-2 inline-block size-2.5 rounded-full bg-category-fill" />{catName(c.category)}</span>
               <span className="tabular-nums text-muted-foreground">{t("workoutSummary.setsCount", { count: c.sets })}</span>
               <span className="w-16 text-right tabular-nums">{c.kg ? formatTonnage(c.kg, language) : "—"}</span>

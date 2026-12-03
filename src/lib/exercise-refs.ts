@@ -4,13 +4,13 @@ export type ExerciseCategory = Tables<"exercise_categories">;
 export type ExerciseEquipment = Tables<"exercise_equipment">;
 
 /** Exercise read with its category/equipment joined through the real FKs. */
-export const EXERCISE_SELECT = "*, cat:exercise_categories(name,code_prefix,color_token,sort_order,translations), eq:exercise_equipment(name,translations)";
+export const EXERCISE_SELECT = "*, cat:exercise_categories(name,code_prefix,color,sort_order,translations), eq:exercise_equipment(name,translations)";
 
 type Joined = Tables<"exercises"> & {
-  cat?: Pick<ExerciseCategory, "name" | "code_prefix" | "color_token" | "sort_order" | "translations"> | null;
+  cat?: Pick<ExerciseCategory, "name" | "code_prefix" | "color" | "sort_order" | "translations"> | null;
   eq?: Pick<ExerciseEquipment, "name" | "translations"> | null;
 };
-export type ExerciseRow = Tables<"exercises"> & { category: string; equipment: string; category_token: string; category_sort: number; category_translations: Json; equipment_translations: Json };
+export type ExerciseRow = Tables<"exercises"> & { category: string; equipment: string; category_color: string; category_sort: number; category_translations: Json; equipment_translations: Json };
 
 /** Category and equipment names come from the FK rows; base names are English, other languages live in translations. */
 export function normalizeExercise(row: Joined): ExerciseRow {
@@ -19,7 +19,7 @@ export function normalizeExercise(row: Joined): ExerciseRow {
     ...rest,
     category: cat?.name ?? "",
     equipment: eq?.name ?? "",
-    category_token: cat?.color_token ?? "cat-1",
+    category_color: cat?.color ?? "",
     category_sort: cat?.sort_order ?? 9999,
     category_translations: cat?.translations ?? {},
     equipment_translations: eq?.translations ?? {},
@@ -37,8 +37,6 @@ export function nextExerciseCode(prefix: string, codes: readonly string[]): stri
   }
   return `${p}${max + 1}`;
 }
-
-export const CATEGORY_COLOR_TOKENS = ["cat-1", "cat-2", "cat-3", "cat-4", "cat-5", "cat-6", "cat-7"] as const;
 
 /** Next free number within a category (max + 1); the prefix itself always comes from the category. */
 export function nextCodeNumber(categoryId: string, exercises: readonly { id: string; category_id: string; code_number: number }[], exceptId?: string): number {

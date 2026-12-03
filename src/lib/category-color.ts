@@ -1,5 +1,4 @@
-import { appConfig } from "@/config";
-/** Category colours: legacy palette tokens (cat-N, themed in styles.css) or free hex colours stored in the database. */
+/** Category colours: #rrggbb hex stored in exercise_categories.color. */
 export const HEX_COLOR = /^#[0-9a-f]{6}$/;
 export const isHexColor = (token: string) => HEX_COLOR.test(token);
 
@@ -16,7 +15,7 @@ export function hexThemeVars(hex: string) {
   return { fill: hex, ink, on: light ? "var(--foreground)" : "var(--primary-foreground)", chart: ink };
 }
 
-/** CSS rules for every hex category, keyed by the same data-category attribute the palette tokens use. */
+/** CSS rules for every hex category, keyed by the data-category attribute. */
 export function hexCategoryCss(tokens: readonly string[]): string {
   return [...new Set(tokens.filter(isHexColor))].map((hex) => {
     const v = hexThemeVars(hex);
@@ -24,8 +23,3 @@ export function hexCategoryCss(tokens: readonly string[]): string {
   }).join("\n");
 }
 
-/** Approximate hex of legacy tokens so the colour picker opens on the current colour. */
-export const LEGACY_TOKEN_HEX: Record<string, string> = {
-  "cat-1": "#0063ff", "cat-2": "#3cc3d6", "cat-3": "#ffff00", "cat-4": "#e8453c", "cat-5": "#0042ad", "cat-6": "#d957b5", "cat-7": "#3fb67a",
-};
-export const tokenToHex = (token: string) => (isHexColor(token) ? token : LEGACY_TOKEN_HEX[token] ?? appConfig.stats.categoryFallbackColor);

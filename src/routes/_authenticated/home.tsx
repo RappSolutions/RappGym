@@ -133,7 +133,7 @@ function HomePage() {
                   {rows[0]?.date !== todayISO() ? `${formatDate(rows[0]?.date ?? "")} · ` : ""}
                   <span className="inline-flex flex-wrap gap-1 align-middle">
                     {rows.map((r) => (
-                      <span key={r.id} data-category={exercises.find((e) => e.code === r.code)?.category_token ?? "cat-1"} className="category-theme rounded-sm border border-category-ink bg-category-fill px-1.5 py-0.5 font-mono text-[0.7rem] font-semibold text-category-on-fill">{r.code}</span>
+                      <span key={r.id} data-category={exercises.find((e) => e.code === r.code)?.category_color} className="category-theme rounded-sm border border-category-ink bg-category-fill px-1.5 py-0.5 font-mono text-[0.7rem] font-semibold text-category-on-fill">{r.code}</span>
                     ))}
                   </span>
                   {ongoing ? ` (${doneSets}/${total} ${t("home.done")})` : ""}

@@ -15,7 +15,7 @@ import { useLanguage } from "@/lib/i18n";
 import { periodStart } from "@/lib/progress";
 import {
   categoriesOf,
-  categoryToken,
+  categoryColor,
   computeStats,
   exercisesQuery,
   gymsQuery,
@@ -167,7 +167,7 @@ export function StatsCorner() {
               total={catMetric === "kg" ? Math.max(1, totalKg) : s.totalSets}
               {...(catMetric === "kg" ? { format: (v: number) => formatTonnage(v, language) } : {})}
               action={<Segmented value={catMetric} onChange={setCatMetric} label={t("tonnageChart.view")} options={[{ value: "sets", label: t("common.sets2") }, { value: "kg", label: "kg" }]} />}
-              tokenOf={(k) => categoryToken(k, categories)}
+              tokenOf={(k) => categoryColor(k)}
             />
           )}
           {s.totalSets > 0 && (

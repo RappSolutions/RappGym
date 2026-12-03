@@ -23,7 +23,7 @@ export const exercisesQuery = queryOptions({
       .order("code_number");
     if (error) throw error;
     const rows = (data as unknown as Parameters<typeof normalizeExercise>[0][]).map(normalizeExercise);
-    for (const r of rows) if (r.category) TOKEN_BY_CATEGORY.set(r.category, r.category_token);
+    for (const r of rows) if (r.category) COLOR_BY_CATEGORY.set(r.category, r.category_color);
     return rows;
   },
 });
@@ -33,7 +33,7 @@ export const exerciseCategoriesQuery = queryOptions({
   queryFn: async (): Promise<ExerciseCategory[]> => {
     const { data, error } = await supabase.from("exercise_categories").select("*").order("sort_order").order("name");
     if (error) throw error;
-    for (const c of data) TOKEN_BY_CATEGORY.set(c.name, c.color_token);
+    for (const c of data) COLOR_BY_CATEGORY.set(c.name, c.color);
     return data;
   },
 });
@@ -149,14 +149,10 @@ export function workoutRecordingOrder<T extends { created_at: string }>(entries:
   return [...entries].sort((a, b) => Date.parse(a.created_at) - Date.parse(b.created_at));
 }
 
-const CAT_TOKENS = ["cat-1", "cat-2", "cat-3", "cat-4", "cat-5", "cat-6", "cat-7"];
-/** Colour tokens loaded from exercise_categories.color_token; index fallback only before data arrives. */
-const TOKEN_BY_CATEGORY = new Map<string, string>();
-export function categoryToken(category: string, categories: string[]): string {
-  const stored = TOKEN_BY_CATEGORY.get(category);
-  if (stored) return stored;
-  const i = categories.indexOf(category);
-  return CAT_TOKENS[(i < 0 ? 0 : i) % CAT_TOKENS.length] ?? "cat-1";
+/** Category hex colours loaded from exercise_categories.color; empty before data arrives (default theme). */
+const COLOR_BY_CATEGORY = new Map<string, string>();
+export function categoryColor(category: string): string {
+  return COLOR_BY_CATEGORY.get(category) ?? "";
 }
 
 /** ISO 8601 calendar date (YYYY-MM-DD) — the app shows dates this way everywhere. */

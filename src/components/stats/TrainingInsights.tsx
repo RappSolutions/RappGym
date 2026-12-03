@@ -15,7 +15,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { useLanguage } from "@/lib/i18n";
-import { categoriesOf, categoryToken, getSelectedGym, todayISO } from "@/lib/gym";
+import { categoriesOf, categoryColor, getSelectedGym, todayISO } from "@/lib/gym";
 import {
   planStartDate,
   plannedWorkoutDate,
@@ -298,7 +298,7 @@ export function TrainingInsights(props: TrainingInsightsProps) {
           return (
             <li
               key={`${suggestion.code}-${index}`}
-              data-category={categoryToken(exercise.category, categories)}
+              data-category={categoryColor(exercise.category)}
               className="category-theme my-2 border-l-4 border-category-fill py-2 pl-3"
             >
               <Link

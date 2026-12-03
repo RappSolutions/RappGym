@@ -1,5 +1,5 @@
 import { describe, it, expect } from "vitest";
-import { computeStats, lastByCode, isWorkoutExpanded, isProposalExpanded, workoutRecordingOrder, categoriesOf, categoryToken, formatDate, formatDateWithWeekday } from "@/lib/gym";
+import { computeStats, lastByCode, isWorkoutExpanded, isProposalExpanded, workoutRecordingOrder, categoriesOf, categoryColor, formatDate, formatDateWithWeekday } from "@/lib/gym";
 import history from "@/data/history.json";
 
 const ex = [
@@ -64,19 +64,7 @@ describe("date display", () => {
 });
 
 describe("category colors", () => {
-  it("gives each training category its own color token in bank order", () => {
-    const bank = [
-      { code: "PU1", category: "Push" },
-      { code: "PL1", category: "Pull" },
-      { code: "LE1", category: "Legs" },
-      { code: "CO1", category: "Core" },
-    ] as never[];
-    const cats = categoriesOf(bank);
-    expect(categoryToken("Push", cats)).toBe("cat-1");
-    expect(categoryToken("Pull", cats)).toBe("cat-2");
-    expect(categoryToken("Legs", cats)).toBe("cat-3");
-    expect(categoryToken("Core", cats)).toBe("cat-4");
-  });
+  it("has no colour for a category before data arrives", () => expect(categoryColor("Unknown")).toBe(""));
 });
 
 describe("stats", () => {

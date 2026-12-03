@@ -79,7 +79,7 @@ export function ExerciseForm({
   }
   async function addCategory() {
     if (!newCat) return;
-    const { data, error } = await supabase.from("exercise_categories").insert({ name: newCat.name.trim(), code_prefix: newCat.prefix.trim().toUpperCase(), color_token: newCat.color.toLowerCase(), sort_order: categories.length + 1 }).select().single();
+    const { data, error } = await supabase.from("exercise_categories").insert({ name: newCat.name.trim(), code_prefix: newCat.prefix.trim().toUpperCase(), color: newCat.color.toLowerCase(), sort_order: categories.length + 1 }).select().single();
     if (error) { toast.error(error.code === "23505" ? t("common.nameOrPrefixAlreadyExists") : error.message); return; }
     await qc.invalidateQueries({ queryKey: ["exercise-categories"] });
     setNewCat(null);
