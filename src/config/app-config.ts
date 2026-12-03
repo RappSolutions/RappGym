@@ -32,7 +32,7 @@ export const appConfig = {
   },
   ai: {
     model: "openai/gpt-6-astra", // AI Gateway model for insights, plans and location scans.
-    planDefaults: { workoutCount: 1, periodDays: 1 }, // Plan size the AI falls back to when both count fields are left empty.
+    planDefaults: { workoutCount: 1, periodDays: 1, sessionMinutes: 45 }, // Plan form prefill when no earlier plan request exists; counts are also the AI fallback.
     defaultUsage: { summary: { input: 4000, output: 1500 }, plan: { input: 4500, output: 3500 } }, // Token estimate per request mode before any history exists.
     supporterMonthlyQuota: 30, // AI requests per month included for supporters.
     sekPerUsd: 10.5, // Exchange rate used to show AI cost in SEK.

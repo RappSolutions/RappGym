@@ -18,6 +18,6 @@ describe("app config brand palette", () => {
 
 describe("app config AI plan defaults", () => {
   it("defaults an empty plan request to one workout over one day", () => {
-    expect(appConfig.ai.planDefaults).toEqual({ workoutCount: 1, periodDays: 1 });
+    expect(appConfig.ai.planDefaults).toEqual({ workoutCount: 1, periodDays: 1, sessionMinutes: 45 });
   });
 });

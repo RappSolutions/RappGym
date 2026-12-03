@@ -43,3 +43,15 @@ export function plannedWorkoutDate(today: string, dayOffset: number) {
   date.setUTCDate(date.getUTCDate() + dayOffset);
   return date.toISOString().slice(0, 10);
 }
+// Prefill for the plan form: newest plan request's counts/length, else config defaults.
+export function planFormPrefill(
+  requests: { mode?: string; workoutCount?: number | null; periodDays?: number | null; sessionMinutes?: number | null }[],
+  defaults: { workoutCount: number; periodDays: number; sessionMinutes: number },
+) {
+  const last = requests.find((r) => r.mode === "plan");
+  return {
+    workoutCount: String(last ? last.workoutCount ?? "" : defaults.workoutCount),
+    periodDays: String(last ? last.periodDays ?? "" : defaults.periodDays),
+    sessionMinutes: String(last?.sessionMinutes ?? defaults.sessionMinutes),
+  };
+}

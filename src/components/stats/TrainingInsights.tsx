@@ -1,5 +1,6 @@
 import { useUserView } from "@/lib/user-view";
 import { useEffect, useId, useState } from "react";
+import { appConfig } from "@/config";
 import { useBlocker } from "@tanstack/react-router";
 import { useServerFn } from "@tanstack/react-start";
 import { useQuery, useQueryClient, useSuspenseQuery } from "@tanstack/react-query";
@@ -21,6 +22,7 @@ import {
   plannedWorkoutDate,
   trainingRequestSchema,
   trainingResultSections,
+  planFormPrefill,
 } from "@/lib/training-request";
 import { getTrainingInsights } from "@/lib/training-insights.functions";
 import type { Exercise } from "@/lib/gym";
@@ -66,10 +68,11 @@ export function TrainingInsights(props: TrainingInsightsProps) {
   const id = useId();
   const [mode, setMode] = useState<"summary" | "plan">(props.initialMode ?? "plan");
   const [question, setQuestion] = useState("");
-  const [workoutCount, setWorkoutCount] = useState("");
-  const [periodDays, setPeriodDays] = useState("");
+  const [prefill] = useState(() => planFormPrefill(history.map((row) => row.request), appConfig.ai.planDefaults));
+  const [workoutCount, setWorkoutCount] = useState(prefill.workoutCount);
+  const [periodDays, setPeriodDays] = useState(prefill.periodDays);
   const [purpose, setPurpose] = useState("");
-  const [minutes, setMinutes] = useState("");
+  const [minutes, setMinutes] = useState(prefill.sessionMinutes);
   const { data: gyms } = useSuspenseQuery(gymsQuery);
   const [planGym, setPlanGym] = useState<string | null | undefined>(undefined);
   const [startDate, setStartDate] = useState("");

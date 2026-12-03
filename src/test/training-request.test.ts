@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { normalizeTrainingPlan, planStartDate, plannedWorkoutDate, trainingRequestSchema, trainingResultSections } from "@/lib/training-request";
+import { normalizeTrainingPlan, planFormPrefill, planStartDate, plannedWorkoutDate, trainingRequestSchema, trainingResultSections } from "@/lib/training-request";
 import type { TrainingInsights } from "@/lib/training-insights-schema";
 
 const suggestion = { code: "DB-EX", phase: "main" as const, sets: 2, reps: 12, load: "15", reason: "" };
@@ -69,5 +69,16 @@ describe("stored AI history", () => {
     const { suggestionRows } = await import("@/lib/workout-suggestions");
     const rows = suggestionRows([{ code: "MO1", phase: "intro", sets: 1, reps: 300, load: "", reason: "" }, { code: "RX1", phase: "outro", sets: 1, reps: 300, load: "", reason: "" }]);
     expect(rows.map((r) => r.phase)).toEqual(["intro", "outro"]);
+  });
+});
+
+describe("planFormPrefill", () => {
+  const d = { workoutCount: 1, periodDays: 1, sessionMinutes: 45 };
+  it("uses config defaults without earlier plan requests", () => {
+    expect(planFormPrefill([{ mode: "summary" }], d)).toEqual({ workoutCount: "1", periodDays: "1", sessionMinutes: "45" });
+  });
+  it("uses the newest plan request", () => {
+    const rows = [{ mode: "summary" }, { mode: "plan", workoutCount: 5, periodDays: 6, sessionMinutes: 60 }, { mode: "plan", workoutCount: 2, periodDays: 2, sessionMinutes: 30 }];
+    expect(planFormPrefill(rows, d)).toEqual({ workoutCount: "5", periodDays: "6", sessionMinutes: "60" });
   });
 });
