@@ -41,7 +41,7 @@ export function ExerciseManager() {
     return ids;
   } });
   const used = useMemo(() => new Set(usedIds), [usedIds]);
-  const countOf = (cat: string) => { const all = sourceExercises.map(localize).filter((e) => e.category === cat); const active = all.filter((e) => e.is_active).length; return active === all.length ? `${active}` : `${active}/${all.length - active}`; };
+  const countOf = (categoryId: string) => { const all = sourceExercises.filter((e) => e.category_id === categoryId); const active = all.filter((e) => e.is_active).length; return active === all.length ? `${active}` : `${active}/${all.length - active}`; };
   const s = q.toLowerCase();
   const hits = exercises.filter((e) =>
     [e.code, e.name, e.equipment, e.category].some((v) => v.toLowerCase().includes(s)),
@@ -89,15 +89,14 @@ export function ExerciseManager() {
         <Search className="absolute top-3.5 left-3 h-5 w-5 text-muted-foreground" />
         <Input value={q} onChange={(e) => setQ(e.target.value)} placeholder={t("exerciseManager.searchNameCodeEquipmentMuscle")} className="h-12 pl-10" />
       </div>
-      {cats.map((c) => {
-        const list = hits.filter((e) => e.category === c);
+      {cats.map(({ id: c, name, color }) => {
+        const list = hits.filter((e) => e.category_id === c);
         if (!list.length) return null;
-        // Group names are localized; the colour comes from the exercise's own category row.
-        const color = list[0]!.category_color;
+        // Grouped and expanded by category_id; the localized name is display-only.
         return (
           <section key={c} data-category={color} className="category-theme space-y-2">
             <Button variant="ghost" aria-expanded={expanded.has(c)} onClick={() => setExpanded((current) => { const next = new Set(current); if (next.has(c)) next.delete(c); else next.add(c); return next; })} className="h-14 w-full justify-start border-l-4 border-category-fill bg-category-fill/10 px-3 font-display text-xl font-bold uppercase text-category-ink hover:bg-category-fill/20 hover:text-category-ink">
-              {expanded.has(c) ? <ChevronDown /> : <ChevronRight />}<span className="size-4 shrink-0 rounded-full bg-category-fill" aria-hidden />{c} <span className="text-muted-foreground">({countOf(c)})</span>
+              {expanded.has(c) ? <ChevronDown /> : <ChevronRight />}<span className="size-4 shrink-0 rounded-full bg-category-fill" aria-hidden />{name} <span className="text-muted-foreground">({countOf(c)})</span>
             </Button>
             {(expanded.has(c) || !!q.trim()) && <div className="ml-2 space-y-2 border-l-2 border-category-fill/40 pl-3">{list.map((ex) => (
               <div key={ex.id} className="space-y-2">
@@ -127,7 +126,7 @@ export function ExerciseManager() {
         setAdding(false);
         if (saved) {
           setOpenId(saved.id);
-          setExpanded((current) => new Set(current).add(saved.category));
+          setExpanded((current) => new Set(current).add(saved.category_id));
         }
       }} />
       <ExerciseForm open={!!editing} exercise={editing} all={sourceExercises} onClose={() => setEditing(null)} />

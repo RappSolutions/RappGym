@@ -16,7 +16,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { useLanguage } from "@/lib/i18n";
-import { categoriesOf, categoryColor, getSelectedGym, todayISO } from "@/lib/gym";
+import { getSelectedGym, todayISO } from "@/lib/gym";
 import {
   planStartDate,
   plannedWorkoutDate,
@@ -291,7 +291,6 @@ export function TrainingInsights(props: TrainingInsightsProps) {
       </div>
     );
   }
-  const categories = categoriesOf(exercises);
   function suggestions(items: Insights["exercises"]) {
     return (
       <ul className="divide-y divide-border">
@@ -301,7 +300,7 @@ export function TrainingInsights(props: TrainingInsightsProps) {
           return (
             <li
               key={`${suggestion.code}-${index}`}
-              data-category={categoryColor(exercise.category)}
+              data-category={exercise.category_color}
               className="category-theme my-2 border-l-4 border-category-fill py-2 pl-3"
             >
               <Link

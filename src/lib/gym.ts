@@ -23,7 +23,6 @@ export const exercisesQuery = queryOptions({
       .order("code_number");
     if (error) throw error;
     const rows = (data as unknown as Parameters<typeof normalizeExercise>[0][]).map(normalizeExercise);
-    for (const r of rows) if (r.category) COLOR_BY_CATEGORY.set(r.category, r.category_color);
     return rows;
   },
 });
@@ -33,7 +32,6 @@ export const exerciseCategoriesQuery = queryOptions({
   queryFn: async (): Promise<ExerciseCategory[]> => {
     const { data, error } = await supabase.from("exercise_categories").select("*").order("sort_order").order("name");
     if (error) throw error;
-    for (const c of data) COLOR_BY_CATEGORY.set(c.name, c.color);
     return data;
   },
 });
@@ -116,11 +114,15 @@ export function useInvalidateGym() {
   };
 }
 
-/** Unique categories ordered by the category table's sort order (then first appearance). */
-export function categoriesOf(exercises: Pick<Exercise, "category">[]): string[] {
-  const sort = new Map<string, number>();
-  exercises.forEach((e, i) => { if (!sort.has(e.category)) sort.set(e.category, ((e as Partial<Exercise>).category_sort ?? 9999) * 10000 + i); });
-  return [...sort.keys()].sort((a, b) => sort.get(a)! - sort.get(b)!);
+/** A category as seen through its exercises; identity is the FK id, the name is display-only. */
+export type CategoryRef = { id: string; name: string; color: string };
+type CategorySource = Pick<Exercise, "category_id" | "category" | "category_color"> & { category_sort?: number };
+
+/** Unique categories keyed by category_id, ordered by the category table's sort order (then first appearance). */
+export function categoriesOf(exercises: readonly CategorySource[]): CategoryRef[] {
+  const out = new Map<string, CategoryRef & { sort: number }>();
+  exercises.forEach((e, i) => { if (!out.has(e.category_id)) out.set(e.category_id, { id: e.category_id, name: e.category, color: e.category_color, sort: (e.category_sort ?? 9999) * 10000 + i }); });
+  return [...out.values()].sort((a, b) => a.sort - b.sort).map(({ sort: _s, ...c }) => c);
 }
 
 /** Latest log entry per exercise code (log must be sorted newest first). */
@@ -149,12 +151,6 @@ export function workoutRecordingOrder<T extends { created_at: string }>(entries:
   return [...entries].sort((a, b) => Date.parse(a.created_at) - Date.parse(b.created_at));
 }
 
-/** Category hex colours loaded from exercise_categories.color; empty before data arrives (default theme). */
-const COLOR_BY_CATEGORY = new Map<string, string>();
-export function categoryColor(category: string): string {
-  return COLOR_BY_CATEGORY.get(category) ?? "";
-}
-
 /** ISO 8601 calendar date (YYYY-MM-DD) — the app shows dates this way everywhere. */
 export function formatDate(iso: string) {
   return iso.slice(0, 10);
@@ -166,6 +162,10 @@ export function formatDateWithWeekday(iso: string, language: "sv" | "en" = "sv")
   return `${formatDate(iso)} · ${weekday}`;
 }
 
+/** Map key for rows whose exercise (or equipment) is unknown; the label comes from i18n at render time. */
+export const UNKNOWN = "";
+
+/** perCat is keyed by category_id (UNKNOWN when the exercise is missing); perEq by equipment name. */
 export function computeStats(log: LogEntry[], exercises: Exercise[]) {
   log = completedEntries(log);
   const byCode = new Map(exercises.map((e) => [e.code, e]));
@@ -179,8 +179,8 @@ export function computeStats(log: LogEntry[], exercises: Exercise[]) {
   const perEq = new Map<string, number>();
   for (const e of log) {
     const ex = byCode.get(e.code);
-    const c = ex?.category ?? "Okänd";
-    const q = ex?.equipment || "Okänd";
+    const c = ex?.category_id ?? UNKNOWN;
+    const q = ex?.equipment || UNKNOWN;
     perCat.set(c, (perCat.get(c) ?? 0) + n(e));
     perEq.set(q, (perEq.get(q) ?? 0) + n(e));
   }

@@ -1,6 +1,7 @@
-export function filterExerciseChoices<T extends { code: string; name: string; category: string }>(exercises: readonly T[], search: string, category: string | null): T[] {
+/** `categoryId` filters on exercises.category_id (null = all). */
+export function filterExerciseChoices<T extends { code: string; name: string; category_id: string }>(exercises: readonly T[], search: string, categoryId: string | null): T[] {
   const query = search.trim().toLocaleLowerCase();
-  return exercises.filter((exercise) => (category === null || exercise.category === category) && `${exercise.code} ${exercise.name}`.toLocaleLowerCase().includes(query));
+  return exercises.filter((exercise) => (categoryId === null || exercise.category_id === categoryId) && `${exercise.code} ${exercise.name}`.toLocaleLowerCase().includes(query));
 }
 
 export type ExerciseGrouping = "category" | "equipment";

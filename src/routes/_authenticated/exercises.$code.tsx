@@ -16,7 +16,7 @@ import { useSelectedGym } from "@/hooks/use-gym";
 import { RatingPicker } from "@/components/exercises/RatingPicker";
 import { exercisePreferencesQuery } from "@/lib/exercise-preferences";
 import { supabase } from "@/integrations/supabase/client";
-import { categoriesOf, categoryColor, exercisesQuery, logQuery, useInvalidateGym, type LogEntry } from "@/lib/gym";
+import { exercisesQuery, logQuery, useInvalidateGym, type LogEntry } from "@/lib/gym";
 import { exerciseHistory } from "@/lib/exercise-history";
 
 export const Route = createFileRoute("/_authenticated/exercises/$code")({
@@ -54,8 +54,7 @@ function ExercisePage() {
   const original = exercises.find((e) => e.code === code);
   const ex = original ? localize(original) : undefined;
   if (!ex) return <p className="p-4">{t("exercisesDetail.exerciseNotFound")} <Link to="/exercise-bank" className="underline">{t("exercisesDetail.back")}</Link></p>;
-  const cats = categoriesOf(exercises);
-  const token = categoryColor(ex.category);
+  const token = ex.category_color;
   const history = original ? exerciseHistory(log, original) : [];
 
   async function remove() {

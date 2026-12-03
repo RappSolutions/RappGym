@@ -19,14 +19,15 @@ export function dashboardStats(log: LogEntry[], exercises: Exercise[], today: st
   let w = weekOf(t);
   if (!weeks.has(w)) w -= 1;
   while (weeks.has(w)) { streak++; w--; }
-  const catOf = new Map(exercises.map((e) => [e.code, e.category]));
+  const catOf = new Map(exercises.map((e) => [e.code, e.category_id]));
+  /** Keyed by category_id. */
   const perCategory30 = new Map<string, number>();
   const codes30 = new Set<string>();
   let volume30 = 0;
   for (const e of log) {
     const d = toDay(e.date);
     if (d > t - appConfig.stats.dashboard.recentWindowDays && d <= t) {
-      const c = catOf.get(e.code) ?? "?";
+      const c = catOf.get(e.code) ?? "";
       perCategory30.set(c, (perCategory30.get(c) ?? 0) + (e.sets ?? 1));
       codes30.add(e.code);
       volume30 += rowTonnage(e);

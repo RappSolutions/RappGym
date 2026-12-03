@@ -35,8 +35,6 @@ import { buildLogReport, REPORT_COLUMNS } from "@/lib/log-report";
 import { groupLogByWorkout, replanRows } from "@/lib/log-workouts";
 import { formatTonnage, tonnageSummary } from "@/lib/tonnage";
 import {
-  categoriesOf,
-  categoryColor,
   exercisesQuery,
   gymsQuery,
   formatDateWithWeekday,
@@ -102,7 +100,6 @@ function LogPage() {
     localStorage.setItem("rappgym-log-view", c ? "compact" : "cards");
   }
   const today = todayISO();
-  const categories = categoriesOf(exercises);
   const byCode = new Map(exercises.map((e) => [e.code, localize(e)]));
   const rawByCode = new Map(exercises.map((e) => [e.code, e]));
   const groups = groupLogByWorkout(log);
@@ -287,7 +284,7 @@ function LogPage() {
           };
           const cats = [
             ...new Set(
-              entries.map((e) => exercises.find((ex) => ex.code === e.code)?.category).filter((c): c is string => !!c),
+              entries.map((e) => exercises.find((ex) => ex.code === e.code)?.category_id).filter((c): c is string => !!c),
             ),
           ];
           const open = isOpen(g);
@@ -320,8 +317,8 @@ function LogPage() {
                     {cats.map((cat) => (
                       <span
                         key={cat}
-                        title={cat}
-                        data-category={categoryColor(cat)}
+                        title={(() => { const ex = exercises.find((x) => x.category_id === cat); return ex ? localize(ex).category : t("common.unknown"); })()}
+                        data-category={exercises.find((x) => x.category_id === cat)?.category_color ?? ""}
                         className="category-theme size-2.5 rounded-full bg-category-fill"
                       />
                     ))}
@@ -337,7 +334,7 @@ function LogPage() {
                         type="button"
                         key={e.id}
                         onClick={() => setEntry(e)}
-                        data-category={categoryColor(exercises.find((ex) => ex.code === e.code)?.category ?? "")}
+                        data-category={exercises.find((ex) => ex.code === e.code)?.category_color ?? ""}
                         className="category-theme flex w-full items-center gap-3 border-l-4 border-category-fill px-3 py-1.5 text-left"
                       >
                         <span className="w-12 shrink-0 font-semibold text-category-ink">{e.recorded_code ?? e.code}</span>
@@ -394,15 +391,15 @@ function LogPage() {
                     </span>
                     <span className="mt-1 flex flex-wrap gap-x-2 text-xs">
                       {cats.map((cat) => {
-                        const ex = exercises.find((e) => e.category === cat);
+                        const ex = exercises.find((e) => e.category_id === cat);
                         return (
                           <span
                             key={cat}
-                            data-category={categoryColor(cat)}
+                            data-category={ex?.category_color ?? ""}
                             className="category-theme inline-flex items-center gap-1 font-semibold text-category-ink"
                           >
                             <span className="size-2 rounded-full bg-category-fill" />
-                            {ex ? localize(ex).category : cat}
+                            {ex ? localize(ex).category : t("common.unknown")}
                           </span>
                         );
                       })}
@@ -443,7 +440,7 @@ function LogPage() {
                   <Button
                     variant="ghost"
                     key={e.id}
-                    data-category={categoryColor(exercises.find((ex) => ex.code === e.code)?.category ?? "")}
+                    data-category={exercises.find((ex) => ex.code === e.code)?.category_color ?? ""}
                     onClick={() => setEntry(e)}
                     className="category-theme flex h-auto w-full items-center gap-3 whitespace-normal rounded-none border-l-4 border-category-fill px-3 py-2.5 text-left"
                   >

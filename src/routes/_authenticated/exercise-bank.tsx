@@ -20,7 +20,7 @@ import { ExerciseCard } from "@/components/exercises/ExerciseCard";
 import { Button } from "@/components/ui/button";
 import { gymEquipmentQuery, exercisesAtLocation } from "@/lib/exercise-locations";
 import { NEVER, exercisePreferencesQuery, ratingOf } from "@/lib/exercise-preferences";
-import { categoriesOf, categoryColor, exercisesQuery, gymsQuery, lastByCode, logQuery, todayISO, type Exercise } from "@/lib/gym";
+import { categoriesOf, exercisesQuery, gymsQuery, lastByCode, logQuery, todayISO, type Exercise } from "@/lib/gym";
 
 export const Route = createFileRoute("/_authenticated/exercise-bank")({
   staticData: { sitemap: false },
@@ -65,7 +65,8 @@ function ExercisesPage() {
   const { data: log } = useSuspenseQuery(logQuery);
   const { cat } = Route.useSearch();
   const navigate = Route.useNavigate();
-  const cats = categoriesOf(exercises);
+  // Groups, open state and ?cat= are keyed by category_id; names are localized only for display.
+  const cats = categoriesOf(exercises.map(localize));
   const [openCats, setOpenCats] = useState<Set<string>>(() => new Set(cat ? [cat] : []));
   const toggle = (c: string) => {
     const next = new Set(openCats);
@@ -104,11 +105,11 @@ function ExercisesPage() {
       <div className="relative"><Search className="absolute top-3.5 left-3 h-5 w-5 text-muted-foreground" /><Input value={q} onChange={(e) => setQ(e.target.value)} placeholder={t("exercisesIndex.searchExercise")} className="h-12 pl-10" /></div>
       {todayCount.size > 0 && <p className="text-sm text-muted-foreground">{`${[...todayCount.values()].reduce((a, b) => a + b, 0)} ${t("exercisesIndex.setsLoggedToday")}`}</p>}
       <div className="space-y-2">
-        {cats.map((c) => {
-          const items = (s ? list : exercises).filter((e) => e.category === c);
+        {cats.map(({ id: c, name, color }) => {
+          const items = (s ? list : exercises).filter((e) => e.category_id === c);
           if (s && !items.length) return null;
           const isOpen = !!s || openCats.has(c);
-          const token = categoryColor(c);
+          const token = color;
           return (
             <section key={c} data-category={token} className="category-theme">
               <Button
@@ -118,7 +119,7 @@ function ExercisesPage() {
                 className="flex h-auto w-full items-center gap-2 rounded-none border-l-4 border-category-fill bg-category-fill/10 px-3 py-2 text-left font-display font-bold uppercase text-category-ink hover:bg-category-fill/20 hover:text-category-ink"
               >
                 <ChevronRight className={cn("size-4 transition-transform", isOpen && "rotate-90")} />
-                <span className="flex-1">{c}</span>
+                <span className="flex-1">{name}</span>
                 <span className="text-sm font-normal text-muted-foreground">{items.length}</span>
               </Button>
               {isOpen && (
@@ -135,7 +136,7 @@ function ExercisesPage() {
       </div>
       <Sheet open={!!open} onOpenChange={(value) => { if (!value) setOpen(null); }}>
         <SheetContent side="bottom" className="mx-auto max-h-[90dvh] max-w-2xl overflow-y-auto rounded-t-lg p-4">
-          {open && <div data-category={categoryColor(open.category)} className="category-theme min-w-0 space-y-4">
+          {open && <div data-category={open.category_color} className="category-theme min-w-0 space-y-4">
             <SheetHeader className="pr-6 text-left">
               <SheetDescription className="text-category-ink">{open.code} · {localize(open).category}</SheetDescription>
               <div className="flex items-start justify-between gap-2"><SheetTitle className="min-w-0 break-words font-display text-2xl uppercase">{localize(open).name}</SheetTitle><RatingPicker exerciseId={open.id} /></div>
@@ -147,7 +148,7 @@ function ExercisesPage() {
       </Sheet>
       {isAdmin && <ExerciseForm open={adding} all={everyExercise} onClose={(saved) => {
         setAdding(false);
-        if (saved) { setOpenCats((current) => new Set(current).add(saved.category)); }
+        if (saved) { setOpenCats((current) => new Set(current).add(saved.category_id)); }
       }} />}
     </main>
   );

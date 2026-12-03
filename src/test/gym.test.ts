@@ -1,10 +1,10 @@
 import { describe, it, expect } from "vitest";
-import { computeStats, lastByCode, isWorkoutExpanded, isProposalExpanded, workoutRecordingOrder, categoriesOf, categoryColor, formatDate, formatDateWithWeekday } from "@/lib/gym";
+import { computeStats, lastByCode, isWorkoutExpanded, isProposalExpanded, workoutRecordingOrder, categoriesOf, formatDate, formatDateWithWeekday } from "@/lib/gym";
 import history from "@/data/history.json";
 
 const ex = [
-  { code: "PU1", category: "Push", equipment: "Hantel" },
-  { code: "PL1", category: "Pull", equipment: "Gymstick HG3.0" },
+  { code: "PU1", category_id: "c-push", category: "Push", category_color: "#112233", equipment: "Hantel" },
+  { code: "PL1", category_id: "c-pull", category: "Pull", category_color: "#445566", equipment: "Gymstick HG3.0" },
 ] as never[];
 const log = [
   { code: "PU1", date: "2026-11-14", sets: 3, reps: 10, load: "20" },
@@ -63,8 +63,15 @@ describe("date display", () => {
   });
 });
 
-describe("category colors", () => {
-  it("has no colour for a category before data arrives", () => expect(categoryColor("Unknown")).toBe(""));
+describe("categoriesOf", () => {
+  it("keys categories by id, not by the (localized) name", () => {
+    const cats = categoriesOf([
+      { category_id: "c1", category: "Ben", category_color: "#111111", category_sort: 2 },
+      { category_id: "c2", category: "Ben", category_color: "#222222", category_sort: 1 },
+      { category_id: "c1", category: "Legs", category_color: "#111111", category_sort: 2 },
+    ]);
+    expect(cats).toEqual([{ id: "c2", name: "Ben", color: "#222222" }, { id: "c1", name: "Ben", color: "#111111" }]);
+  });
 });
 
 describe("stats", () => {
@@ -74,7 +81,7 @@ describe("stats", () => {
     expect(s.totalReps).toBe(126);
     expect(s.sessions).toBe(2);
     expect(s.last).toBe("2026-11-14");
-    expect(s.perCat.get("Push")).toBe(7);
+    expect(s.perCat.get("c-push")).toBe(7);
   });
   it("PU3 at 15 kg with 12 reps twice counts as 2 sets and 24 reps", () => {
     const s = computeStats([{ code: "PU3", date: "2026-11-14", sets: 2, reps: 12, load: "15" }] as never[], []);

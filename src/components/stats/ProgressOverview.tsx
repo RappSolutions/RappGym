@@ -2,7 +2,7 @@ import { useState } from "react";
 import { Bar, BarChart, CartesianGrid, Line, LineChart, XAxis, YAxis } from "recharts";
 import { ChartContainer, ChartTooltip, ChartTooltipContent } from "@/components/ui/chart";
 import { useLanguage } from "@/lib/i18n";
-import { categoriesOf, categoryColor, formatDate, type Exercise, type LogEntry } from "@/lib/gym";
+import { formatDate, type Exercise, type LogEntry } from "@/lib/gym";
 import { progressByDay, weightKg } from "@/lib/progress";
 import { ProgressExercisePicker } from "@/components/stats/ProgressExercisePicker";
 
@@ -13,9 +13,8 @@ export function ProgressOverview({ log, exercises, fixedExercise }: { log: LogEn
   const defaultCode = options.find((exercise) => log.some((entry) => entry.code === exercise.code && weightKg(entry.load) !== null))?.code;
   const [selection, setSelection] = useState<string | null>(null);
   const code = fixedExercise?.code ?? selection ?? defaultCode ?? "all";
-  const categories = categoriesOf(exercises);
   const selected = code === "all" ? undefined : exercises.find((exercise) => exercise.code === code);
-  const chartToken = selected ? categoryColor(selected.category) : null;
+  const chartToken = selected ? selected.category_color : null;
   const data = progressByDay(log, code === "all" ? undefined : code, undefined);
   const weighted = data.filter((day) => day.weight !== null);
   const firstWeight = weighted[0]?.weight;

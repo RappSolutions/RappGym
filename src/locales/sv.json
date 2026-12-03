@@ -70,6 +70,7 @@
     "addAnotherExercise": "Lägg till en övning till"
   },
   "common": {
+    "unknown": "Okänd",
     "add": "Lägg till",
     "addExercise": "Lägg till övning",
     "allLocations": "Alla platser",

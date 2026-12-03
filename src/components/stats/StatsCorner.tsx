@@ -15,7 +15,7 @@ import { useLanguage } from "@/lib/i18n";
 import { periodStart } from "@/lib/progress";
 import {
   categoriesOf,
-  categoryColor,
+  UNKNOWN,
   computeStats,
   exercisesQuery,
   gymsQuery,
@@ -29,6 +29,7 @@ function Bars({
   data,
   total,
   tokenOf,
+  labelOf,
   format,
   action,
 }: {
@@ -38,6 +39,7 @@ function Bars({
   data: Map<string, number>;
   total: number;
   tokenOf?: (key: string) => string;
+  labelOf?: (key: string) => string;
 }) {
   return (
     <section className="space-y-2 rounded-xl border bg-card p-4">
@@ -52,7 +54,7 @@ function Bars({
           return (
             <div key={k} {...theme}>
               <div className="flex justify-between text-sm">
-                <span className={token ? "text-category-ink" : ""}>{k}</span>
+                <span className={token ? "text-category-ink" : ""}>{labelOf ? labelOf(k) : k}</span>
                 <span className="text-muted-foreground">
                   {format ? format(v) : v} · {Math.round((v / total) * 100)}%
                 </span>
@@ -87,12 +89,13 @@ export function StatsCorner() {
   const from = period === "all" ? null : periodStart(todayISO(), Number(period));
   const log = allLog.filter((e) => (!place || e.gym_id === place) && (!from || e.date >= from));
   const s = computeStats(log, exercises.map(localize));
-  const categories = categoriesOf(exercises);
+  // Keyed by category_id; names are localized only for display.
+  const catById = new Map(categoriesOf(exercises.map(localize)).map((c) => [c.id, c]));
   const [catMetric, setCatMetric] = useState<"sets" | "kg">("sets");
-  const catByCode = new Map(exercises.map((e) => [e.code, e.category]));
+  const catByCode = new Map(exercises.map((e) => [e.code, e.category_id]));
   const perCatKg = new Map<string, number>();
   for (const e of completedEntries(log)) {
-    const c = catByCode.get(e.code) ?? "Okänd";
+    const c = catByCode.get(e.code) ?? UNKNOWN;
     perCatKg.set(c, (perCatKg.get(c) ?? 0) + Math.round(rowTonnage(e)));
   }
   const totalKg = [...perCatKg.values()].reduce((a, b) => a + b, 0);
@@ -167,11 +170,12 @@ export function StatsCorner() {
               total={catMetric === "kg" ? Math.max(1, totalKg) : s.totalSets}
               {...(catMetric === "kg" ? { format: (v: number) => formatTonnage(v, language) } : {})}
               action={<Segmented value={catMetric} onChange={setCatMetric} label={t("tonnageChart.view")} options={[{ value: "sets", label: t("common.sets2") }, { value: "kg", label: "kg" }]} />}
-              tokenOf={(k) => categoryColor(k)}
+              tokenOf={(k) => catById.get(k)?.color ?? ""}
+              labelOf={(k) => catById.get(k)?.name ?? t("common.unknown")}
             />
           )}
           {s.totalSets > 0 && (
-            <Bars title={t("statsCorner.setsByEquipment")} data={s.perEq} total={s.totalSets} />
+            <Bars title={t("statsCorner.setsByEquipment")} data={s.perEq} total={s.totalSets} labelOf={(k) => k || t("common.unknown")} />
           )}
           {log.length === 0 && allLog.length > 0 && (
             <p className="text-muted-foreground">

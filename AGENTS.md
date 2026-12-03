@@ -54,6 +54,7 @@ use the editor.
 - Keep app branding in shared global CSS tokens and the shared masthead, which links to Home from every page; all content routes inherit the same visual frame so changes stay consistent across pages.
 - Render masthead stripes in a bounded right-edge CSS layer to avoid cover-image cropping; resolve app subtitles from canonical routes and pass public subtitles to PublicFrame.
 - Category colour = exercise_categories.color (CHECK hex), themed via hexCategoryCss fill/ink/on/chart vars; no cat-N tokens.
+- Frontend category identity is category_id (categoriesOf → {id,name,color}); grouping, stats maps, open state and ?cat= key on id, colour comes from the row, names localize only at render, so languages never break lookups.
 - Sort rows within displayed workout dates by recording timestamp ascending without changing the newest-first shared log query, so latest-set prefills remain correct.
 - Derive the Home logo and favicon from the same logo artwork; use only the circular badge for the favicon so it stays legible at browser-tab sizes.
 - Use canonical English file routes for app navigation and retain legacy Swedish routes only as redirects, preserving exercise codes and workout filters so existing bookmarks continue working.

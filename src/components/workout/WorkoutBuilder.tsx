@@ -11,7 +11,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { supabase } from "@/integrations/supabase/client";
 import { useLanguage } from "@/lib/i18n";
-import { categoriesOf, categoryColor, todayISO, type Exercise, type LogEntry } from "@/lib/gym";
+import { todayISO, type Exercise, type LogEntry } from "@/lib/gym";
 import { useStartWorkout } from "@/components/workout/ActiveWorkout";
 import { insertPlannedExercises } from "@/lib/workout-edit";
 import { ExerciseGroupingSelect } from "@/components/exercises/ExerciseGroupingSelect";
@@ -45,7 +45,6 @@ export function WorkoutBuilder({
   const [busy, setBusy] = useState(false);
   const [openCat, setOpenCat] = useState<string | null>(null);
   const startWorkout = useStartWorkout();
-  const cats = categoriesOf(exercises);
   const groups = groupExerciseChoices(exercises, groupBy, (ex, by) => by === "category" ? localize(ex).category : localize(ex).equipment || t("common.noEquipment"), language);
 
   async function save(start: boolean) {
@@ -126,7 +125,7 @@ export function WorkoutBuilder({
                   {picked.filter((p) => p.phase === ph).map((p) => {
                     const ex = exercises.find((e) => e.code === p.code);
                     return (
-                      <div key={p.code} data-category={categoryColor(ex?.category ?? "")} className="category-theme flex min-w-0 items-center gap-1 border-b border-l-4 border-l-category-fill py-1 pl-2 pr-1 last:border-b-0">
+                      <div key={p.code} data-category={ex?.category_color ?? ""} className="category-theme flex min-w-0 items-center gap-1 border-b border-l-4 border-l-category-fill py-1 pl-2 pr-1 last:border-b-0">
                         <span className="w-10 shrink-0 font-bold text-category-ink">{p.code}</span>
                         <span className="min-w-0 flex-1 truncate">{ex ? localize(ex).name : p.code}</span>
                         <PhaseSelect value={p.phase} onChange={(v) => setPicked((all) => all.map((x) => x.code === p.code ? { ...x, phase: v } : x))} />
@@ -150,7 +149,7 @@ export function WorkoutBuilder({
               return (
                 <div
                   key={group.id}
-                  data-category={groupBy === "category" ? categoryColor(list[0]?.category ?? "") : undefined}
+                  data-category={groupBy === "category" ? list[0]?.category_color ?? "" : undefined}
                   className={`overflow-hidden rounded-lg border ${groupBy === "category" ? "category-theme border-l-4 border-l-category-fill" : ""}`}
                 >
                   <Button
@@ -177,7 +176,7 @@ export function WorkoutBuilder({
                         const l = localize(ex);
                         const n = pickedCodes.indexOf(ex.code);
                         return (
-                          <label key={ex.id} data-category={categoryColor(ex.category)} className={`flex min-h-11 cursor-pointer items-center gap-3 px-3 py-2 ${groupBy === "equipment" ? "category-theme border-l-4 border-l-category-fill" : ""}`}>
+                          <label key={ex.id} data-category={ex.category_color} className={`flex min-h-11 cursor-pointer items-center gap-3 px-3 py-2 ${groupBy === "equipment" ? "category-theme border-l-4 border-l-category-fill" : ""}`}>
                             <input
                               type="checkbox"
                               className="size-4"

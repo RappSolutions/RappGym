@@ -70,6 +70,7 @@
     "addAnotherExercise": "Add another exercise"
   },
   "common": {
+    "unknown": "Unknown",
     "add": "Add",
     "addExercise": "Add exercise",
     "allLocations": "All locations",
