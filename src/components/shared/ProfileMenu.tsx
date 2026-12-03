@@ -48,6 +48,7 @@ import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import { ContactDialog } from "@/components/shared/ContactDialog";
 import { AccountControls } from "@/components/settings/AccountControls";
+import { LocationCreateForm, useLocationCreateAccess } from "@/components/settings/LocationCreateForm";
 import { OPEN_ACCOUNT_EVENT } from "@/components/shared/SupporterLink";
 
 export function ProfileMenu({ user, onSignOut }: { user: User; onSignOut: () => Promise<void> }) {
@@ -56,6 +57,7 @@ export function ProfileMenu({ user, onSignOut }: { user: User; onSignOut: () => 
   const qc = useQueryClient();
   const { data: gyms = [] } = useQuery(gymsQuery);
   const [gymId, setGym] = useSelectedGym();
+  const canCreateLocation = useLocationCreateAccess(readOnly ? null : user.id);
   const currentGym = gyms.find((g) => g.id === gymId);
   useEffect(() => {
     const fallback = gyms.find((g) => g.is_default) ?? gyms[0];
@@ -266,12 +268,19 @@ export function ProfileMenu({ user, onSignOut }: { user: User; onSignOut: () => 
                 {g.id === gymId && <Check className="size-5 shrink-0 text-primary" />}
               </button>
             ))}
-            <p className="pt-3 text-xs text-muted-foreground">
-              {t("account.locationTeaser")}{" "}
-              <a href={`${MARKETING_ORIGIN}/membership`} target="_blank" rel="noopener noreferrer" className="underline">
-                {t("account.supporter")}
-              </a>
-            </p>
+            {canCreateLocation && !readOnly && (
+              <div className="border-t pt-3">
+                <LocationCreateForm
+                  owner={user.id}
+                  canCreate={canCreateLocation}
+                  readOnly={readOnly}
+                  onAdded={(id) => {
+                    setGym(id);
+                    setGymOpen(false);
+                  }}
+                />
+              </div>
+            )}
           </div>
         </DrawerContent>
       </Drawer>

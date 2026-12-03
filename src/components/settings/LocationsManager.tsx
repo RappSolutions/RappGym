@@ -9,7 +9,6 @@ import {
   Dumbbell,
   MapPin,
   Pencil,
-  Plus,
   Trash2,
   X,
   Globe,
@@ -30,9 +29,9 @@ import { exerciseEquipmentQuery, exercisesQuery, gymsQuery, type Gym } from "@/l
 import { equipmentAt, exercisesAtLocation, gymEquipmentQuery } from "@/lib/exercise-locations";
 import { useSelectedGym } from "@/hooks/use-gym";
 import { useIsAdmin } from "@/lib/roles";
-import { useQuery } from "@tanstack/react-query";
 import { useUserView } from "@/lib/user-view";
 import { LocationPhotoScan } from "@/components/settings/LocationPhotoScan";
+import { LocationCreateForm, useLocationCreateAccess } from "@/components/settings/LocationCreateForm";
 
 export function LocationsManager() {
   const { isAdmin } = useIsAdmin();
@@ -41,16 +40,7 @@ export function LocationsManager() {
   useEffect(() => {
     void supabase.auth.getUser().then((r) => setOwner(r.data.user?.id ?? null));
   }, []);
-  const { data: canCreate = false } = useQuery({
-    queryKey: ["supporter-access", owner],
-    enabled: !!owner,
-    queryFn: async () => {
-      if (!owner) return false;
-      const r = await supabase.rpc("has_supporter_access", { _user_id: owner });
-      if (r.error) throw r.error;
-      return r.data;
-    },
-  });
+  const canCreate = useLocationCreateAccess(owner);
   const { t, refName } = useLanguage();
   const { data: exercises } = useSuspenseQuery(exercisesQuery);
   const { data: links } = useSuspenseQuery(gymEquipmentQuery);
@@ -115,37 +105,7 @@ export function LocationsManager() {
   const [selected, setSelected] = useSelectedGym();
   const [editing, setEditing] = useState<string | null>(null);
   const [draft, setDraft] = useState({ name: "", description: "" });
-  const [fresh, setFresh] = useState({ name: "", description: "" });
   const refresh = () => qc.invalidateQueries({ queryKey: ["gyms"] });
-
-  async function add(e: React.FormEvent) {
-    e.preventDefault();
-    if (!fresh.name.trim() || readOnly || !canCreate || !owner) return;
-    const { data: created, error } = await supabase
-      .from("gyms")
-      .insert({
-        name: fresh.name.trim(),
-        description: fresh.description.trim(),
-        user_id: owner,
-        is_public: false,
-      })
-      .select("id")
-      .single();
-    if (error) {
-      toast.error(error.message);
-      return;
-    }
-    if (equipment.length) {
-      const { error: linkError } = await supabase
-        .from("gym_equipment")
-        .insert(equipment.map((q) => ({ equipment_id: q.id, gym_id: created.id })));
-      if (linkError) toast.error(linkError.message);
-      await refreshLinks();
-    }
-    setOpenId(created.id);
-    setFresh({ name: "", description: "" });
-    refresh();
-  }
   async function save(g: Gym) {
     if (!draft.name.trim()) return;
     const { error } = await supabase
@@ -380,22 +340,12 @@ export function LocationsManager() {
           ),
         )}
       {canCreate && !readOnly ? (
-        <form onSubmit={add} className="grid gap-2 sm:grid-cols-[1fr_1fr_auto]">
-          <Input
-            value={fresh.name}
-            onChange={(e) => setFresh({ ...fresh, name: e.target.value })}
-            placeholder={t("locationsManager.newLocationEGSats")}
-          />
-          <Input
-            value={fresh.description}
-            onChange={(e) => setFresh({ ...fresh, description: e.target.value })}
-            placeholder={t("locationsManager.descriptionOptional")}
-          />
-          <Button type="submit" variant="secondary">
-            <Plus />
-            {t("common.add")}
-          </Button>
-        </form>
+        <LocationCreateForm
+          owner={owner}
+          canCreate={canCreate}
+          readOnly={readOnly}
+          onAdded={setOpenId}
+        />
       ) : (
         <p className="text-sm text-muted-foreground">{t("account.locationTeaser")}</p>
       )}
