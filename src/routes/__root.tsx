@@ -17,6 +17,7 @@ import { LanguageProvider } from "@/lib/i18n";
 import { StartupOverlay } from "@/components/shared/StartupSplash";
 import { useSplashHold } from "@/lib/startup-splash";
 import { currentSiteKind } from "@/lib/site-kind";
+import { appConfig } from "@/config";
 
 import appCss from "../styles.css?url";
 import { reportLovableError } from "../lib/lovable-error-reporting";
@@ -91,7 +92,7 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
     meta: [
       { charSet: "utf-8" },
       { name: "viewport", content: "width=device-width, initial-scale=1" },
-      { name: "theme-color", content: "#0063FF" },
+      { name: "theme-color", content: appConfig.brand.colors.background },
       { title: "RappGym" },
       { name: "description", content: "Logga dina gympass och bläddra i din övningsbank." },
       { property: "og:title", content: "RappGym" },
