@@ -1,9 +1,9 @@
 import i18next from "i18next";
-import sv from "@/locales/sv.json";
 import en from "@/locales/en.json";
+import sv from "@/locales/sv.json";
 
-export const resources = { sv: { translation: sv }, en: { translation: en } } as const;
-export const supportedLanguages = ["sv", "en"] as const;
+export const resources = { en: { translation: en }, sv: { translation: sv } } as const;
+export const supportedLanguages = ["en", "sv"] as const;
 export type Language = (typeof supportedLanguages)[number];
 
 declare module "i18next" {
