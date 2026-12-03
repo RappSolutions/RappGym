@@ -53,7 +53,7 @@ use the editor.
 
 - Keep app branding in shared global CSS tokens and the shared masthead, which links to Home from every page; all content routes inherit the same visual frame so changes stay consistent across pages.
 - Render masthead stripes in a bounded right-edge CSS layer to avoid cover-image cropping; resolve app subtitles from canonical routes and pass public subtitles to PublicFrame.
-- Category surfaces use shared data-category themes with separate fill, ink, on-fill and chart tokens; this keeps category accents consistent, text legible on bright fills and charts readable on white.
+- Category colour = exercise_categories.color (CHECK hex), themed via hexCategoryCss fill/ink/on/chart vars; no cat-N tokens.
 - Sort rows within displayed workout dates by recording timestamp ascending without changing the newest-first shared log query, so latest-set prefills remain correct.
 - Derive the Home logo and favicon from the same logo artwork; use only the circular badge for the favicon so it stays legible at browser-tab sizes.
 - Use canonical English file routes for app navigation and retain legacy Swedish routes only as redirects, preserving exercise codes and workout filters so existing bookmarks continue working.
@@ -78,4 +78,3 @@ use the editor.
 - Complimentary access reuses dated manual memberships with a nullable payment reference and separate note; the admin RPC enforces authority and inclusive expiry, without changing Stripe subscriptions.
 - Avatar menu: one merged account+profile dialog (consent status links /privacy) and one contact dialog opening suggestions; policy text only on /privacy.
 - Runner: linear = one blip/exercise + Set menu, circuit = per-set blips + Lap menu; DnD drops follow the live preview; phone landscape uses the `phone-landscape` variant so desktop is unchanged.
-- Category colours are exercise_categories.color (#rrggbb, CHECK-constrained); themed only via hexCategoryCss, no cat-N palette tokens or code fallbacks.
