@@ -13,6 +13,7 @@ import { confirmDialog } from "@/components/shared/ConfirmHost";
 import { useLanguage } from "@/lib/i18n";
 import { exerciseCategoriesQuery, exerciseEquipmentQuery, exercisesQuery, gymsQuery, useInvalidateGym } from "@/lib/gym";
 import { gymEquipmentQuery } from "@/lib/exercise-locations";
+import { appConfig } from "@/config";
 import { tokenToHex } from "@/lib/category-color";
 
 type Draft = { id: string; name: string; tr: Record<string, string>; prefix: string; color: string };
@@ -130,7 +131,7 @@ export function RefsManager({ only }: { only: "cat" | "eq" }) {
           </>}
         </div>;
       })}
-        {addButton(t("refsManager.newCategory"), { id: NEW, name: "", tr: {}, prefix: "", color: "#0063ff" })}
+        {addButton(t("refsManager.newCategory"), { id: NEW, name: "", tr: {}, prefix: "", color: appConfig.brand.colors.background.toLowerCase() })}
         {draft && editor(draft, "cat")}
       </div>}
       {only === "eq" && <div className="space-y-1">{[...equipment].sort((a, b) => refName(a).localeCompare(refName(b))).map((q) => {

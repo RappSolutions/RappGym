@@ -1,5 +1,14 @@
+// Brand palette. Plain literals so values stay easy to change and review.
+const brandColors = {
+  background: "#0063FF", // Primary brand background blue.
+  around: "#0042AD", // Dark blue brand surround and borders.
+  highlight: "#FFFF00", // High-contrast yellow accent.
+  white: "#FFFFFF", // Plain white.
+};
+
 // Central app tunables. Plain literals so values stay easy to change and review.
 export const appConfig = {
+  brand: { colors: brandColors }, // Brand palette shared by app chrome and derived defaults.
   workout: {
     stopwatch: {
       minuteGraceSeconds: 5, // Seconds added before flooring stopwatch time to whole minutes.
@@ -19,7 +28,7 @@ export const appConfig = {
     },
     exportDefaultPeriod: "all", // Preselected period in the statistics export dialog.
     tonnageTonneThresholdKg: 1000, // Kilograms from which tonnage is shown in tonnes.
-    categoryFallbackColor: "#0063ff", // Category colour used when none is set or recognised.
+    categoryFallbackColor: brandColors.background.toLowerCase(), // Category colour used when none is set or recognised; lowercase for the HTML colour input and hex check.
   },
   ai: {
     model: "openai/gpt-6-astra", // AI Gateway model for insights, plans and location scans.
