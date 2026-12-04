@@ -4,7 +4,7 @@ import { supabase } from "@/integrations/supabase/client";
 export const languagesQuery = queryOptions({
   queryKey: ["languages"],
   queryFn: async () => {
-    const { data, error } = await supabase.from("languages").select("*").order("sort_order").order("code");
+    const { data, error } = await supabase.rpc("public_languages");
     if (error) throw error;
     return data;
   },

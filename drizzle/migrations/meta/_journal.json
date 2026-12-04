@@ -407,6 +407,13 @@
       "when": 1796407088157,
       "tag": "0057_optional_translation_draft_ids",
       "breakpoints": true
+    },
+    {
+      "idx": 58,
+      "version": "7",
+      "when": 1796410208414,
+      "tag": "0058_languages_public_rpc",
+      "breakpoints": true
     }
   ]
 }

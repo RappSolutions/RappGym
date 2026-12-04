@@ -24,7 +24,7 @@ describe.skipIf(!url || !key)("live anonymous access boundaries", () => {
     return shared;
   }
   it("every dynamically registered UI language exists in the languages table", async () => {
-    const result = await client().from("languages").select("code");
+    const result = await client().rpc("public_languages");
     expect(result.error).toBeNull();
     expect(supportedLanguages.filter((code) => !result.data?.some((row) => row.code === code))).toEqual([]);
   });

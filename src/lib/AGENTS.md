@@ -34,3 +34,4 @@
 - Parent and translation drafts save through security-invoker PostgreSQL RPCs under parent-equivalent RLS, so failures roll back the entire edit without changing completed snapshots.
 
 - English is stored on parents; non-English fields live in composite-PK translation rows with parent CASCADE and languages FKs, so translation editing is normalized and fallback never rewrites facts.
+- Language metadata is read only through the public_languages() projection RPC; the languages table itself is authenticated-only, so the public picker works without anon table access.

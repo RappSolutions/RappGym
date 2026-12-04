@@ -1151,6 +1151,15 @@ export type Database = {
           reps_unit: string
         }[]
       }
+      public_languages: {
+        Args: Record<PropertyKey, never>
+        Returns: {
+          code: string
+          flag_svg: string
+          native_name: string
+          sort_order: number
+        }[]
+      }
       save_category_draft: {
         Args: {
           _color?: string
