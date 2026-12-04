@@ -1,28 +1,31 @@
-import type { Json, Tables } from "@/integrations/supabase/types";
+import type { Tables } from "@/integrations/supabase/types";
 
-export type ExerciseCategory = Tables<"exercise_categories">;
-export type ExerciseEquipment = Tables<"exercise_equipment">;
+export type Translation = { language_code: string; name: string; instructions?: string };
+export type ExerciseCategory = Tables<"exercise_categories"> & { translations: Translation[] };
+export type ExerciseEquipment = Tables<"exercise_equipment"> & { translations: Translation[] };
 
 /** Exercise read with its category/equipment joined through the real FKs. */
-export const EXERCISE_SELECT = "*, cat:exercise_categories(name,code_prefix,color,sort_order,translations), eq:exercise_equipment(name,translations)";
+export const EXERCISE_SELECT = "*, translations:exercise_translations(language_code,name,instructions), cat:exercise_categories(name,code_prefix,color,sort_order,translations:category_translations(language_code,name)), eq:exercise_equipment(name,translations:equipment_translations(language_code,name))";
 
 type Joined = Tables<"exercises"> & {
+  translations?: Translation[];
   cat?: Pick<ExerciseCategory, "name" | "code_prefix" | "color" | "sort_order" | "translations"> | null;
   eq?: Pick<ExerciseEquipment, "name" | "translations"> | null;
 };
-export type ExerciseRow = Tables<"exercises"> & { category: string; equipment: string; category_color: string; category_sort: number; category_translations: Json; equipment_translations: Json };
+export type ExerciseRow = Tables<"exercises"> & { translations: Translation[]; category: string; equipment: string; category_color: string; category_sort: number; category_translations: Translation[]; equipment_translations: Translation[] };
 
-/** Category and equipment names come from the FK rows; base names are English, other languages live in translations. */
+/** Category and equipment names come from the FK rows; base names are English, other languages live in FK-linked translation rows. */
 export function normalizeExercise(row: Joined): ExerciseRow {
   const { cat, eq, ...rest } = row;
   return {
     ...rest,
+    translations: row.translations ?? [],
     category: cat?.name ?? "",
     equipment: eq?.name ?? "",
     category_color: cat?.color ?? "",
     category_sort: cat?.sort_order ?? 9999,
-    category_translations: cat?.translations ?? {},
-    equipment_translations: eq?.translations ?? {},
+    category_translations: cat?.translations ?? [],
+    equipment_translations: eq?.translations ?? [],
   };
 }
 
@@ -43,11 +46,9 @@ export function nextCodeNumber(categoryId: string, exercises: readonly { id: str
   return exercises.reduce((m, e) => (e.category_id === categoryId && e.id !== exceptId ? Math.max(m, e.code_number) : m), 0) + 1;
 }
 
-/** Localized field from a translations jsonb ({ "sv": { "name": ... } }); falls back to the English base value. */
-export function translated(translations: Json | null | undefined, language: string, key: string, base: string): string {
-  if (!translations || typeof translations !== "object" || Array.isArray(translations)) return base;
-  const tr = translations[language];
-  if (!tr || typeof tr !== "object" || Array.isArray(tr)) return base;
-  const v = tr[key];
-  return typeof v === "string" && v ? v : base;
+/** Resolve relational translation rows, falling back to the English base per field. */
+export function translated(translations: readonly Translation[] | null | undefined, language: string, key: "name" | "instructions", base: string): string {
+  if (language === "en") return base;
+  const value = translations?.find((row) => row.language_code === language)?.[key];
+  return value?.trim() ? value : base;
 }

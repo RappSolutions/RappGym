@@ -28,4 +28,9 @@
 - Security: Stripe return URLs use fixed APP_ORIGIN, never the request Host; arbitrary-host URL title lookup is admin-only (others YouTube only); AI history is insert-only for users so quota counts cannot be reset; public signed image URLs live 300 s.
 - Public pages (about, exercises, features, membership, privacy) use beforeLoad redirectPublicToMarketing: only rappgym.app hosts 301 to MARKETING_ORIGIN; previews still serve them, so .com owns public content without blocking preview.
 - Admin notifications (new user, first workout, AI request, quota used up) go to gym@rappsol.com + admin emails via server-only notifyAdmins; admin_notification_events UNIQUE(user,type,key) claims each event once (existing users backfilled), and mails carry only name/email/count, so no duplicates and no health data.
-- Intl formatting: intlLocale(language) and ENGLISH_LANGUAGE_NAME (i18n-core); servers accept z.enum(supportedLanguages), contentLanguage only where data is sv/en-bound, so new languages need no per-site edits.
+- Intl formatting uses intlLocale and runtime Intl.DisplayNames; servers validate language-code format, while stored content and AI-history languages use the languages FK, so locale files do not require enum edits.
+
+- UI locales register through eager import.meta.glob; content-language metadata and flags come from languages, with code badges when absent, so adding a UI locale requires no language-list code edits.
+- Parent and translation drafts save through security-invoker PostgreSQL RPCs under parent-equivalent RLS, so failures roll back the entire edit without changing completed snapshots.
+
+- English is stored on parents; non-English fields live in composite-PK translation rows with parent CASCADE and languages FKs, so translation editing is normalized and fallback never rewrites facts.

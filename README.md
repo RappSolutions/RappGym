@@ -133,7 +133,7 @@ erDiagram
     uuid id PK
     text name UK
     text code_prefix UK
-    text color_token
+    text color
     int sort_order
   }
   EXERCISE_EQUIPMENT {
@@ -249,6 +249,13 @@ erDiagram
     int terms_version PK
     timestamptz consented_at
   }
+  languages ||--o{ exercise_translations : language
+  languages ||--o{ category_translations : language
+  languages ||--o{ equipment_translations : language
+  languages ||--o{ training_ai_history : language
+  exercises ||--o{ exercise_translations : CASCADE
+  exercise_categories ||--o{ category_translations : CASCADE
+  exercise_equipment ||--o{ equipment_translations : CASCADE
 ```
 
 

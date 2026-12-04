@@ -1,12 +1,13 @@
 import { describe, expect, it } from "vitest";
-import { ENGLISH_LANGUAGE_NAME, INTL_LOCALE, supportedLanguages } from "@/lib/i18n-core";
+import { englishLanguageName, intlLocale, supportedLanguages } from "@/lib/i18n-core";
 import { formatTonnage } from "@/lib/tonnage";
 
 describe("intl locale map", () => {
   it("maps every supported language", () => {
-    expect(INTL_LOCALE).toEqual({ en: "en-GB", sv: "sv-SE", de: "de-DE", fr: "fr-FR", es: "es-ES", fi: "fi-FI" });
-    expect(Object.keys(ENGLISH_LANGUAGE_NAME).sort()).toEqual([...supportedLanguages].sort());
-    expect(ENGLISH_LANGUAGE_NAME.fi).toBe("Finnish");
+    expect(["en", "sv", "de", "fr", "es", "fi"].map(intlLocale)).toEqual(["en-GB", "sv-SE", "de-DE", "fr-FR", "es-ES", "fi-FI"]);
+    for (const language of supportedLanguages) expect(englishLanguageName(language)).toBeTruthy();
+    expect(englishLanguageName("fi")).toBe("Finnish");
+    expect(intlLocale("it")).toBe("it-IT");
   });
   it("formats tonnage with the UI language decimal separator", () => {
     expect(formatTonnage(14200, "de")).toBe("14,2 t");

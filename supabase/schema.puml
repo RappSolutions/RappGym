@@ -49,7 +49,6 @@ entity exercises {
   * reps_unit : text  -- reps|sec|min
   instructions : text
   image_urls : jsonb
-  translations : jsonb
   * is_active : boolean
   sort_order : int
   user_id : uuid
@@ -59,7 +58,7 @@ entity exercise_categories {
   --
   * name : text <<UQ>>
   * code_prefix : text <<UQ>>
-  * color_token : text
+  * color : text <<hex>>
   sort_order : int
 }
 entity exercise_equipment {
@@ -155,7 +154,7 @@ entity training_ai_history {
   * user_id : uuid
   * request : jsonb
   * insights : jsonb
-  * language : text
+  * language : text <<FK languages>>
   * today : date
   gym_id : uuid <<FK>>
   model : text
@@ -260,4 +259,33 @@ users ||..o| billing_accounts : "app UUID, not receipt email"
 ai_tiers ||--o{ user_memberships : "RESTRICT"
 ai_tiers ||--o{ billing_subscriptions : "RESTRICT"
 billing_accounts ||--o{ billing_subscriptions : "CASCADE"
+entity languages {
+  * code : text <<PK, BCP47 format>>
+  * native_name : text
+  * sort_order : integer
+  flag_svg : text
+}
+entity exercise_translations {
+  * exercise_id : uuid <<PK,FK>>
+  * language_code : text <<PK,FK, not en>>
+  * name : text
+  * instructions : text
+}
+entity category_translations {
+  * category_id : uuid <<PK,FK>>
+  * language_code : text <<PK,FK, not en>>
+  * name : text
+}
+entity equipment_translations {
+  * equipment_id : uuid <<PK,FK>>
+  * language_code : text <<PK,FK, not en>>
+  * name : text
+}
+exercises ||--o{ exercise_translations : "CASCADE"
+exercise_categories ||--o{ category_translations : "CASCADE"
+exercise_equipment ||--o{ equipment_translations : "CASCADE"
+languages ||--o{ exercise_translations
+languages ||--o{ category_translations
+languages ||--o{ equipment_translations
+languages ||--o{ training_ai_history
 @enduml

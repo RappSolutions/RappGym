@@ -18,7 +18,7 @@ describe("nextExerciseCode", () => {
 
 describe("normalizeExercise", () => {
   it("takes category and equipment from the FK rows", () => {
-    const row = normalizeExercise({ category: "old", equipment: "old", cat: { name: "Push", code_prefix: "PU", color: "#0063ff", sort_order: 1, translations: {} }, eq: { name: "Dumbbell", translations: { sv: { name: "Hantel" } } } } as never);
+    const row = normalizeExercise({ category: "old", equipment: "old", cat: { name: "Push", code_prefix: "PU", color: "#0063ff", sort_order: 1, translations: [] }, eq: { name: "Dumbbell", translations: [{ language_code: "sv", name: "Hantel" }] } } as never);
     expect([row.category, row.equipment, row.category_color]).toEqual(["Push", "Dumbbell", "#0063ff"]);
   });
 });
@@ -52,8 +52,22 @@ describe("loggedName", () => {
 
 import { translated } from "@/lib/exercise-refs";
 describe("translated", () => {
-  const tr = { sv: { name: "Hantel" } };
+  const tr = [{ language_code: "sv", name: "Hantel" }];
   it("uses the Swedish translation for sv", () => expect(translated(tr, "sv", "name", "Dumbbell")).toBe("Hantel"));
   it("falls back to the English base when a language is missing", () => expect(translated(tr, "fi", "name", "Dumbbell")).toBe("Dumbbell"));
   it("returns the English base for en", () => expect(translated(tr, "en", "name", "Dumbbell")).toBe("Dumbbell"));
+});
+
+it("resolves Finnish relational content and preserves English per-field fallback", () => {
+  const tr = [{ language_code: "fi", name: "Kyykky", instructions: "" }];
+  expect(translated(tr, "fi", "name", "Squat")).toBe("Kyykky");
+  expect(translated(tr, "fi", "instructions", "Keep your back straight")).toBe("Keep your back straight");
+  expect(translated(tr, "de", "name", "Squat")).toBe("Squat");
+});
+
+import { languageCodeSchema } from "@/lib/i18n-core";
+it("accepts future language codes without an enum and rejects malformed codes", () => {
+  expect(languageCodeSchema.parse("it")).toBe("it");
+  expect(languageCodeSchema.parse("pt-BR")).toBe("pt-BR");
+  expect(languageCodeSchema.safeParse("../../sv").success).toBe(false);
 });

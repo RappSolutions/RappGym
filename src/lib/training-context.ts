@@ -25,7 +25,7 @@ export function trainingContext(log: LogEntry[], exercises: Exercise[], gymId: s
       return last ? [{ code: rows[0]?.code, gymId: rows[0]?.gym_id ?? null, kg: last.weight, date: last.date }] : [];
     }),
     recentLogs: log.filter((row) => recentDates.has(row.date)).map(({ code, date, gym_id, load, sets, reps }) => ({ code, date, gymId: gym_id, load, sets, reps })),
-    exercises: exercises.map(({ code, name, category, equipment, translations }) => ({ code, name, category, equipment, translations })),
+    exercises: exercises.map(({ code, name, category, equipment, instructions, translations, category_translations, equipment_translations }) => ({ code, name, instructions, category, equipment, translations, category_translations, equipment_translations })),
     nextWorkoutGymId: gymId,
     availableExerciseCodes: exercises.filter((exercise) => exercise.is_active !== false).map((exercise) => exercise.code),
   };

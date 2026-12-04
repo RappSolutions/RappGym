@@ -163,6 +163,74 @@ export type Database = {
           },
         ]
       }
+      category_translations: {
+        Row: {
+          category_id: string
+          language_code: string
+          name: string
+        }
+        ComputedFields: never
+        Insert: {
+          category_id: string
+          language_code: string
+          name: string
+        }
+        Update: {
+          category_id?: string
+          language_code?: string
+          name?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "category_translations_category_id_fkey"
+            columns: ["category_id"]
+            isOneToOne: false
+            referencedRelation: "exercise_categories"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "category_translations_language_code_fkey"
+            columns: ["language_code"]
+            isOneToOne: false
+            referencedRelation: "languages"
+            referencedColumns: ["code"]
+          },
+        ]
+      }
+      equipment_translations: {
+        Row: {
+          equipment_id: string
+          language_code: string
+          name: string
+        }
+        ComputedFields: never
+        Insert: {
+          equipment_id: string
+          language_code: string
+          name: string
+        }
+        Update: {
+          equipment_id?: string
+          language_code?: string
+          name?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "equipment_translations_equipment_id_fkey"
+            columns: ["equipment_id"]
+            isOneToOne: false
+            referencedRelation: "exercise_equipment"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "equipment_translations_language_code_fkey"
+            columns: ["language_code"]
+            isOneToOne: false
+            referencedRelation: "languages"
+            referencedColumns: ["code"]
+          },
+        ]
+      }
       exercise_categories: {
         Row: {
           code_prefix: string
@@ -171,7 +239,6 @@ export type Database = {
           id: string
           name: string
           sort_order: number
-          translations: NonNullable<Json>
         }
         ComputedFields: never
         Insert: {
@@ -181,7 +248,6 @@ export type Database = {
           id?: string
           name: string
           sort_order?: number
-          translations?: NonNullable<Json>
         }
         Update: {
           code_prefix?: string
@@ -190,7 +256,6 @@ export type Database = {
           id?: string
           name?: string
           sort_order?: number
-          translations?: NonNullable<Json>
         }
         Relationships: []
       }
@@ -199,20 +264,17 @@ export type Database = {
           created_at: string
           id: string
           name: string
-          translations: NonNullable<Json>
         }
         ComputedFields: never
         Insert: {
           created_at?: string
           id?: string
           name: string
-          translations?: NonNullable<Json>
         }
         Update: {
           created_at?: string
           id?: string
           name?: string
-          translations?: NonNullable<Json>
         }
         Relationships: []
       }
@@ -302,6 +364,43 @@ export type Database = {
           },
         ]
       }
+      exercise_translations: {
+        Row: {
+          exercise_id: string
+          instructions: string
+          language_code: string
+          name: string
+        }
+        ComputedFields: never
+        Insert: {
+          exercise_id: string
+          instructions: string
+          language_code: string
+          name: string
+        }
+        Update: {
+          exercise_id?: string
+          instructions?: string
+          language_code?: string
+          name?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "exercise_translations_exercise_id_fkey"
+            columns: ["exercise_id"]
+            isOneToOne: false
+            referencedRelation: "exercises"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "exercise_translations_language_code_fkey"
+            columns: ["language_code"]
+            isOneToOne: false
+            referencedRelation: "languages"
+            referencedColumns: ["code"]
+          },
+        ]
+      }
       exercises: {
         Row: {
           category_id: string
@@ -316,7 +415,6 @@ export type Database = {
           name: string
           reps_unit: string
           sort_order: number
-          translations: NonNullable<Json>
           user_id: string | null
         }
         ComputedFields: never
@@ -333,7 +431,6 @@ export type Database = {
           name: string
           reps_unit?: string
           sort_order?: number
-          translations?: NonNullable<Json>
           user_id?: string | null
         }
         Update: {
@@ -349,7 +446,6 @@ export type Database = {
           name?: string
           reps_unit?: string
           sort_order?: number
-          translations?: NonNullable<Json>
           user_id?: string | null
         }
         Relationships: [
@@ -434,6 +530,28 @@ export type Database = {
           is_public?: boolean
           name?: string
           user_id?: string | null
+        }
+        Relationships: []
+      }
+      languages: {
+        Row: {
+          code: string
+          flag_svg: string | null
+          native_name: string
+          sort_order: number
+        }
+        ComputedFields: never
+        Insert: {
+          code: string
+          flag_svg?: string | null
+          native_name: string
+          sort_order: number
+        }
+        Update: {
+          code?: string
+          flag_svg?: string | null
+          native_name?: string
+          sort_order?: number
         }
         Relationships: []
       }
@@ -620,6 +738,13 @@ export type Database = {
             isOneToOne: false
             referencedRelation: "gyms"
             referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "training_ai_history_language_fkey"
+            columns: ["language"]
+            isOneToOne: false
+            referencedRelation: "languages"
+            referencedColumns: ["code"]
           },
         ]
       }
@@ -1025,6 +1150,25 @@ export type Database = {
           name: string
           reps_unit: string
         }[]
+      }
+      save_category_draft: {
+        Args: {
+          _color?: string
+          _id?: string
+          _name?: string
+          _prefix?: string
+          _sort_order?: number
+          _translations?: Json
+        }
+        Returns: string
+      }
+      save_equipment_draft: {
+        Args: { _id?: string; _name?: string; _translations?: Json }
+        Returns: string
+      }
+      save_exercise_draft: {
+        Args: { _base?: Json; _id?: string; _translations?: Json }
+        Returns: string
       }
       set_manual_membership:
         | {

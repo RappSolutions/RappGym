@@ -1,4 +1,4 @@
-import { i18n, supportedLanguages } from "@/lib/i18n-core";
+import { i18n, languageCodeSchema } from "@/lib/i18n-core";
 import { assertUserViewWritable } from "@/lib/user-view-guard";
 import { EXERCISE_SELECT, normalizeExercise } from "@/lib/exercise-refs";
 import { createServerFn } from "@tanstack/react-start";
@@ -10,7 +10,7 @@ const imageSchema = z.string().max(4_000_000).refine((s) => /^https?:\/\//i.test
 
 export const scanLocationPhoto = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
-  .inputValidator(z.object({ gymId: z.string().uuid(), image: imageSchema, language: z.enum(supportedLanguages) }))
+  .inputValidator(z.object({ gymId: z.string().uuid(), image: imageSchema, language: languageCodeSchema }))
   .handler(async ({ data, context }): Promise<{ equipmentIds: string[]; equipment: string; error: string | null }> => {
     const { supabase, userId } = context;
     await assertUserViewWritable(supabase, data.language);

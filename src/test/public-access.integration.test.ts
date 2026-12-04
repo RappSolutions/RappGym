@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { createClient } from "@supabase/supabase-js";
+import { supportedLanguages } from "@/lib/i18n-core";
 import type { Database } from "@/integrations/supabase/types";
 const url = process.env["SUPABASE_URL"];
 const key = process.env["SUPABASE_PUBLISHABLE_KEY"];
@@ -22,6 +23,11 @@ describe.skipIf(!url || !key)("live anonymous access boundaries", () => {
     });
     return shared;
   }
+  it("every dynamically registered UI language exists in the languages table", async () => {
+    const result = await client().from("languages").select("code");
+    expect(result.error).toBeNull();
+    expect(supportedLanguages.filter((code) => !result.data?.some((row) => row.code === code))).toEqual([]);
+  });
   it("public catalogue has unique exercises and no owner or personal fields", async () => {
     const r = await client().rpc("public_exercise_catalogue");
     expect(r.error === null).toBe(true);

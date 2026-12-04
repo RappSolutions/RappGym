@@ -31,7 +31,7 @@ export const exercisesQuery = queryOptions({
 export const exerciseCategoriesQuery = queryOptions({
   queryKey: ["exercise-categories"],
   queryFn: async (): Promise<ExerciseCategory[]> => {
-    const { data, error } = await supabase.from("exercise_categories").select("*").order("sort_order").order("name");
+    const { data, error } = await supabase.from("exercise_categories").select("*, translations:category_translations(language_code,name)").order("sort_order").order("name");
     if (error) throw error;
     return data;
   },
@@ -40,7 +40,7 @@ export const exerciseCategoriesQuery = queryOptions({
 export const exerciseEquipmentQuery = queryOptions({
   queryKey: ["exercise-equipment"],
   queryFn: async (): Promise<ExerciseEquipment[]> => {
-    const { data, error } = await supabase.from("exercise_equipment").select("*").order("name");
+    const { data, error } = await supabase.from("exercise_equipment").select("*, translations:equipment_translations(language_code,name)").order("name");
     if (error) throw error;
     return data;
   },

@@ -1,6 +1,6 @@
-import { contentLanguage } from "@/lib/i18n-core";
+import { languagesQuery } from "@/lib/languages";
 import { appConfig } from "@/config";
-import { useLanguage, localizeExercise } from "@/lib/i18n";
+import { useLanguage } from "@/lib/i18n";
 import { useEffect, useState } from "react";
 import { LoaderCircle } from "lucide-react";
 import { useExerciseTitle } from "@/hooks/use-exercise-title";
@@ -20,7 +20,7 @@ import { EXERCISE_SELECT, normalizeExercise, nextCodeNumber } from "@/lib/exerci
 import { REPS_UNITS, repsUnit, type RepsUnit } from "@/lib/reps-unit";
 
 const empty = { code_number: "", category_id: "", equipment_id: "", reps_unit: "reps" as RepsUnit, name: "", instructions: "" };
-type Texts = Record<"sv" | "en", { name: string; instructions: string }>;
+type Texts = Record<string, { name: string; instructions: string }>;
 const selectCls = "h-10 w-full rounded-md border bg-background px-3 text-sm";
 const NEW = "__new__";
 
@@ -44,35 +44,36 @@ export function ExerciseForm({
   const { data: bank = [] } = useQuery(exercisesQuery);
   const [newCat, setNewCat] = useState<{ name: string; prefix: string; color: string } | null>(null);
   const [newEq, setNewEq] = useState<string | null>(null);
-  const [textLanguage, setTextLanguage] = useState<"sv" | "en">(contentLanguage(language));
+  const { data: languages = [] } = useQuery(languagesQuery);
+  const [textLanguage, setTextLanguage] = useState<string>(language);
   useEffect(() => {
-    if (open) { setTextLanguage(contentLanguage(language)); setNewCat(null); setNewEq(null); }
+    if (open) { setTextLanguage(language); setNewCat(null); setNewEq(null); }
   }, [open, language, exercise]);
-  // Both languages are drafted side by side, so switching language never drops unsaved edits.
-  const [texts, setTexts] = useState<Texts>({ sv: { name: "", instructions: "" }, en: { name: "", instructions: "" } });
+  // Draft actual stored values, not fallback values; switching never discards edits.
+  const [texts, setTexts] = useState<Texts>({});
   useEffect(() => {
     if (!open) return;
-    const pick = (lang: "sv" | "en") => { const l = exercise ? localizeExercise(exercise, lang) : null; return { name: l?.name ?? "", instructions: l?.instructions ?? "" }; };
-    const tr = exercise?.translations as Record<string, unknown> | null | undefined;
-    const hasSv = !!(tr && typeof tr === "object" && tr["sv"]);
-    setTexts({ en: pick("en"), sv: hasSv ? pick("sv") : { name: "", instructions: "" } });
-    setF(exercise ? { code_number: String(exercise.code_number), category_id: exercise.category_id ?? "", equipment_id: exercise.equipment_id ?? "", reps_unit: repsUnit(exercise), name: "", instructions: "" } : { ...empty });
-  }, [open, exercise]);
-  const text = texts[textLanguage];
+    setTexts(Object.fromEntries(languages.map(({ code }) => {
+      const tr = exercise?.translations.find((row) => row.language_code === code);
+      return [code, code === "en" ? { name: exercise?.name ?? "", instructions: exercise?.instructions ?? "" } : { name: tr?.name ?? "", instructions: tr?.instructions ?? "" }];
+    })));
+    setF(exercise ? { code_number: String(exercise.code_number), category_id: exercise.category_id, equipment_id: exercise.equipment_id ?? "", reps_unit: repsUnit(exercise), name: "", instructions: "" } : { ...empty });
+  }, [open, exercise, languages]);
+  const text = texts[textLanguage] ?? { name: "", instructions: "" };
   const titleLookup = useExerciseTitle(open, `${exercise?.id ?? "new"}:${textLanguage}`);
   function lookupName(value: string) {
     const lang = textLanguage;
     const url = exerciseNameUrl(value);
-    if (url) setTexts((cur) => ({ ...cur, [lang]: { ...cur[lang], instructions: preserveExerciseLink(cur[lang].instructions, url) } }));
-    void titleLookup.lookup(value, (name, url, description) => setTexts((cur) => cur[lang].name.trim() === value.trim()
-      ? { ...cur, [lang]: { name, instructions: withExerciseDescription(preserveExerciseLink(cur[lang].instructions, url), description) } } : cur));
+    if (url) setTexts((cur) => ({ ...cur, [lang]: { ...(cur[lang] ?? { name: "", instructions: "" }), instructions: preserveExerciseLink((cur[lang]?.instructions ?? ""), url) } }));
+    void titleLookup.lookup(value, (name, url, description) => setTexts((cur) => (cur[lang]?.name ?? "").trim() === value.trim()
+      ? { ...cur, [lang]: { name, instructions: withExerciseDescription(preserveExerciseLink((cur[lang]?.instructions ?? ""), url), description) } } : cur));
   }
   const prefix = categories.find((c) => c.id === f.category_id)?.code_prefix ?? "";
   // New exercise (or category change): suggest next free number in that category; the user may override it.
   const suggest = (categoryId: string) => String(nextCodeNumber(categoryId, bank, exercise?.id));
   const setText = (k: "name" | "instructions") => (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) => {
     const v = e.target.value;
-    setTexts((cur) => ({ ...cur, [textLanguage]: { ...cur[textLanguage], [k]: v } }));
+    setTexts((cur) => ({ ...cur, [textLanguage]: { ...(cur[textLanguage] ?? { name: "", instructions: "" }), [k]: v } }));
   };
   function pickCategory(id: string) {
     if (id === NEW) { setNewCat({ name: "", prefix: "", color: appConfig.stats.categoryFallbackColor }); return; }
@@ -99,22 +100,15 @@ export function ExerciseForm({
     e.preventDefault();
     if (titleLookup.loading || exerciseNameUrl(text.name)) return;
     if (!f.category_id) { toast.error(t("exerciseForm.chooseACategory")); return; }
-    // English is the base; Swedish (and future languages) live in translations.
-    const base = { name: (texts.en.name || texts.sv.name).trim(), instructions: texts.en.instructions || texts.sv.instructions };
-    if (!base.name) { toast.error(t("common.name")); return; }
-    const existing = exercise?.translations;
-    const translations = existing && typeof existing === "object" && !Array.isArray(existing) ? existing : {};
-    const sv = texts.sv.name.trim() || texts.sv.instructions.trim() ? { name: texts.sv.name.trim(), instructions: texts.sv.instructions } : null;
+    const base = { name: texts["en"]?.name.trim() ?? "", instructions: texts["en"]?.instructions ?? "" };
+    if (!base.name) { setTextLanguage("en"); toast.error(t("common.name")); return; }
     const num = Number(f.code_number);
     if (!Number.isInteger(num) || num < 1) { toast.error(t("exerciseForm.code")); return; }
-    const row = { code_number: num, category_id: f.category_id, equipment_id: f.equipment_id || null, reps_unit: f.reps_unit, name: base.name, instructions: base.instructions, translations: sv ? { ...translations, sv } : translations };
-    const res = exercise
-      ? await supabase.from("exercises").update(row).eq("id", exercise.id).select(EXERCISE_SELECT).single()
-      : await supabase.from("exercises").insert({ ...row, code: "", sort_order: all.length }).select(EXERCISE_SELECT).single(); // code is derived by the DB trigger
-    if (res.error) {
-      toast.error(res.error.code === "23505" ? t("exerciseForm.codeAlreadyExists") : res.error.message);
-      return;
-    }
+    const translations = Object.entries(texts).filter(([code, value]) => code !== "en" && (value.name.trim() || value.instructions.trim() || exercise?.translations.some((row) => row.language_code === code))).map(([language_code, value]) => ({ language_code, name: value.name.trim(), instructions: value.instructions }));
+    const saved = await supabase.rpc("save_exercise_draft", { ...(exercise ? { _id: exercise.id } : {}), _base: { ...base, code_number: num, category_id: f.category_id, equipment_id: f.equipment_id || null, reps_unit: f.reps_unit, sort_order: all.length }, _translations: translations });
+    if (saved.error) { toast.error(saved.error.code === "23505" ? t("exerciseForm.codeAlreadyExists") : saved.error.message); return; }
+    const res = await supabase.from("exercises").select(EXERCISE_SELECT).eq("id", saved.data).single();
+    if (res.error) { toast.error(res.error.message); return; }
     // Log rows follow the exercise by id; the database keeps their code in sync.
     invalidate();
     toast.success(t("exerciseForm.exerciseSaved"));
@@ -128,11 +122,10 @@ export function ExerciseForm({
           <DialogTitle className="font-display text-2xl uppercase">{exercise ? t("exerciseForm.editExercise") : t("exerciseForm.newExercise")}</DialogTitle>
         </DialogHeader>
         <form onSubmit={save} className="space-y-3">
-          <div className="space-y-1"><Label>{t("exerciseForm.exerciseTextLanguage")}</Label><select aria-label={t("exerciseForm.exerciseTextLanguage")} value={textLanguage} onChange={(e) => setTextLanguage(e.target.value === "en" ? "en" : "sv")} className="h-10 w-full rounded-md border bg-background px-3">
-            <option value="en">English</option>
-            <option value="sv">Svenska</option>
+          <div className="space-y-1"><Label>{t("exerciseForm.exerciseTextLanguage")}</Label><select aria-label={t("exerciseForm.exerciseTextLanguage")} value={textLanguage} onChange={(e) => setTextLanguage(e.target.value)} className="h-10 w-full rounded-md border bg-background px-3">
+            {languages.map((row) => <option key={row.code} value={row.code}>{row.native_name}</option>)}
           </select></div>
-          <div className="space-y-1"><Label htmlFor="ex-name">{t("exerciseForm.nameOrUrl")}</Label><div className="relative"><Input id="ex-name" className="pr-9" required={textLanguage === "sv" || !texts.sv.name} value={text.name} aria-busy={titleLookup.loading} onChange={(e) => { titleLookup.cancel(); setText("name")(e); }} onPaste={(e) => { const value = e.clipboardData.getData("text").trim(); if (exerciseNameUrl(value)) { e.preventDefault(); setTexts((cur) => ({ ...cur, [textLanguage]: { ...cur[textLanguage], name: value } })); lookupName(value); } }} onBlur={() => { if (!titleLookup.loading) lookupName(text.name); }} />{titleLookup.loading && <LoaderCircle aria-label={t("exerciseForm.fetchingTitle")} className="pointer-events-none absolute right-3 top-3 size-4 animate-spin text-muted-foreground" />}</div></div>
+          <div className="space-y-1"><Label htmlFor="ex-name">{t("exerciseForm.nameOrUrl")}</Label><div className="relative"><Input id="ex-name" className="pr-9" required={textLanguage === "en"} value={text.name} aria-busy={titleLookup.loading} onChange={(e) => { titleLookup.cancel(); setText("name")(e); }} onPaste={(e) => { const value = e.clipboardData.getData("text").trim(); if (exerciseNameUrl(value)) { e.preventDefault(); setTexts((cur) => ({ ...cur, [textLanguage]: { ...(cur[textLanguage] ?? { name: "", instructions: "" }), name: value } })); lookupName(value); } }} onBlur={() => { if (!titleLookup.loading) lookupName(text.name); }} />{titleLookup.loading && <LoaderCircle aria-label={t("exerciseForm.fetchingTitle")} className="pointer-events-none absolute right-3 top-3 size-4 animate-spin text-muted-foreground" />}</div></div>
           <div className="grid grid-cols-3 gap-3">
             <div className="col-span-2 space-y-1">
               <Label htmlFor="ex-cat">{t("common.category")}</Label>

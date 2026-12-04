@@ -2,7 +2,7 @@ import { createServerFn } from "@tanstack/react-start";
 import { z } from "zod";
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
 import { canInspectUser } from "@/lib/impersonation-policy";
-import { i18n, supportedLanguages } from "@/lib/i18n-core";
+import { i18n, languageCodeSchema } from "@/lib/i18n-core";
 
 export type UserView = { actorId: string; userId: string; readOnly: boolean; name: string; email: string };
 
@@ -29,7 +29,7 @@ export const getUserView = createServerFn({ method: "POST" })
 
 export const startUserView = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
-  .inputValidator(z.object({ userId: z.string().uuid(), language: z.enum(supportedLanguages).default("sv") }))
+  .inputValidator(z.object({ userId: z.string().uuid(), language: languageCodeSchema.default("sv") }))
   .handler(async ({ context, data }) => {
     if (!context.claims["session_id"]) throw new Error(i18n.getFixedT(data.language)("userView.sessionRequired"));
     const [actor, target] = await Promise.all([

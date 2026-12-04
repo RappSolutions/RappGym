@@ -1,21 +1,12 @@
 import i18next from "i18next";
-import en from "@/locales/en.json";
 import sv from "@/locales/sv.json";
-import de from "@/locales/de.json";
-import fr from "@/locales/fr.json";
-import es from "@/locales/es.json";
-import fi from "@/locales/fi.json";
+import { z } from "zod";
 
-export const resources = {
-  en: { translation: en },
-  sv: { translation: sv },
-  de: { translation: de },
-  fr: { translation: fr },
-  es: { translation: es },
-  fi: { translation: fi },
-} as const;
-export const supportedLanguages = ["en", "sv", "de", "fr", "es", "fi"] as const;
-export type Language = (typeof supportedLanguages)[number];
+const localeFiles = import.meta.glob<{ default: typeof sv }>("../locales/*.json", { eager: true });
+export const resources = Object.fromEntries(Object.entries(localeFiles).map(([path, module]) => [path.split("/").at(-1)?.replace(/\.json$/, "") ?? "", { translation: module.default }]));
+export const supportedLanguages = Object.keys(resources);
+export type Language = Extract<keyof typeof resources, string>;
+export const languageCodeSchema = z.string().regex(/^[a-z]{2,3}(-[A-Za-z0-9]{2,8})*$/);
 
 declare module "i18next" {
   interface CustomTypeOptions {
@@ -28,6 +19,7 @@ declare module "i18next" {
 export const i18n = i18next.createInstance();
 void i18n.init({
   resources,
+  defaultNS: "translation",
   lng: "sv",
   fallbackLng: "en",
   supportedLngs: [...supportedLanguages],
@@ -35,10 +27,7 @@ void i18n.init({
   returnNull: false,
   initAsync: false,
 });
-/** BCP 47 locale per UI language for Intl number and date formatting. */
-export const INTL_LOCALE: Record<Language, string> = { en: "en-GB", sv: "sv-SE", de: "de-DE", fr: "fr-FR", es: "es-ES", fi: "fi-FI" };
-export const intlLocale = (language: Language): string => INTL_LOCALE[language];
-/** English language names for AI prompts; independent of the UI translation files. */
-export const ENGLISH_LANGUAGE_NAME: Record<Language, string> = { en: "English", sv: "Swedish", de: "German", fr: "French", es: "Spanish", fi: "Finnish" };
-/** Language for bilingual content and server calls: Swedish stays Swedish, every other UI language uses the English base. */
-export const contentLanguage = (language: Language): "sv" | "en" => (language === "sv" ? "sv" : "en");
+/** Use BCP 47 codes directly; preserve British English and Swedish conventions. */
+const localeOverrides: Record<string, string> = { en: "en-GB", sv: "sv-SE" };
+export const intlLocale = (language: Language): string => localeOverrides[language] ?? new Intl.Locale(language).maximize().baseName.replace(/-[A-Z][a-z]{3}/, "");
+export const englishLanguageName = (language: string): string => new Intl.DisplayNames(["en"], { type: "language" }).of(language) ?? language;

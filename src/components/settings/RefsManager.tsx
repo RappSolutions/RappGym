@@ -4,8 +4,8 @@ import { toast } from "sonner";
 import { ChevronDown, ChevronRight, Pencil, Plus, Trash2 } from "lucide-react";
 import { Dialog, DialogContent, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { Label } from "@/components/ui/label";
-import { supportedLanguages } from "@/lib/i18n-core";
-import type { Json } from "@/integrations/supabase/types";
+import { languagesQuery } from "@/lib/languages";
+import type { Translation } from "@/lib/exercise-refs";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { supabase } from "@/integrations/supabase/client";
@@ -17,27 +17,18 @@ import { appConfig } from "@/config";
 
 type Draft = { id: string; name: string; tr: Record<string, string>; prefix: string; color: string };
 const NEW = "new";
-/** Non-base languages; English is the base column, every other supported language is a translations key. */
-const TR_LANGS = supportedLanguages.filter((l) => l !== "en");
-const obj = (v: Json | undefined): Record<string, Json | undefined> => v && typeof v === "object" && !Array.isArray(v) ? v : {};
-function trNames(v: Json): Record<string, string> {
-  const o = obj(v); const out: Record<string, string> = {};
-  for (const l of TR_LANGS) { const n = obj(o[l])["name"]; out[l] = typeof n === "string" ? n : ""; }
-  return out;
+function trNames(rows: Translation[]): Record<string, string> {
+  return Object.fromEntries(rows.map((row) => [row.language_code, row.name]));
 }
-/** Merge edited names per language into existing translations; empty removes the key so the English base shows. */
-function withNames(existing: Json | undefined, tr: Record<string, string>): Json {
-  const base = { ...obj(existing) };
-  for (const l of TR_LANGS) { const v = (tr[l] ?? "").trim(); if (v) base[l] = { ...obj(base[l]), name: v }; else delete base[l]; }
-  return base as Json;
-}
-
 /** Admin CRUD for the category and equipment lookup tables; used rows are protected by FK RESTRICT. */
 export function RefsManager({ only }: { only: "cat" | "eq" }) {
   const { t, refName, localize } = useLanguage();
   const { language } = useLanguage();
   const langName = (l: string) => { try { return new Intl.DisplayNames([language], { type: "language" }).of(l) ?? l; } catch { return l; } };
   const qc = useQueryClient();
+  const { data: languages = [] } = useQuery(languagesQuery);
+  const trLanguages = languages.filter((row) => row.code !== "en");
+  const translationDraft = (tr: Record<string, string>) => trLanguages.filter(({ code }) => code in tr).map(({ code }) => ({ language_code: code, name: (tr[code] ?? "").trim() }));
   const invalidate = useInvalidateGym();
   const { data: exercises } = useSuspenseQuery(exercisesQuery);
   const { data: categories = [] } = useQuery(exerciseCategoriesQuery);
@@ -53,21 +44,13 @@ export function RefsManager({ only }: { only: "cat" | "eq" }) {
 
   async function saveCat() {
     if (!draft) return;
-    const cur = categories.find((c) => c.id === draft.id);
-    const row = { name: draft.name.trim(), code_prefix: draft.prefix.trim().toUpperCase(), color: draft.color.toLowerCase(), translations: withNames(cur?.translations, draft.tr) ?? {} };
-    const { error } = draft.id === NEW
-      ? await supabase.from("exercise_categories").insert({ ...row, sort_order: categories.length + 1 })
-      : await supabase.from("exercise_categories").update(row).eq("id", draft.id);
+    const { error } = await supabase.rpc("save_category_draft", { ...(draft.id === NEW ? {} : { _id: draft.id }), _name: draft.name.trim(), _prefix: draft.prefix.trim().toUpperCase(), _color: draft.color.toLowerCase(), _sort_order: categories.length + 1, _translations: translationDraft(draft.tr) });
     if (error) { toast.error(dup(error.code) ? t("common.nameOrPrefixAlreadyExists") : error.message); return; }
     setDraft(null); await refresh();
   }
   async function saveEq() {
     if (!draft) return;
-    const cur = equipment.find((q) => q.id === draft.id);
-    const row = { name: draft.name.trim(), translations: withNames(cur?.translations, draft.tr) ?? {} };
-    const { error } = draft.id === NEW
-      ? await supabase.from("exercise_equipment").insert(row)
-      : await supabase.from("exercise_equipment").update(row).eq("id", draft.id);
+    const { error } = await supabase.rpc("save_equipment_draft", { ...(draft.id === NEW ? {} : { _id: draft.id }), _name: draft.name.trim(), _translations: translationDraft(draft.tr) });
     if (error) { toast.error(dup(error.code) ? t("common.equipmentAlreadyExists") : error.message); return; }
     setDraft(null); await refresh();
   }
@@ -89,7 +72,7 @@ export function RefsManager({ only }: { only: "cat" | "eq" }) {
     const byCat = categories.map((c) => ({ c, list: exercises.filter((e) => e.equipment_id === eqId && e.category_id === c.id) })).filter((x) => x.list.length);
     return <div className="mb-2 ml-5 space-y-2 border-l pl-3 text-xs">
       <div><div className="font-medium text-muted-foreground">{t("settings.locations")}</div>
-        {at.length ? <div className="flex flex-wrap gap-1 pt-1">{at.map((x) => <span key={x.gym!.id} className="rounded border px-1.5 py-0.5">{x.gym!.name}{x.max != null && ` · max ${x.max} kg`}</span>)}</div> : <div className="text-muted-foreground">{t("refsManager.noLocations")}</div>}</div>
+        {at.length ? <div className="flex flex-wrap gap-1 pt-1">{at.map((x) => <span key={x.gym?.id} className="rounded border px-1.5 py-0.5">{x.gym?.name}{x.max != null && ` · max ${x.max} kg`}</span>)}</div> : <div className="text-muted-foreground">{t("refsManager.noLocations")}</div>}</div>
       <div><div className="font-medium text-muted-foreground">{t("common.exercises")}</div>
         {byCat.length ? byCat.map(({ c, list }) => <div key={c.id} data-category={c.color} className="category-theme flex flex-wrap gap-1 pt-1">{list.map((e) => <span key={e.id} className={`rounded bg-category-fill px-1.5 py-0.5 text-category-on ${e.is_active === false ? "opacity-50" : ""}`}><span className="font-mono">{e.code}</span> {localize(e).name}</span>)}</div>) : <div className="text-muted-foreground">{t("refsManager.noExercises")}</div>}</div>
     </div>;
@@ -104,7 +87,7 @@ export function RefsManager({ only }: { only: "cat" | "eq" }) {
         <DialogHeader><DialogTitle>{ed.id === NEW ? t(kind === "cat" ? "refsManager.newCategory" : "refsManager.newEquipment") : t(kind === "cat" ? "refsManager.editCategory" : "refsManager.editEquipment")}</DialogTitle></DialogHeader>
         <div className="space-y-3">
           {field("ref-name-en", `${t("refsManager.nameIn", { lang: langName("en") })} (${t("refsManager.baseLanguage")})`, ed.name, (v) => setDraft({ ...ed, name: v }), true)}
-          {TR_LANGS.map((l) => <div key={l}>{field(`ref-name-${l}`, t("refsManager.nameIn", { lang: langName(l) }), ed.tr[l] ?? "", (v) => setDraft({ ...ed, tr: { ...ed.tr, [l]: v } }))}</div>)}
+          {trLanguages.map(({ code: l }) => <div key={l}>{field(`ref-name-${l}`, t("refsManager.nameIn", { lang: langName(l) }), ed.tr[l] ?? "", (v) => setDraft({ ...ed, tr: { ...ed.tr, [l]: v } }))}</div>)}
           {kind === "cat" && <div className="flex items-end gap-4">
             <div className="space-y-1"><Label htmlFor="ref-prefix">{t("refsManager.prefix")}</Label><Input id="ref-prefix" value={ed.prefix} maxLength={4} placeholder="XX" className="w-24 font-mono" onChange={(e) => setDraft({ ...ed, prefix: e.target.value.toUpperCase().replace(/[^A-Z]/g, "") })} /></div>
             <div className="space-y-1"><Label htmlFor="ref-color">{t("refsManager.colour")}</Label><input id="ref-color" type="color" value={ed.color} onChange={(e) => setDraft({ ...ed, color: e.target.value })} className="block h-9 w-14 cursor-pointer rounded border bg-background p-0.5" /></div>

@@ -68,7 +68,7 @@ use the editor.
 - Admin inspection retains actor auth; session-scoped RLS selects the target, blocks writes, and audits start/end. Future write support needs explicit capabilities and operation audits.
 - Preserve queries on view bootstrap/navigation; pending loaders can reject.
 
-- Exercises, categories and equipment store English in base columns and other languages in `translations` jsonb keyed by ISO 639-1; read via `translated`/`localizeExercise`/`refName` so a new language needs only data + a locale file.
+- English base + relational translations: see src/lib/AGENTS.md.
 - Keep effort selection in the shared EffortRuler as five integer radio zones over a token-defined colour band; confirmation buttons show the localized selection so duplicate scale labels are unnecessary.
 - Log workout actions reuse WorkoutSummary by workout ID, including read-only viewing; this keeps historical and completion statistics on the same completed-fact calculation.
 

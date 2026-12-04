@@ -79,3 +79,4 @@
 - [x] Statistik som kollapsad del på Hem, ta bort sidan
 - [x] Dela Träna i Övningar + Pass
 - [x] AI: fullbredd lägesväljare, ingen historik vald, bort 'Gå till passet'
+- [x] Round B: normalized content translations + dynamic locale registration, migration counts, regression tests and authenticated Playwright category/equipment/exercise editing (approved cap 21 credits).
