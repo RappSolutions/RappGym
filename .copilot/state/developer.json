@@ -1,0 +1,94 @@
+{
+  "workflow": "developer",
+  "activeSessionId": "session-2",
+  "sessions": [
+    {
+      "id": "session-1",
+      "label": "German, French, Spanish and Finnish UI locale data",
+      "status": "completed",
+      "currentPhase": "Phase 1: Add translated locale resources",
+      "todos": [
+        {
+          "id": "locale-data",
+          "status": "completed",
+          "acceptanceCriteria": "Four locale JSON files, each matching all 761 English strings, nested keys, types, interpolation variables and markup."
+        },
+        {
+          "id": "validate-data",
+          "status": "completed",
+          "acceptanceCriteria": "Validate key/type/token/markup parity and review translation conventions; record unavailable tooling honestly."
+        }
+      ],
+      "decisions": [
+        "Respect the existing consultant phase boundary: locale data first; registration, metadata and test changes belong to Phase 2 in a fresh session.",
+        "No database changes, dependency installation, external translation APIs, generated-file changes, or commits.",
+        "Use natural, concise UI language; preserve brands, URLs, markup, interpolation identifiers and units.",
+        "CRMK mapping reviewed from C:/Dev/CRMK/Training/CRMK.ConsultantAgents/skills/team-planning/resources/crmk-page-agent-skill-mapping.md. Relevant pages: Definition of Done and DevOps (acceptance criteria and validation). Mapping contains routing guidance rather than additional locale policy.",
+        "No backend or domain behavior changes; Power Platform deployment and server-side integrity requirements are not applicable."
+      ],
+      "blockers": [
+        "node_modules is absent and dependency installation is forbidden. Vitest, TypeScript build and live browser validation may be unavailable."
+      ],
+      "iterations": [],
+      "stable": false,
+      "result": "Four locale files added; translation agents reported JSON/key/type/token/markup validation passing. User requested bounded continuation for registration."
+    },
+    {
+      "id": "session-2",
+      "label": "Register four translated UI languages",
+      "status": "blocked",
+      "currentPhase": "Phase 2: Registration, picker metadata and focused tests",
+      "todos": [
+        {
+          "id": "register-test",
+          "status": "blocked",
+          "acceptanceCriteria": "Register de/fr/es/fi, add native names and flag artwork, extend locale parity and i18next resolution tests, run available focused checks without installs."
+        }
+      ],
+      "decisions": [
+        "User resumed after stopping for cost; keep checks bounded and do not commit.",
+        "Only Sweden and UK managed flag assets exist. Use embedded SVG flag image URLs for new languages, retaining the existing img renderer and en/sv assets without fabricated managed-asset metadata or external requests.",
+        "CRMK pages applied: Definition of Done and DevOps via the mapping already reviewed in session-1; no new domain behavior or backend.",
+        "No dependency installations or deployment."
+      ],
+      "blockers": [
+        "node_modules is absent; focused Vitest and TypeScript checks cannot run without dependencies."
+      ],
+      "iterations": [
+        {
+          "number": 1,
+          "clean": false,
+          "result": "Dependency-free Node checks passed for all six locales (761 strings each), key/type/token/markup/nonempty parity, resource and picker registration. git diff --check passed. Focused Vitest and TypeScript checks blocked by missing dependencies."
+        }
+      ],
+      "ruleChecks": {
+        "checkedAt": "Phase 2 validation gate",
+        "r1_statePersisted": true,
+        "r2_assumptionsDocumented": true,
+        "r3_allMilestonesTested": false,
+        "r4_twoCleanIterations": false,
+        "r5_buildPasses": false,
+        "r6_blastRadiusScanned": true,
+        "r7_noWorkarounds": true,
+        "r8_localTestingComplete": false,
+        "r9_dataSourcesVerified": "N/A: UI resources only",
+        "r10_almFollowed": "N/A: no deployment",
+        "r11_projectStructure": true,
+        "r12_serverSideIntegrity": "N/A",
+        "r13_testsUpdated": true,
+        "r14_serverLogicComplete": "N/A",
+        "r15_budgetRespected": true
+      },
+      "validation": [
+        "PASS: dependency-free Node parity checks: en/sv/de/fr/es/fi, each 761 strings.",
+        "PASS: static registration/metadata checks and git diff --check.",
+        "BLOCKED: npm test -- src/test/locales.test.ts (vitest not recognized, exit 1).",
+        "BLOCKED: node node_modules/typescript/bin/tsc --noEmit (MODULE_NOT_FOUND, exit 1).",
+        "Browser validation unavailable without dependencies; no installs authorized, no repeated attempts."
+      ],
+      "review": "Direct bounded review of registration, picker metadata and tests; no additional review delegation due to user cost/scope directive.",
+      "handoff": "Implementation edits finished and uncommitted; validation not complete. When dependencies are available, run focused locale tests, tsc --noEmit and picker smoke test. Existing consultant session-1 remains active for the localization work; resume/consolidate it first, without changing unrelated work.",
+      "stable": false
+    }
+  ]
+}

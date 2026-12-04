@@ -38,9 +38,15 @@ export function refName(row: { name: string; translations?: Json }, language: La
   return translated(row.translations, language, "name", row.name);
 }
 /** Native language names and flag assets; add one entry per supported language. */
+// New flags are embedded SVG artwork: no managed-asset IDs or remote fetches needed.
+const flagSvg = (artwork: string) => `data:image/svg+xml,${encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 16">${artwork}</svg>`)}`;
 const languageMeta: Record<Language, { name: string; flag: string }> = {
   en: { name: "English", flag: britishFlag.url },
   sv: { name: "Svenska", flag: swedishFlag.url },
+  de: { name: "Deutsch", flag: flagSvg('<path fill="#ffce00" d="M0 0h24v16H0z"/><path fill="#000" d="M0 0h24v5.333H0z"/><path fill="#d00" d="M0 5.333h24v5.334H0z"/>') },
+  fr: { name: "Français", flag: flagSvg('<path fill="#fff" d="M0 0h24v16H0z"/><path fill="#002654" d="M0 0h8v16H0z"/><path fill="#ed2939" d="M16 0h8v16h-8z"/>') },
+  es: { name: "Español", flag: flagSvg('<path fill="#aa151b" d="M0 0h24v16H0z"/><path fill="#f1bf00" d="M0 4h24v8H0z"/>') },
+  fi: { name: "Suomi", flag: flagSvg('<path fill="#fff" d="M0 0h24v16H0z"/><path fill="#003580" d="M6.5 0h4.5v16H6.5z"/><path fill="#003580" d="M0 5.75h24v4.5H0z"/>') },
 };
 function Flag({ value }: { value: Language }) {
   return <img src={languageMeta[value].flag} alt="" aria-hidden="true" width={24} height={16} className="h-4 w-6 shrink-0 rounded-[2px] object-fill" />;
