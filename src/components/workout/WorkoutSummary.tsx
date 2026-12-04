@@ -1,3 +1,4 @@
+import { intlLocale } from "@/lib/i18n-core";
 import { useMemo } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { Trophy } from "lucide-react";
@@ -24,7 +25,7 @@ export function WorkoutSummary({ workoutId, onClose }: { workoutId: string; onCl
     [t("workoutSummary.kgPerMin"), s.kgPerMin === null ? "—" : `${s.kgPerMin}`],
     [t("workoutSummary.sets"), `${s.sets}`],
     [t("workoutSummary.reps"), `${s.reps}`],
-    [t("workoutSummary.effort"), s.avgEffort === null ? "—" : `${s.avgEffort.toLocaleString(language)} · ${t(`effort.l${Math.round(s.avgEffort)}` as "effort.l3")}`],
+    [t("workoutSummary.effort"), s.avgEffort === null ? "—" : `${s.avgEffort.toLocaleString(intlLocale(language))} · ${t(`effort.l${Math.round(s.avgEffort)}` as "effort.l3")}`],
   ];
   return (
     <Drawer open onOpenChange={(o) => !o && onClose()}>

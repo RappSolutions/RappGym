@@ -60,6 +60,8 @@ describe("date display", () => {
   it("appends the weekday for logs, in the current language", () => {
     expect(formatDateWithWeekday("2026-11-14", "sv")).toBe("2026-11-14 · lör");
     expect(formatDateWithWeekday("2026-11-14", "en")).toBe("2026-11-14 · Sat");
+    expect(formatDateWithWeekday("2026-11-14", "de")).toBe("2026-11-14 · Sa");
+    expect(formatDateWithWeekday("2026-11-14", "fi")).toBe("2026-11-14 · la");
   });
 });
 

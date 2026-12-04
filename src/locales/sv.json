@@ -622,7 +622,6 @@
     "theAiPlanDidNot": "AI-förslaget matchade inte antal pass eller tidsperiod. Inget har sparats; du kan göra en ny förfrågan.",
     "aiReturnedNoUsableResult": "AI gav inget användbart svar. Ingen sammanfattning sparades.",
     "theAiAnalysisCouldNot": "AI-analysen kunde inte slutföras.",
-    "english": "Swedish",
     "theAnswerCouldNotBe": "Svaret kunde inte sparas i historiken. Behåll sidan öppen och försök spara igen.",
     "locationNotFound": "Platsen hittades inte.",
     "thePhotoCouldNotBe": "Bilden kunde inte analyseras. Kontrollera att länken går direkt till en bild."

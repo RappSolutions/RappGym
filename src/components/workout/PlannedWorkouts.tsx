@@ -1,4 +1,3 @@
-import { contentLanguage } from "@/lib/i18n-core";
 import { useUserView } from "@/lib/user-view";
 import { confirmDialog } from "@/components/shared/ConfirmHost";
 import { defaultPlannedSets, groupByPhase, isWorkoutFinished, workoutSetProgress } from "@/lib/circuit";
@@ -166,7 +165,7 @@ export function PlannedWorkouts() {
 
                       <span className="mt-0.5 flex items-baseline justify-between gap-2 text-sm">
                         <span className="min-w-0">
-                          {formatDateWithWeekday(first.date, contentLanguage(language))}
+                          {formatDateWithWeekday(first.date, language)}
                           {gym ? ` · ${gym.name}` : ""}
                         </span>
                         <span className="shrink-0 font-medium">

@@ -1,4 +1,4 @@
-import { contentLanguage } from "@/lib/i18n-core";
+import { intlLocale } from "@/lib/i18n-core";
 import { confirmDialog } from "@/components/shared/ConfirmHost";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useServerFn } from "@tanstack/react-start";
@@ -98,7 +98,7 @@ export function UsersManager() {
   async function inspect(userId: string) {
     setViewBusy(userId);
     try {
-      await startView({ data: { userId, language: contentLanguage(language) } });
+      await startView({ data: { userId, language } });
       // The new document owns a fresh cache; cancelling mounted queries here
       // can reject a pending Suspense/route-loader promise before navigation.
       const channel = new BroadcastChannel("rappgym-user-view");
@@ -113,7 +113,7 @@ export function UsersManager() {
 
   const today = new Date().toISOString().slice(0, 10);
   const paid = (u: AdminUser) => !!u.paidUntil;
-  const locale = language === "sv" ? "sv-SE" : "en-GB";
+  const locale = intlLocale(language);
   const visibleUsers = useMemo(() => {
     const query = search.trim().toLocaleLowerCase(locale);
     const filtered = users.filter(

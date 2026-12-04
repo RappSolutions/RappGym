@@ -1,3 +1,4 @@
+import { intlLocale } from "@/lib/i18n-core";
 import { useState } from "react";
 import { Bar, BarChart, CartesianGrid, Line, LineChart, XAxis, YAxis } from "recharts";
 import { ChartContainer, ChartTooltip, ChartTooltipContent } from "@/components/ui/chart";
@@ -23,7 +24,7 @@ export function ProgressOverview({ log, exercises, fixedExercise }: { log: LogEn
   const firstSets = data[0]?.sets;
   const lastSets = data.at(-1)?.sets;
   const setChange = firstSets !== undefined && lastSets !== undefined && data.length > 1 ? lastSets - firstSets : null;
-  const number = (value: number) => value.toLocaleString(language === "sv" ? "sv-SE" : "en-GB");
+  const number = (value: number) => value.toLocaleString(intlLocale(language));
   const delta = (value: number) => `${value > 0 ? "+" : ""}${number(value)}`;
   const shortDate = (date: string) => formatDate(date);
   const chartColor = (fallback: string) => (chartToken ? `var(--category-chart, ${fallback})` : fallback);

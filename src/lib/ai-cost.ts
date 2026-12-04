@@ -1,3 +1,4 @@
+import { intlLocale, type Language } from "./i18n-core";
 import { appConfig } from "@/config";
 /** Approximate AI Gateway price per 1M tokens (USD) and SEK conversion; the gateway bills in credits, so this is an estimate. */
 export const AI_PRICE_USD_PER_MTOKEN = { input: 1.25, output: 10 } as const;
@@ -18,8 +19,8 @@ export function estimateUsage(mode: "summary" | "plan", past: readonly { mode: s
 }
 
 /** "0,09 kr · 2 640 tokens" style text, Swedish or English number formatting. */
-export function formatAiCost(inputTokens: number, outputTokens: number, language: "sv" | "en", approx = false) {
-  const locale = language === "sv" ? "sv-SE" : "en-GB";
+export function formatAiCost(inputTokens: number, outputTokens: number, language: Language, approx = false) {
+  const locale = intlLocale(language);
   const sek = aiCostUsd(inputTokens, outputTokens) * SEK_PER_USD;
   const kr = sek.toLocaleString(locale, { minimumFractionDigits: 2, maximumFractionDigits: 2 });
   const tokens = (inputTokens + outputTokens).toLocaleString(locale);

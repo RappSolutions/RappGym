@@ -622,7 +622,6 @@
     "theAiPlanDidNot": "The AI plan did not match the workout count or period. Nothing was saved; you can make a new request.",
     "aiReturnedNoUsableResult": "AI returned no usable result. No summary was saved.",
     "theAiAnalysisCouldNot": "The AI analysis could not be completed.",
-    "english": "English",
     "theAnswerCouldNotBe": "The answer could not be saved in history. Keep this page open and try saving again.",
     "locationNotFound": "Location not found.",
     "thePhotoCouldNotBe": "The photo could not be analysed. Make sure the link points directly to an image."

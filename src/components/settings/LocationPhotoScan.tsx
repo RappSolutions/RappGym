@@ -1,4 +1,3 @@
-import { contentLanguage } from "@/lib/i18n-core";
 import { confirmDialog } from "@/components/shared/ConfirmHost";
 import { useState } from "react";
 import { useServerFn } from "@tanstack/react-start";
@@ -31,7 +30,7 @@ export function LocationPhotoScan({ gymId, onApply }: { gymId: string; onApply: 
     if (!src) return;
     setBusy(true);
     try {
-      const res = await scan({ data: { gymId, image: src, language: contentLanguage(language) } });
+      const res = await scan({ data: { gymId, image: src, language } });
       if (res.error) { toast.error(res.error); return; }
       if (!res.equipmentIds.length) { toast.error(t("locationPhotoScan.aiFoundNoMatchingExercises")); return; }
       if (!await confirmDialog(t("locationPhotoScan.aiSeesSetExercisesFor", { equipment: res.equipment, length: res.equipmentIds.length }))) return;

@@ -622,7 +622,6 @@
     "theAiPlanDidNot": "Le programme de l’IA ne correspondait pas au nombre de séances ou à la période. Rien n’a été enregistré ; vous pouvez envoyer une nouvelle requête.",
     "aiReturnedNoUsableResult": "L’IA n’a fourni aucun résultat exploitable. Aucun résumé n’a été enregistré.",
     "theAiAnalysisCouldNot": "L’analyse de l’IA n’a pas pu être menée à terme.",
-    "english": "Anglais",
     "theAnswerCouldNotBe": "Impossible d’enregistrer la réponse dans l’historique. Gardez cette page ouverte et réessayez de l’enregistrer.",
     "locationNotFound": "Lieu introuvable.",
     "thePhotoCouldNotBe": "Impossible d’analyser la photo. Vérifiez que le lien pointe directement vers une image."

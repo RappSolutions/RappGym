@@ -1,6 +1,10 @@
 import { useState } from "react";
 import { format, parseISO } from "date-fns";
-import { sv, enGB } from "date-fns/locale";
+import { sv, enGB, de, fr, es, fi } from "date-fns/locale";
+import type { Locale } from "date-fns";
+import type { Language } from "@/lib/i18n-core";
+
+const DATE_FNS_LOCALE: Record<Language, Locale> = { en: enGB, sv, de, fr, es, fi };
 import { CalendarIcon } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Calendar } from "@/components/ui/calendar";
@@ -14,7 +18,7 @@ export function LogDatePicker({ value, onChange, placeholder }: { value: string;
   return <Popover open={open} onOpenChange={setOpen}>
     <PopoverTrigger asChild><Button type="button" id="log-date" variant="outline" className="h-12 w-full justify-between gap-2 px-3 font-normal" aria-label={`${t("common.date")}: ${value || placeholder || ""}`}><span className={value ? "" : "text-muted-foreground"}>{value || placeholder}</span><CalendarIcon className="size-4 shrink-0" /></Button></PopoverTrigger>
     <PopoverContent align="end" className="pointer-events-auto z-[60] w-auto p-0" data-vaul-no-drag>
-      <Calendar mode="single" selected={date} defaultMonth={date ?? new Date()} locale={language === "sv" ? sv : enGB} weekStartsOn={1} autoFocus className="pointer-events-auto" onSelect={(selected) => { if (selected) { onChange(format(selected, "yyyy-MM-dd")); setOpen(false); } }} />
+      <Calendar mode="single" selected={date} defaultMonth={date ?? new Date()} locale={DATE_FNS_LOCALE[language]} weekStartsOn={1} autoFocus className="pointer-events-auto" onSelect={(selected) => { if (selected) { onChange(format(selected, "yyyy-MM-dd")); setOpen(false); } }} />
     </PopoverContent>
   </Popover>;
 }

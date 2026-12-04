@@ -1,4 +1,3 @@
-import { contentLanguage } from "@/lib/i18n-core";
 import { useUserView } from "@/lib/user-view";
 import { useEffect, useId, useState } from "react";
 import { appConfig } from "@/config";
@@ -141,7 +140,7 @@ export function TrainingInsights(props: TrainingInsightsProps) {
         const gymId = mode === "plan" ? requestGym : getSelectedGym();
         const today = todayISO();
         const request = parsed.data;
-        const response = await generate({ data: { language: contentLanguage(language), gymId, today, request }, signal: controller.signal });
+        const response = await generate({ data: { language, gymId, today, request }, signal: controller.signal });
         if (controller.signal.aborted) return null;
         await queryClient.invalidateQueries({ queryKey: ["ai-history"] });
         if (response.insights && response.generatedAt) {

@@ -1,3 +1,4 @@
+import { intlLocale, type Language } from "./i18n-core";
 import { appConfig } from "@/config";
 import { weightKg } from "./progress";
 
@@ -44,7 +45,8 @@ export function tonnageSummary(rows: readonly Row[]) {
 }
 
 /** "850 kg" below one tonne, otherwise "14,2 t" (locale decimal). */
-export function formatTonnage(kg: number, locale: string): string {
+export function formatTonnage(kg: number, language: Language): string {
+  const locale = intlLocale(language);
   return kg < appConfig.stats.tonnageTonneThresholdKg ? `${kg.toLocaleString(locale)} kg` : `${(kg / 1000).toLocaleString(locale, { maximumFractionDigits: 1 })} t`;
 }
 

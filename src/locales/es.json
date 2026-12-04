@@ -622,7 +622,6 @@
     "theAiPlanDidNot": "El plan de IA no coincide con el número de entrenamientos o el período. No se ha guardado nada; puedes hacer una nueva solicitud.",
     "aiReturnedNoUsableResult": "La IA no ha devuelto un resultado utilizable. No se ha guardado ningún resumen.",
     "theAiAnalysisCouldNot": "No se ha podido completar el análisis de IA.",
-    "english": "Inglés",
     "theAnswerCouldNotBe": "No se ha podido guardar la respuesta en el historial. Mantén esta página abierta e intenta guardarla de nuevo.",
     "locationNotFound": "Lugar no encontrado.",
     "thePhotoCouldNotBe": "No se ha podido analizar la foto. Comprueba que el enlace apunta directamente a una imagen."

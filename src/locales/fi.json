@@ -622,7 +622,6 @@
     "theAiPlanDidNot": "Tekoälyn suunnitelma ei vastannut harjoitusten määrää tai ajanjaksoa. Mitään ei tallennettu; voit tehdä uuden pyynnön.",
     "aiReturnedNoUsableResult": "Tekoäly ei palauttanut käyttökelpoista tulosta. Yhteenvetoa ei tallennettu.",
     "theAiAnalysisCouldNot": "Tekoälyanalyysiä ei voitu suorittaa loppuun.",
-    "english": "Englanti",
     "theAnswerCouldNotBe": "Vastausta ei voitu tallentaa historiaan. Pidä tämä sivu auki ja yritä tallentaa uudelleen.",
     "locationNotFound": "Harjoittelupaikkaa ei löytynyt.",
     "thePhotoCouldNotBe": "Kuvaa ei voitu analysoida. Varmista, että linkki osoittaa suoraan kuvaan."

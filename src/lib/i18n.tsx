@@ -6,8 +6,6 @@ import { translated } from "./exercise-refs";
 import { Button } from "@/components/ui/button";
 import { ChevronDown, Languages } from "lucide-react";
 import { DropdownMenu, DropdownMenuTrigger, DropdownMenuContent, DropdownMenuRadioGroup, DropdownMenuRadioItem, DropdownMenuSub, DropdownMenuSubTrigger, DropdownMenuSubContent } from "@/components/ui/dropdown-menu";
-import swedishFlag from "@/assets/flags/sweden.svg.asset.json";
-import britishFlag from "@/assets/flags/united-kingdom.svg.asset.json";
 
 export type { Language } from "./i18n-core";
 const LanguageContext = createContext<{ language: Language; setLanguage: (v: Language) => void }>({ language: "sv", setLanguage: () => {} });
@@ -38,11 +36,11 @@ export function refName(row: { name: string; translations?: Json }, language: La
   return translated(row.translations, language, "name", row.name);
 }
 /** Native language names and flag assets; add one entry per supported language. */
-// New flags are embedded SVG artwork: no managed-asset IDs or remote fetches needed.
+// Flags are embedded SVG artwork: one mechanism, no managed assets or remote fetches.
 const flagSvg = (artwork: string) => `data:image/svg+xml,${encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 16">${artwork}</svg>`)}`;
 const languageMeta: Record<Language, { name: string; flag: string }> = {
-  en: { name: "English", flag: britishFlag.url },
-  sv: { name: "Svenska", flag: swedishFlag.url },
+  en: { name: "English", flag: flagSvg('<clipPath id="u"><path d="M0 0h24v16H0z"/></clipPath><g clip-path="url(#u)"><path fill="#012169" d="M0 0h24v16H0z"/><path stroke="#fff" stroke-width="3.2" d="M0 0l24 16M24 0L0 16"/><path stroke="#c8102e" stroke-width="1.6" d="M0 0l24 16M24 0L0 16"/><path stroke="#fff" stroke-width="5.3" d="M12 0v16M0 8h24"/><path stroke="#c8102e" stroke-width="3.2" d="M12 0v16M0 8h24"/></g>') },
+  sv: { name: "Svenska", flag: flagSvg('<path fill="#006aa7" d="M0 0h24v16H0z"/><path fill="#fecc00" d="M7 0h3v16H7z"/><path fill="#fecc00" d="M0 6.5h24v3H0z"/>') },
   de: { name: "Deutsch", flag: flagSvg('<path fill="#ffce00" d="M0 0h24v16H0z"/><path fill="#000" d="M0 0h24v5.333H0z"/><path fill="#d00" d="M0 5.333h24v5.334H0z"/>') },
   fr: { name: "Français", flag: flagSvg('<path fill="#fff" d="M0 0h24v16H0z"/><path fill="#002654" d="M0 0h8v16H0z"/><path fill="#ed2939" d="M16 0h8v16h-8z"/>') },
   es: { name: "Español", flag: flagSvg('<path fill="#aa151b" d="M0 0h24v16H0z"/><path fill="#f1bf00" d="M0 4h24v8H0z"/>') },

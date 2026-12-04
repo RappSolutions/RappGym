@@ -622,7 +622,6 @@
     "theAiPlanDidNot": "Der KI-Plan entsprach nicht der gewünschten Anzahl an Trainingseinheiten oder dem Zeitraum. Es wurde nichts gespeichert; du kannst eine neue Anfrage stellen.",
     "aiReturnedNoUsableResult": "Die KI hat kein brauchbares Ergebnis geliefert. Es wurde keine Zusammenfassung gespeichert.",
     "theAiAnalysisCouldNot": "Die KI-Analyse konnte nicht abgeschlossen werden.",
-    "english": "Englisch",
     "theAnswerCouldNotBe": "Die Antwort konnte nicht im Verlauf gespeichert werden. Lass diese Seite geöffnet und versuche erneut zu speichern.",
     "locationNotFound": "Trainingsort nicht gefunden.",
     "thePhotoCouldNotBe": "Das Foto konnte nicht analysiert werden. Stelle sicher, dass der Link direkt auf ein Bild verweist."

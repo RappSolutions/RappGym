@@ -35,5 +35,10 @@ void i18n.init({
   returnNull: false,
   initAsync: false,
 });
+/** BCP 47 locale per UI language for Intl number and date formatting. */
+export const INTL_LOCALE: Record<Language, string> = { en: "en-GB", sv: "sv-SE", de: "de-DE", fr: "fr-FR", es: "es-ES", fi: "fi-FI" };
+export const intlLocale = (language: Language): string => INTL_LOCALE[language];
+/** English language names for AI prompts; independent of the UI translation files. */
+export const ENGLISH_LANGUAGE_NAME: Record<Language, string> = { en: "English", sv: "Swedish", de: "German", fr: "French", es: "Spanish", fi: "Finnish" };
 /** Language for bilingual content and server calls: Swedish stays Swedish, every other UI language uses the English base. */
 export const contentLanguage = (language: Language): "sv" | "en" => (language === "sv" ? "sv" : "en");

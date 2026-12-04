@@ -1,3 +1,4 @@
+import { intlLocale } from "@/lib/i18n-core";
 import { SupporterLink } from "@/components/shared/SupporterLink";
 import { isWorkoutFinished, workoutSetProgress } from "@/lib/circuit";
 import { createFileRoute, Link } from "@tanstack/react-router";
@@ -80,7 +81,7 @@ function HomePage() {
     s.daysSinceLast === null ? "–" : s.daysSinceLast === 0 ? t("home.today") : `${s.daysSinceLast} ${t("home.d")}`;
   const kpis = [
     [t("home.workoutsThisWeek"), s.workoutsThisWeek],
-    [t("home.avgPerWeek4"), s.avgPerWeek4.toLocaleString(language, { minimumFractionDigits: 1, maximumFractionDigits: 1 })],
+    [t("home.avgPerWeek4"), s.avgPerWeek4.toLocaleString(intlLocale(language), { minimumFractionDigits: 1, maximumFractionDigits: 1 })],
     [t("home.sinceLastWorkout"), since],
     [t("home.weekStreak"), s.weekStreak],
     [t("home.volume30"), formatTonnage(s.volume30, language)],

@@ -1,3 +1,4 @@
+import { intlLocale } from "@/lib/i18n-core";
 import { appConfig } from "@/config";
 import { useMemo, useState } from "react";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
@@ -36,7 +37,7 @@ export function AiUsageManager() {
 
   if (isLoading) return <p className="text-sm text-muted-foreground">{t("common.loading")}</p>;
   if (error || !data) return <p className="text-sm text-destructive">{error?.message}</p>;
-  const locale = language === "sv" ? "sv-SE" : "en-GB";
+  const locale = intlLocale(language);
   const kr = (usd: number, d = 2) => `${(usd * SEK_PER_USD).toLocaleString(locale, { minimumFractionDigits: d, maximumFractionDigits: d })} kr`;
   const colorOf = new Map(active.map((u, i) => [u.userId, `var(--chart-${(i % 5) + 1})`]));
   const thisMonth = data.months[data.months.length - 1]!;
@@ -69,7 +70,7 @@ export function AiUsageManager() {
         <div className="flex items-center gap-2">
           <div className="min-w-0 flex-1">
             <div className="flex items-center gap-1.5 truncate text-sm font-medium"><span aria-hidden className="size-2.5 shrink-0 rounded-full" style={{ background: colorOf.get(u.userId) ?? "var(--muted)" }} />{nameOf(u.userId)}</div>
-            <div className="text-xs text-muted-foreground">{s.tierName} · {u.tokens.toLocaleString("sv-SE")} tokens · {kr(u.costUsd)}{u.setting?.validUntil ? ` · ${t("aiUsageManager.until")} ${u.setting.validUntil}` : ""}{u.setting?.notes ? ` · ${u.setting.notes}` : ""}</div>
+            <div className="text-xs text-muted-foreground">{s.tierName} · {u.tokens.toLocaleString(locale)} tokens · {kr(u.costUsd)}{u.setting?.validUntil ? ` · ${t("aiUsageManager.until")} ${u.setting.validUntil}` : ""}{u.setting?.notes ? ` · ${u.setting.notes}` : ""}</div>
             {s.quota !== null && !s.isAdmin && <div className="mt-1 h-1 w-full max-w-48 overflow-hidden rounded bg-muted"><div className={rem === 0 ? "h-full bg-destructive" : "h-full bg-primary"} style={{ width: `${pct}%` }} /></div>}
           </div>
           <span className={`shrink-0 rounded px-1.5 py-0.5 text-xs ${s.isBlocked ? "bg-destructive/10 text-destructive" : "bg-muted"}`}>{s.isBlocked && <Ban className="mr-1 inline size-3" />}{label}</span>
