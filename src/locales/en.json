@@ -269,6 +269,8 @@
     "couldNotRemoveTheWorkout": "Could not remove the workout. Try again.",
     "couldNotRename": "Could not rename.",
     "loggedRowsWillBePermanently": "{{v0}} ({{date}}): {{length}} logged rows will be permanently removed.",
+    "logRemoveKeepsPlan": "{{v0}} ({{date}}): {{length}} logged sets will be removed, the plan is kept.",
+    "logRemoveWholeWorkout": "{{v0}} ({{date}}): the whole workout will be removed ({{length}} logged sets).",
     "noWorkoutsYet": "No workouts yet.",
     "plan": "Plan",
     "planAgain": "Plan again",

@@ -269,6 +269,8 @@
     "couldNotRemoveTheWorkout": "Die Trainingseinheit konnte nicht entfernt werden. Versuche es erneut.",
     "couldNotRename": "Umbenennen fehlgeschlagen.",
     "loggedRowsWillBePermanently": "{{v0}} ({{date}}): {{length}} Protokolleinträge werden endgültig entfernt.",
+    "logRemoveKeepsPlan": "{{v0}} ({{date}}): {{length}} protokollierte Sätze werden entfernt, der Plan bleibt erhalten.",
+    "logRemoveWholeWorkout": "{{v0}} ({{date}}): das ganze Training wird entfernt ({{length}} protokollierte Sätze).",
     "noWorkoutsYet": "Noch keine Trainingseinheiten.",
     "plan": "Planen",
     "planAgain": "Erneut planen",

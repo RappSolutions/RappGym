@@ -269,6 +269,8 @@
     "couldNotRemoveTheWorkout": "No se ha podido eliminar el entrenamiento. Inténtalo de nuevo.",
     "couldNotRename": "No se ha podido cambiar el nombre.",
     "loggedRowsWillBePermanently": "{{v0}} ({{date}}): se eliminarán permanentemente {{length}} registros.",
+    "logRemoveKeepsPlan": "{{v0}} ({{date}}): se eliminarán {{length}} series registradas, el plan se conserva.",
+    "logRemoveWholeWorkout": "{{v0}} ({{date}}): se eliminará todo el entrenamiento ({{length}} series registradas).",
     "noWorkoutsYet": "Aún no hay entrenamientos.",
     "plan": "Planificar",
     "planAgain": "Volver a planificar",

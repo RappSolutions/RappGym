@@ -269,6 +269,8 @@
     "couldNotRemoveTheWorkout": "Harjoitusta ei voitu poistaa. Yritä uudelleen.",
     "couldNotRename": "Nimeä ei voitu muuttaa.",
     "loggedRowsWillBePermanently": "{{v0}} ({{date}}): {{length}} kirjattua riviä poistetaan pysyvästi.",
+    "logRemoveKeepsPlan": "{{v0}} ({{date}}): {{length}} kirjattua sarjaa poistetaan, suunnitelma säilyy.",
+    "logRemoveWholeWorkout": "{{v0}} ({{date}}): koko treeni poistetaan ({{length}} kirjattua sarjaa).",
     "noWorkoutsYet": "Ei vielä harjoituksia.",
     "plan": "Suunnittele",
     "planAgain": "Suunnittele uudelleen",

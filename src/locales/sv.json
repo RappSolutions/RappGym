@@ -269,6 +269,8 @@
     "couldNotRemoveTheWorkout": "Passet kunde inte tas bort. Försök igen.",
     "couldNotRename": "Kunde inte byta namn.",
     "loggedRowsWillBePermanently": "{{v0}} ({{date}}): {{length}} loggade rader tas bort permanent.",
+    "logRemoveKeepsPlan": "{{v0}} ({{date}}): {{length}} loggade set tas bort, planen behålls.",
+    "logRemoveWholeWorkout": "{{v0}} ({{date}}): hela passet tas bort ({{length}} loggade set).",
     "noWorkoutsYet": "Inga pass ännu.",
     "plan": "Planera",
     "planAgain": "Planera igen",

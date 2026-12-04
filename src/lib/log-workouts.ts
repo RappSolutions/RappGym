@@ -28,3 +28,14 @@ export function replanRows<T extends { code: string; sets: number | null; reps: 
   }
   return [...byCode.values()];
 }
+
+/**
+ * What removing logged sets does to their workout: logged sets are always removed;
+ * a workout with planned exercises keeps its plan and returns to planned state,
+ * only a workout without a plan (spontaneous, log was everything) is deleted.
+ */
+export type LogRemovalOutcome = "keep" | "revertToPlanned" | "deleteWorkout";
+export function logRemovalOutcome(remainingLogged: number, plannedExercises: number): LogRemovalOutcome {
+  if (remainingLogged > 0) return "keep";
+  return plannedExercises > 0 ? "revertToPlanned" : "deleteWorkout";
+}

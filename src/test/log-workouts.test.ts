@@ -26,3 +26,16 @@ describe("log per workout", () => {
     expect(replanRows([{ code: "MB5", phase: "intro", sets: 4, reps: 10, load: "20", created_at: "2026-11-22T10:00:00Z" }])[0]?.sets).toBe(1);
   });
 });
+
+import { logRemovalOutcome } from "@/lib/log-workouts";
+describe("logRemovalOutcome", () => {
+  it("keeps a planned workout and returns it to planned state", () => {
+    expect(logRemovalOutcome(0, 3)).toBe("revertToPlanned");
+  });
+  it("deletes a spontaneous workout whose log was everything", () => {
+    expect(logRemovalOutcome(0, 0)).toBe("deleteWorkout");
+  });
+  it("keeps the workout while logged sets remain", () => {
+    expect(logRemovalOutcome(2, 0)).toBe("keep");
+  });
+});

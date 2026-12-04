@@ -269,6 +269,8 @@
     "couldNotRemoveTheWorkout": "Impossible de supprimer la séance. Réessayez.",
     "couldNotRename": "Impossible de renommer.",
     "loggedRowsWillBePermanently": "{{v0}} ({{date}}) : {{length}} entrées du journal seront définitivement supprimées.",
+    "logRemoveKeepsPlan": "{{v0}} ({{date}}) : {{length}} séries enregistrées seront supprimées, le plan est conservé.",
+    "logRemoveWholeWorkout": "{{v0}} ({{date}}) : toute la séance sera supprimée ({{length}} séries enregistrées).",
     "noWorkoutsYet": "Aucune séance pour le moment.",
     "plan": "Planifier",
     "planAgain": "Planifier à nouveau",

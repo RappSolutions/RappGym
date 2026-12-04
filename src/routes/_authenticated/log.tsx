@@ -3,7 +3,7 @@ import { insertPlannedExercises } from "@/lib/workout-edit";
 import type { RepsUnit } from "@/lib/reps-unit";
 import { loggedName } from "@/lib/log-entry";
 import { createFileRoute, useNavigate } from "@tanstack/react-router";
-import { useQueryClient, useSuspenseQuery } from "@tanstack/react-query";
+import { useQuery, useQueryClient, useSuspenseQuery } from "@tanstack/react-query";
 import { Fragment, useEffect, useState } from "react";
 import { logSectionHeaders } from "@/lib/runner-state";
 import { Button } from "@/components/ui/button";
@@ -32,7 +32,7 @@ import { LogDatePicker } from "@/components/workout/LogDatePicker";
 import { createdStamp } from "@/lib/workout-meta";
 import { downloadLogXlsx, LOG_EXPORT_COLUMNS, logExportRows } from "@/lib/workout-export";
 import { buildLogReport, REPORT_COLUMNS } from "@/lib/log-report";
-import { groupLogByWorkout, replanRows } from "@/lib/log-workouts";
+import { groupLogByWorkout, logRemovalOutcome, replanRows } from "@/lib/log-workouts";
 import { formatTonnage, tonnageSummary } from "@/lib/tonnage";
 import {
   exercisesQuery,
@@ -152,6 +152,20 @@ function LogPage() {
     }
   }
 
+  const deletingWorkoutId = deleting?.workoutId ?? null;
+  const { data: deletingPlanned } = useQuery({
+    queryKey: ["planned-workout-count", deletingWorkoutId],
+    enabled: deletingWorkoutId !== null,
+    queryFn: async () => {
+      const { count, error } = await supabase
+        .from("workout_exercises")
+        .select("id", { count: "exact", head: true })
+        .eq("workout_id", deletingWorkoutId!);
+      if (error) throw error;
+      return count ?? 0;
+    },
+  });
+
   async function remove() {
     if (readOnly || !deleting || busy) return;
     setBusy(true);
@@ -169,10 +183,26 @@ function LogPage() {
           .from("log_entries")
           .select("id", { count: "exact", head: true })
           .eq("workout_id", deleting.workoutId);
-        if (!count) await supabase.from("workouts").delete().eq("id", deleting.workoutId);
+        const { count: planned, error: planError } = await supabase
+          .from("workout_exercises")
+          .select("id", { count: "exact", head: true })
+          .eq("workout_id", deleting.workoutId);
+        if (planError) throw planError;
+        const outcome = logRemovalOutcome(count ?? 0, planned ?? 0);
+        if (outcome === "deleteWorkout") {
+          const { error: delError } = await supabase.from("workouts").delete().eq("id", deleting.workoutId);
+          if (delError) throw delError;
+        } else if (outcome === "revertToPlanned") {
+          const { error: upError } = await supabase
+            .from("workouts")
+            .update({ completed_at: null, started_at: null })
+            .eq("id", deleting.workoutId);
+          if (upError) throw upError;
+        }
       }
       await Promise.all([
         queryClient.invalidateQueries({ queryKey: ["log"] }),
+        queryClient.invalidateQueries({ queryKey: ["planned-workout-count", deleting.workoutId] }),
         queryClient.invalidateQueries({ queryKey: ["workout-suggestions"] }),
       ]);
       setDeleting(null);
@@ -471,13 +501,20 @@ function LogPage() {
             <AlertDialogTitle>{t("log.removeTheWorkoutFromThe")}</AlertDialogTitle>
             <AlertDialogDescription>
               {deleting &&
-                t("log.loggedRowsWillBePermanently", { v0: titleOf(deleting), date: deleting.date, length: deleting.entries.length })}
+                t(
+                  deleting.workoutId === null
+                    ? "log.loggedRowsWillBePermanently"
+                    : (deletingPlanned ?? 0) > 0
+                      ? "log.logRemoveKeepsPlan"
+                      : "log.logRemoveWholeWorkout",
+                  { v0: titleOf(deleting), date: deleting.date, length: deleting.entries.length },
+                )}
             </AlertDialogDescription>
           </AlertDialogHeader>
           <AlertDialogFooter>
             <AlertDialogCancel disabled={readOnly || busy}>{t("common.cancel")}</AlertDialogCancel>
             <AlertDialogAction
-              disabled={readOnly || busy}
+              disabled={readOnly || busy || (deleting?.workoutId != null && deletingPlanned === undefined)}
               onClick={(ev) => {
                 ev.preventDefault();
                 void remove();
