@@ -34,9 +34,9 @@ export function Stopwatch({ onElapsed }: { onElapsed: (seconds: number) => void 
   const reset = () => { setSince(null); setAcc(0); setNow(0); };
   return (
     <div className="flex items-center justify-between gap-2 rounded-lg border px-3 py-2" data-testid="stopwatch">
-      <span className="font-mono text-3xl font-bold tabular-nums" aria-live="off" data-testid="stopwatch-time">{formatStopwatch(ms)}</span>
-      <div className="flex gap-1">
-        <Button type="button" variant="outline" size="icon" className="size-10" onClick={toggle} aria-label={since === null ? t("stopwatch.start") : t("stopwatch.stop")}>{since === null ? <Play /> : <Pause />}</Button>
+      <span className="min-w-0 font-mono text-3xl font-bold tabular-nums" aria-live="off" data-testid="stopwatch-time">{formatStopwatch(ms)}</span>
+      <div className="flex shrink-0 gap-1">
+        <Button type="button" variant="outline" className="h-10 w-24 shrink-0" onClick={toggle} aria-label={since === null ? t("stopwatch.start") : t("stopwatch.stop")}>{since === null ? <Play /> : <Pause />}</Button>
         <Button type="button" variant="outline" size="icon" className="size-10" onClick={reset} disabled={ms === 0} aria-label={t("stopwatch.reset")}><RotateCcw /></Button>
       </div>
     </div>
