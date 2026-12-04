@@ -4,6 +4,7 @@ import { DEFAULT_EFFORT, effortPhrase, isEffort, type Effort } from "@/lib/effor
 import { AdminExerciseEdit } from "@/components/exercises/AdminExerciseEdit";
 import { repsUnit, secondsToUnit } from "@/lib/reps-unit";
 import { Stopwatch } from "@/components/workout/Stopwatch";
+import { clearStopwatchDraft, readStopwatchDraft, stopwatchKey, stopwatchMilliseconds } from "@/lib/stopwatch-draft";
 import { confirmDialog } from "@/components/shared/ConfirmHost";
 import { useLanguage } from "@/lib/i18n";
 import { useEffect, useState } from "react";
@@ -55,12 +56,14 @@ export function LogSheet({
   progress?: string | undefined;
 }) {
   const { t, language, localize } = useLanguage();
-  const { readOnly } = useUserView();
+  const { readOnly, view } = useUserView();
+  const clockKey = stopwatchKey(view?.actorId ?? "", view?.userId ?? "", entry?.workout_id ?? "standalone", entry?.id ?? exercise?.id ?? "", 1);
   const invalidate = useInvalidateGym();
   const [round, setRound] = useState(1);
   const [load, setLoad] = useState("");
   const [reps, setReps] = useState(10);
   const [elapsed, setElapsed] = useState(0);
+  useEffect(() => { setElapsed(0); }, [clockKey]);
   const timed = elapsed > 0;
   const [note, setNote] = useState("");
   const [effort, setEffort] = useState<Effort>(DEFAULT_EFFORT);
@@ -88,8 +91,10 @@ export function LogSheet({
   async function save(complete = true) {
     if (!exercise || readOnly) return;
     setBusy(true);
+    const clock = readStopwatchDraft(clockKey);
+    const seconds = clock ? Math.floor(stopwatchMilliseconds(clock) / 1000) : elapsed;
     const plan = entry?.status === "suggested" ? (entry as PlannedRow) : null;
-    const row = { code: exercise.code, sets: entry?.status === "suggested" ? Math.max(1, round) : entry?.status === "completed" ? entry.sets ?? 1 : 1, load, reps: timed && exercise ? secondsToUnit(elapsed, repsUnit(exercise)) : reps, note: note || null, date, gym_id: place || null };
+    const row = { code: exercise.code, sets: entry?.status === "suggested" ? Math.max(1, round) : entry?.status === "completed" ? entry.sets ?? 1 : 1, load, reps: complete && seconds > 0 ? secondsToUnit(seconds, repsUnit(exercise)) : reps, note: note || null, date, gym_id: place || null };
     let error: { message: string } | null = null;
     const fact = { ...row, effort };
     if (plan && !complete) error = await updatePlannedRow(plan.id, row).then(() => null, (e: Error) => e);
@@ -101,6 +106,7 @@ export function LogSheet({
       toast.error(error.message);
       return;
     }
+    if (complete) { clearStopwatchDraft(clockKey); setElapsed(0); }
     const code = exercise.code;
     toast.success(`${code} ${t("logSheet.saved")}${row.sets > 1 ? ` (${row.sets} ${t("common.sets")})` : ""}`, entry ? undefined : {
       duration: 8000,
@@ -151,7 +157,7 @@ export function LogSheet({
             {entry?.status === "suggested" && <Stepper label={t("logSheet.numberOfSets")} value={round} onChange={setRound} />}
             <Stepper label={t(`repsUnit.${repsUnit(exercise)}`)} value={reps} onChange={setReps} locked={timed} />
           </div>
-          {exercise && repsUnit(exercise) !== "reps" && <Stopwatch key={`${exercise.code}:${entry?.id ?? ""}`} onElapsed={setElapsed} />}
+          {exercise && repsUnit(exercise) !== "reps" && <Stopwatch key={clockKey} storageKey={clockKey} onElapsed={setElapsed} />}
           <div className="grid grid-cols-2 gap-3">
             <div className="space-y-2">
               <Label htmlFor="log-load">{t("logSheet.loadKgBand")}</Label>

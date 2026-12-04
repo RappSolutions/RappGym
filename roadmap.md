@@ -1,4 +1,5 @@
 # Roadmap
+- [x] Persist local stopwatch drafts in LogSheet and CircuitRunner; 12 targeted tests passed, no Playwright.
 - [x] Add public /about with Jonas's corrected story, supporter rationale, shared navigation; Playwright verified mobile/desktop layout, portrait, links and sitemap; 5 sitemap tests passed.
 - [x] Add router-derived rappgym.com sitemap and preserve robots crawler rules; HTTP 200/XML verified for all six public pages, no synthetic lastmod, 301 tests passed (Lean).
 - [x] rappgym.com marketing landing at "/" via hostname routing, rappgym.app keeps sign-in; Playwright verified both hosts (SSR + client) on mobile/desktop. Owner step: unset rappgym.app as primary domain so rappgym.com is not redirected.
