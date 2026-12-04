@@ -892,5 +892,9 @@
     "start": "Starta stoppur",
     "stop": "Pausa stoppur",
     "reset": "Nollställ stoppur"
+  },
+  "workoutEdit": {
+    "title": "Redigera passet",
+    "couldNotSave": "Kunde inte spara passet."
   }
 }

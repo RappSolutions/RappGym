@@ -892,5 +892,9 @@
     "start": "Iniciar cronómetro",
     "stop": "Pausar cronómetro",
     "reset": "Reiniciar cronómetro"
+  },
+  "workoutEdit": {
+    "title": "Editar sesión",
+    "couldNotSave": "No se pudo guardar la sesión."
   }
 }

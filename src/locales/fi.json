@@ -892,5 +892,9 @@
     "start": "Käynnistä sekuntikello",
     "stop": "Keskeytä sekuntikello",
     "reset": "Nollaa sekuntikello"
+  },
+  "workoutEdit": {
+    "title": "Muokkaa treeniä",
+    "couldNotSave": "Treenin tallennus epäonnistui."
   }
 }

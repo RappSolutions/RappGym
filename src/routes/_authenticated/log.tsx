@@ -21,6 +21,7 @@ import {
   AlertDialogAction,
 } from "@/components/ui/alert-dialog";
 import { useLanguage } from "@/lib/i18n";
+import { WorkoutEditDrawer } from "@/components/workout/WorkoutEditDrawer";
 import { LogSheet } from "@/components/workout/LogSheet";
 import { WorkoutSummary } from "@/components/workout/WorkoutSummary";
 import { RatingMark } from "@/components/exercises/RatingPicker";
@@ -83,15 +84,6 @@ function LogPage() {
   const [busy, setBusy] = useState(false);
   const [copying, setCopying] = useState<Group | null>(null);
   const [renaming, setRenaming] = useState<{ id: string; title: string } | null>(null);
-  async function saveRename() {
-    if (readOnly || !renaming || !renaming.title.trim()) return;
-    setBusy(true);
-    const { error } = await supabase.from("workouts").update({ title: renaming.title.trim() }).eq("id", renaming.id);
-    setBusy(false);
-    if (error) { toast.error(t("log.couldNotRename")); return; }
-    setRenaming(null);
-    await queryClient.invalidateQueries({ queryKey: ["log"] });
-  }
   const [form, setForm] = useState({ title: "", date: "", gymId: "", circuit: true });
   const [compact, setCompact] = useState(false);
   useEffect(() => setCompact(localStorage.getItem("rappgym-log-view") === "compact"), []);
@@ -525,15 +517,7 @@ function LogPage() {
           </AlertDialogFooter>
         </AlertDialogContent>
       </AlertDialog>
-      <Drawer open={!!renaming} onOpenChange={(o) => { if (!o && !busy) setRenaming(null); }}>
-        <DrawerContent>
-          <div className="mx-auto w-full max-w-md space-y-3 px-4 pb-8">
-            <DrawerHeader className="px-0"><DrawerTitle className="font-display text-2xl">{t("log.renameWorkout")}</DrawerTitle><DrawerDescription className="sr-only">{t("log.rename")}</DrawerDescription></DrawerHeader>
-            <Input autoFocus value={renaming?.title ?? ""} onChange={(e) => setRenaming((r) => r && { ...r, title: e.target.value })} onKeyDown={(e) => { if (e.key === "Enter") void saveRename(); }} />
-            <Button className="w-full" disabled={readOnly || busy || !renaming?.title.trim()} onClick={() => void saveRename()}>{t("common.save")}</Button>
-          </div>
-        </DrawerContent>
-      </Drawer>
+      <WorkoutEditDrawer workout={renaming && { ...renaming, date: null, completed: true }} readOnly={readOnly} onClose={() => setRenaming(null)} />
       <LogSheet
         exercise={entry ? (byCode.get(entry.code) ?? null) : null}
         entry={entry}

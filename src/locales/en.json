@@ -892,5 +892,9 @@
     "start": "Start stopwatch",
     "stop": "Pause stopwatch",
     "reset": "Reset stopwatch"
+  },
+  "workoutEdit": {
+    "title": "Edit workout",
+    "couldNotSave": "Could not save the workout."
   }
 }

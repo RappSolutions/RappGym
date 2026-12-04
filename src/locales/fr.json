@@ -892,5 +892,9 @@
     "start": "Démarrer le chronomètre",
     "stop": "Mettre le chronomètre en pause",
     "reset": "Réinitialiser le chronomètre"
+  },
+  "workoutEdit": {
+    "title": "Modifier la séance",
+    "couldNotSave": "Impossible d'enregistrer la séance."
   }
 }

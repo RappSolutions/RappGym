@@ -892,5 +892,9 @@
     "start": "Stoppuhr starten",
     "stop": "Stoppuhr pausieren",
     "reset": "Stoppuhr zurücksetzen"
+  },
+  "workoutEdit": {
+    "title": "Training bearbeiten",
+    "couldNotSave": "Training konnte nicht gespeichert werden."
   }
 }

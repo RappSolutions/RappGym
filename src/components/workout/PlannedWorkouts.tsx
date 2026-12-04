@@ -7,7 +7,7 @@ import { useQuery, useQueryClient, useSuspenseQuery } from "@tanstack/react-quer
 import { useState } from "react";
 import { Button } from "@/components/ui/button";
 import { Switch } from "@/components/ui/switch";
-import { FileDown, ArrowUpDown, ChevronDown, ChevronRight, Play, Trash2, Sparkles, X, Plus } from "lucide-react";
+import { FileDown, ArrowUpDown, ChevronDown, ChevronRight, Play, Trash2, Sparkles, X, Plus, Pencil } from "lucide-react";
 import { ExercisePickList } from "@/components/exercises/ExercisePickList";
 import { addPlannedExercise, finishWorkout, applyPlacement, orderedRows, removePlannedRow } from "@/lib/workout-edit";
 import { gymEquipmentQuery, exercisesAtLocation } from "@/lib/exercise-locations";
@@ -28,6 +28,7 @@ import { LogSheet } from "@/components/workout/LogSheet";
 import { useStartWorkout } from "@/components/workout/ActiveWorkout";
 import { createdStamp } from "@/lib/workout-meta";
 import { WorkoutPdfButton } from "@/components/workout/WorkoutPdfButton";
+import { WorkoutEditDrawer, type EditableWorkout } from "@/components/workout/WorkoutEditDrawer";
 import {
   exercisesQuery,
   gymsQuery,
@@ -55,6 +56,7 @@ export function PlannedWorkouts() {
   const { data: links } = useSuspenseQuery(gymEquipmentQuery);
   const lastDone = lastByCode(log);
   const [showFinished, setShowFinished] = useState(false);
+  const [editing, setEditing] = useState<EditableWorkout | null>(null);
   const { data: finishedRows = [] } = useQuery({ ...finishedPlansQuery, enabled: showFinished });
   const [guidedId, setGuidedId] = useState<string | null>(null);
   const [entry, setEntry] = useState<PlannedRow | null>(null);
@@ -118,6 +120,7 @@ export function PlannedWorkouts() {
   }
   return (
     <>
+      <WorkoutEditDrawer workout={editing} readOnly={readOnly} onClose={() => setEditing(null)} />
       <label className="flex items-center justify-end gap-2 text-sm text-muted-foreground"><span>{t("plannedWorkouts.showFinished")}</span><Switch checked={showFinished} onCheckedChange={setShowFinished} /></label>
       {planned.size > 0 && (
         <section className="space-y-3" aria-label={t("plannedWorkouts.suggestedWorkouts")}>
@@ -174,6 +177,7 @@ export function PlannedWorkouts() {
                       </span>
                     </span>
                   </Button>
+                  <Button variant="ghost" size="icon" className="mt-1 shrink-0 text-muted-foreground" disabled={readOnly} title={t("workoutEdit.title")} aria-label={`${t("workoutEdit.title")}: ${first.workout?.title}`} onClick={() => setEditing({ id, title: first.workout?.title ?? "", date: first.date, completed: Boolean(first.workout?.completed_at) })}><Pencil className="size-4" /></Button>
                   <WorkoutPdfButton title={first.workout?.title ?? ""} date={first.date} gym={gym?.name} rows={rows} exercises={exercises} />
                   {!finished && <Button variant="ghost" size="icon" className="mt-1 shrink-0" disabled={readOnly} title={done ? t("plannedWorkouts.continueWorkout") : t("plannedWorkouts.startWorkout")} aria-label={`${done ? t("plannedWorkouts.continueWorkout") : t("plannedWorkouts.startWorkout")}: ${first.workout?.title}`} onClick={() => startWorkout(id)}><Play className="size-5" /></Button>}
                   </div>
