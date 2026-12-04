@@ -10,3 +10,8 @@ describe("stopwatch to result", () => {
   it("uses configured grace", () => expect(secondsToUnit(50, "min", 10)).toBe(1));
   it("formats mm:ss", () => expect(formatStopwatch(65_900)).toBe("01:05"));
 });
+
+import { stopwatchTenths } from "@/components/workout/Stopwatch";
+describe("stopwatchTenths", () => {
+  it("returns the tenths digit", () => expect(stopwatchTenths(65_390)).toBe(3));
+});
