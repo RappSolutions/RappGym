@@ -1,3 +1,4 @@
+import { contentLanguage } from "@/lib/i18n-core";
 import { useUserView } from "@/lib/user-view";
 import { insertPlannedExercises } from "@/lib/workout-edit";
 import type { RepsUnit } from "@/lib/reps-unit";
@@ -381,7 +382,7 @@ function LogPage() {
                       )}
                     </span>
                     <span className="block text-sm">
-                      {formatDateWithWeekday(g.date, language)} · {sets} {t("common.sets")}{tonText} · {places.join(", ")}
+                      {formatDateWithWeekday(g.date, contentLanguage(language))} · {sets} {t("common.sets")}{tonText} · {places.join(", ")}
                       {g.entries[0]?.workout && (
                         <span className="text-xs text-muted-foreground">
                           {" "}

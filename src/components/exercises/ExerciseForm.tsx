@@ -1,3 +1,4 @@
+import { contentLanguage } from "@/lib/i18n-core";
 import { appConfig } from "@/config";
 import { useLanguage, localizeExercise } from "@/lib/i18n";
 import { useEffect, useState } from "react";
@@ -43,9 +44,9 @@ export function ExerciseForm({
   const { data: bank = [] } = useQuery(exercisesQuery);
   const [newCat, setNewCat] = useState<{ name: string; prefix: string; color: string } | null>(null);
   const [newEq, setNewEq] = useState<string | null>(null);
-  const [textLanguage, setTextLanguage] = useState<"sv" | "en">(language);
+  const [textLanguage, setTextLanguage] = useState<"sv" | "en">(contentLanguage(language));
   useEffect(() => {
-    if (open) { setTextLanguage(language); setNewCat(null); setNewEq(null); }
+    if (open) { setTextLanguage(contentLanguage(language)); setNewCat(null); setNewEq(null); }
   }, [open, language, exercise]);
   // Both languages are drafted side by side, so switching language never drops unsaved edits.
   const [texts, setTexts] = useState<Texts>({ sv: { name: "", instructions: "" }, en: { name: "", instructions: "" } });

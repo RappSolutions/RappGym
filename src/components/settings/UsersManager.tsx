@@ -1,3 +1,4 @@
+import { contentLanguage } from "@/lib/i18n-core";
 import { confirmDialog } from "@/components/shared/ConfirmHost";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useServerFn } from "@tanstack/react-start";
@@ -97,7 +98,7 @@ export function UsersManager() {
   async function inspect(userId: string) {
     setViewBusy(userId);
     try {
-      await startView({ data: { userId, language } });
+      await startView({ data: { userId, language: contentLanguage(language) } });
       // The new document owns a fresh cache; cancelling mounted queries here
       // can reject a pending Suspense/route-loader promise before navigation.
       const channel = new BroadcastChannel("rappgym-user-view");

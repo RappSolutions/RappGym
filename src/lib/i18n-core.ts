@@ -35,3 +35,5 @@ void i18n.init({
   returnNull: false,
   initAsync: false,
 });
+/** Language for bilingual content and server calls: Swedish stays Swedish, every other UI language uses the English base. */
+export const contentLanguage = (language: Language): "sv" | "en" => (language === "sv" ? "sv" : "en");
