@@ -307,6 +307,8 @@
       "tonnage": "Kokonaiskuorma (kg)"
     },
     "tonnagePerMin": "kg/min",
+    "hoursShort": "h",
+    "minutesShort": "min",
     "report": {
       "weekdays": "Ma,Ti,Ke,To,Pe,La,Su",
       "sheet": {

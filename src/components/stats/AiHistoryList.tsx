@@ -1,7 +1,7 @@
 import { useState } from "react";
-import { ChevronDown, ChevronRight, MoreHorizontal } from "lucide-react";
+import { ChevronDown, ChevronRight, RotateCw } from "lucide-react";
 import { Button } from "@/components/ui/button";
-import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
+import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "@/components/ui/tooltip";
 import { useLanguage } from "@/lib/i18n";
 import { groupByMonth } from "@/lib/month-groups";
 import { todayISO } from "@/lib/gym";
@@ -38,15 +38,14 @@ export function AiHistoryList({ rows, selectedId, disabled, onOpen, onReuse }: {
                     <span className="w-14 shrink-0 text-xs text-muted-foreground">{kind(r)}</span>
                     <span className="min-w-0 flex-1 truncate">{firstLine(r)}</span>
                   </button>
-                  <DropdownMenu>
-                    <DropdownMenuTrigger asChild>
-                      <Button variant="ghost" size="icon" className="size-8 shrink-0" disabled={disabled} aria-label={t("aiHistory.actions")}><MoreHorizontal className="size-4" /></Button>
-                    </DropdownMenuTrigger>
-                    <DropdownMenuContent align="end">
-                      <DropdownMenuItem onSelect={() => onOpen(r.id)}>{t("aiHistory.open")}</DropdownMenuItem>
-                      <DropdownMenuItem onSelect={() => onReuse(r)}>{t("trainingInsights.askTheSameAgain")}</DropdownMenuItem>
-                    </DropdownMenuContent>
-                  </DropdownMenu>
+                  <TooltipProvider>
+                    <Tooltip>
+                      <TooltipTrigger asChild>
+                        <Button variant="ghost" size="icon" className="size-8 shrink-0" disabled={disabled} aria-label={t("trainingInsights.askTheSameAgain")} onClick={() => onReuse(r)}><RotateCw className="size-4" /></Button>
+                      </TooltipTrigger>
+                      <TooltipContent>{t("trainingInsights.askTheSameAgain")}</TooltipContent>
+                    </Tooltip>
+                  </TooltipProvider>
                 </div>
               ))}
             </div>

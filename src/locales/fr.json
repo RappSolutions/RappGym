@@ -307,6 +307,8 @@
       "tonnage": "Tonnage (kg)"
     },
     "tonnagePerMin": "kg/min",
+    "hoursShort": "h",
+    "minutesShort": "min",
     "report": {
       "weekdays": "Lun,Mar,Mer,Jeu,Ven,Sam,Dim",
       "sheet": {

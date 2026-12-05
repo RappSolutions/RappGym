@@ -98,7 +98,9 @@ function LogPage() {
   const byCode = new Map(exercises.map((e) => [e.code, localize(e)]));
   const rawByCode = new Map(exercises.map((e) => [e.code, e]));
   const groups = groupLogByWorkout(log);
-  const formatMinutes = (min: number) => (min >= 60 ? `${Math.floor(min / 60)} h ${min % 60} min` : `${min} min`);
+  const formatMinutes = (min: number) => (min >= 60
+    ? `${Math.floor(min / 60)} ${t("log.hoursShort")} ${min % 60} ${t("log.minutesShort")}`
+    : `${min} ${t("log.minutesShort")}`);
   const titleOf = (g: Group) => g.entries[0]?.workout?.title ?? t("log.singleExercises");
   const isOpen = (g: Group) => overrides.get(g.key) ?? g.date === today;
   const summaryAction = (g: Group) => {
@@ -340,7 +342,7 @@ function LogPage() {
           ];
           const sets = entries.reduce((n, x) => n + (x.sets ?? 1), 0);
           const ton = tonnageSummary(entries);
-          const tonText = [ton.kg ? formatTonnage(ton.kg, language) : null, ton.minutes ? `${ton.minutes} min` : null, ton.kgPerMin ? `${ton.kgPerMin} ${t("log.tonnagePerMin")}` : null].filter(Boolean).map((x) => ` · ${x}`).join("");
+          const tonText = [ton.kg ? formatTonnage(ton.kg, language) : null, ton.minutes ? `${ton.minutes} ${t("log.minutesShort")}` : null, ton.kgPerMin ? `${ton.kgPerMin} ${t("log.tonnagePerMin")}` : null].filter(Boolean).map((x) => ` · ${x}`).join("");
           if (compact)
             return (
               <section key={g.key}>
@@ -351,6 +353,7 @@ function LogPage() {
                   onClick={() => setOverrides((m) => new Map(m).set(g.key, !open))}
                   className="flex min-w-0 flex-1 items-center gap-3 px-3 py-2 text-left text-sm hover:bg-muted/50"
                 >
+                  {open ? <ChevronDown className="size-3.5 shrink-0" /> : <ChevronRight className="size-3.5 shrink-0" />}
                   <span className="w-24 shrink-0 tabular-nums text-muted-foreground">{g.date}</span>
                   <span className="min-w-0 flex-1 truncate">
                     {titleOf(g)}
