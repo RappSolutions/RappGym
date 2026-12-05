@@ -16,7 +16,7 @@ describe("exercisesAtLocation", () => {
   });
 });
 
-import { canEditLocationEquipment, groupEquipmentByCategory } from "@/lib/exercise-locations";
+import { canEditLocationEquipment } from "@/lib/exercise-locations";
 
 describe("canEditLocationEquipment", () => {
   const me = { userId: "u1", isAdmin: false, readOnly: false };
@@ -36,19 +36,3 @@ describe("canEditLocationEquipment", () => {
   });
 });
 
-describe("groupEquipmentByCategory", () => {
-  it("places equipment under its majority category and unused equipment last", () => {
-    const eq = [{ id: "cable" }, { id: "mat" }, { id: "bar" }];
-    const exs = [
-      { equipment_id: "cable", category_id: "B", category_sort: 2 },
-      { equipment_id: "cable", category_id: "A", category_sort: 1 },
-      { equipment_id: "cable", category_id: "B", category_sort: 2 },
-      { equipment_id: "bar", category_id: "A", category_sort: 1 },
-    ];
-    expect(groupEquipmentByCategory(eq, exs).map((g) => [g.categoryId, g.items.map((q) => q.id)])).toEqual([
-      ["A", ["bar"]],
-      ["B", ["cable"]],
-      [null, ["mat"]],
-    ]);
-  });
-});

@@ -350,7 +350,10 @@
         "topExercise": "Most frequent exercise",
         "workouts": "Workouts"
       }
-    }
+    },
+    "exportConfirm": "Download the log as an Excel file?",
+    "monthWorkouts_one": "{{count}} workout",
+    "monthWorkouts_other": "{{count}} workouts"
   },
   "logSheet": {
     "1IdenticalSet": "+1 identical set",
@@ -564,13 +567,13 @@
     "workoutsAndDaysAreOptional": "Optional: how many workouts to create and over how many days to spread them (at most one per day). Leave both empty and the AI decides a suitable setup from your purpose. Your profile's age, height, weight, and pace are used.",
     "yourGoals": "Your goals",
     "yourQuestionOrRequest": "Your question or request",
-    "yourWorkoutPlan": "Your workout plan"
+    "yourWorkoutPlan": "Your workout plan",
+    "disclaimer": "AI suggestion, not medical advice. Listen to your body and stop if you feel pain."
   },
   "usersManager": {
     "created": "Created",
     "activity": "Activity",
     "training": "Training",
-    "aiThisMonth": "AI this month",
     "membership": "Membership",
     "actions": "Actions",
     "moreActions": "More actions for {{who}}",
@@ -598,7 +601,9 @@
     "permanentlyDeleteAndAllTheir": "Permanently delete {{who}} and all their training data?",
     "removeAdmin": "Remove admin",
     "removeAdminFrom": "Remove admin from {{who}}?",
-    "you": "you"
+    "you": "you",
+    "ai": "AI",
+    "aiHint": "AI requests this month / total"
   },
   "workout": {
     "planWorkoutWithAi": "Plan workout with AI"
@@ -742,7 +747,11 @@
     "back": "Back to RappGym",
     "footerLink": "Privacy & data",
     "medicalTitle": "Training, not healthcare",
-    "medicalText": "RappGym is a workout diary. AI suggestions are general training information, not medical advice, diagnosis or treatment. Choose loads within your ability. Stop for pain, dizziness or other warning signs and seek appropriate medical care when needed."
+    "medicalText": "RappGym is a workout diary. AI suggestions are general training information, not medical advice, diagnosis or treatment. Choose loads within your ability. Stop for pain, dizziness or other warning signs and seek appropriate medical care when needed.",
+    "decline": "Decline",
+    "declineExplain": "You cannot use the app without accepting the terms. You can sign out and decide later, or delete your account and all your data.",
+    "declineDelete": "Delete account",
+    "declineDeleteConfirm": "Your account and all your data will be permanently deleted. Continue?"
   },
   "tonnageChart": {
     "title": "Tonnage",
@@ -896,5 +905,12 @@
   "workoutEdit": {
     "title": "Edit workout",
     "couldNotSave": "Could not save the workout."
+  },
+  "aiHistory": {
+    "kindPlan": "Plan",
+    "kindCustom": "Custom",
+    "kindAnalysis": "Analysis",
+    "actions": "Actions",
+    "open": "Show"
   }
 }

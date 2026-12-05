@@ -293,7 +293,7 @@ export function UsersManager() {
               {sortHeader(t("common.name"), "name")}
               {sortHeader(t("usersManager.activity"), "lastSignIn")}
               {sortHeader(t("usersManager.training"), "workouts")}
-              {sortHeader(t("usersManager.aiThisMonth"), "aiRequestsThisMonth")}
+              {sortHeader(t("usersManager.ai"), "aiRequestsThisMonth")}
               {sortHeader(t("usersManager.membership"), "paidUntil")}
               <th className="px-3 py-2 text-right font-medium">{t("usersManager.actions")}</th>
             </tr>
@@ -313,7 +313,7 @@ export function UsersManager() {
                     <div className="text-xs text-muted-foreground">{t("usersManager.created")} {dateOnly(u.createdAt)}</div>
                   </td>
                   <td className="whitespace-nowrap px-3 py-2">{t("account.counts", { sets: u.sets, workouts: u.workouts })}</td>
-                  <td className="px-3 py-2 tabular-nums">{u.aiRequestsThisMonth}</td>
+                  <td className="px-3 py-2 tabular-nums" title={t("usersManager.aiHint")}>{u.aiRequestsThisMonth} / {u.aiRequestsTotal}</td>
                   <td className="whitespace-nowrap px-3 py-2">
                     <div>{paid(u) ? t("account.supporterUntil", { date: u.paidUntil }) : t("account.free")}</div>
                     <div className="text-xs text-muted-foreground">{t("account.consentVersion", { version: u.consentVersion })}</div>
@@ -344,7 +344,7 @@ export function UsersManager() {
                 <div><dt className="inline text-muted-foreground">{t("usersManager.lastSignIn")}: </dt><dd className="inline">{dateOnly(u.lastSignIn)}</dd></div>
                 <div><dt className="inline text-muted-foreground">{t("usersManager.created")}: </dt><dd className="inline">{dateOnly(u.createdAt)}</dd></div>
                 <div><dt className="inline text-muted-foreground">{t("usersManager.training")}: </dt><dd className="inline">{t("account.counts", { sets: u.sets, workouts: u.workouts })}</dd></div>
-                <div><dt className="inline text-muted-foreground">{t("usersManager.aiThisMonth")}: </dt><dd className="inline tabular-nums">{u.aiRequestsThisMonth}</dd></div>
+                <div><dt className="inline text-muted-foreground">{t("usersManager.ai")}: </dt><dd className="inline tabular-nums" title={t("usersManager.aiHint")}>{u.aiRequestsThisMonth} / {u.aiRequestsTotal}</dd></div>
                 <div className="col-span-2"><dt className="inline text-muted-foreground">{t("usersManager.membership")}: </dt><dd className="inline">{paid(u) ? t("account.supporterUntil", { date: u.paidUntil }) : t("account.free")} · {t("account.consentVersion", { version: u.consentVersion })}</dd></div>
               </dl>
             </li>

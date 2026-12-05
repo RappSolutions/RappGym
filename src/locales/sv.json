@@ -350,7 +350,10 @@
         "topExercise": "Vanligaste övning",
         "workouts": "Antal pass"
       }
-    }
+    },
+    "exportConfirm": "Ladda ner loggen som Excel-fil?",
+    "monthWorkouts_one": "{{count}} pass",
+    "monthWorkouts_other": "{{count}} pass"
   },
   "logSheet": {
     "1IdenticalSet": "+1 likadant set",
@@ -564,13 +567,13 @@
     "workoutsAndDaysAreOptional": "Valfritt: hur många pass som skapas och över hur många dagar de fördelas (högst ett pass per dag). Lämnas fälten tomma avgör AI:n lämpligt upplägg utifrån ditt syfte. Din profils ålder, längd, vikt och tempo används.",
     "yourGoals": "Dina mål",
     "yourQuestionOrRequest": "Din fråga eller önskemål",
-    "yourWorkoutPlan": "Din träningsplan"
+    "yourWorkoutPlan": "Din träningsplan",
+    "disclaimer": "AI-förslag, inte medicinsk rådgivning. Lyssna på kroppen och avbryt vid smärta."
   },
   "usersManager": {
     "created": "Skapad",
     "activity": "Aktivitet",
     "training": "Träning",
-    "aiThisMonth": "AI denna månad",
     "membership": "Medlemskap",
     "actions": "Åtgärder",
     "moreActions": "Fler åtgärder för {{who}}",
@@ -598,7 +601,9 @@
     "permanentlyDeleteAndAllTheir": "Ta bort {{who}} permanent, med all deras träningsdata?",
     "removeAdmin": "Ta bort admin",
     "removeAdminFrom": "Ta bort admin för {{who}}?",
-    "you": "du"
+    "you": "du",
+    "ai": "AI",
+    "aiHint": "AI-frågor nuvarande månad / totalt"
   },
   "workout": {
     "planWorkoutWithAi": "Planera pass med AI"
@@ -742,7 +747,11 @@
     "back": "Till RappGym",
     "footerLink": "Integritet & data",
     "medicalTitle": "Träning, inte vård",
-    "medicalText": "RappGym är en träningslogg. AI-förslag är allmän träningsinformation, inte medicinsk rådgivning, diagnos eller behandling. Anpassa belastningen till din förmåga. Avbryt vid smärta, yrsel eller andra varningssignaler och sök lämplig vård vid behov."
+    "medicalText": "RappGym är en träningslogg. AI-förslag är allmän träningsinformation, inte medicinsk rådgivning, diagnos eller behandling. Anpassa belastningen till din förmåga. Avbryt vid smärta, yrsel eller andra varningssignaler och sök lämplig vård vid behov.",
+    "decline": "Neka",
+    "declineExplain": "Utan godkända villkor kan du inte använda appen. Du kan logga ut och bestämma dig senare, eller radera ditt konto och all din data.",
+    "declineDelete": "Radera konto",
+    "declineDeleteConfirm": "Kontot och all din data raderas permanent. Fortsätta?"
   },
   "tonnageChart": {
     "title": "Tonnage",
@@ -896,5 +905,12 @@
   "workoutEdit": {
     "title": "Redigera passet",
     "couldNotSave": "Kunde inte spara passet."
+  },
+  "aiHistory": {
+    "kindPlan": "Plan",
+    "kindCustom": "Egen",
+    "kindAnalysis": "Analys",
+    "actions": "Åtgärder",
+    "open": "Visa"
   }
 }

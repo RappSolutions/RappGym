@@ -350,7 +350,10 @@
         "topExercise": "Häufigste Übung",
         "workouts": "Trainingseinheiten"
       }
-    }
+    },
+    "exportConfirm": "Protokoll als Excel-Datei herunterladen?",
+    "monthWorkouts_one": "{{count}} Training",
+    "monthWorkouts_other": "{{count}} Trainings"
   },
   "logSheet": {
     "1IdenticalSet": "+1 identischer Satz",
@@ -564,13 +567,13 @@
     "workoutsAndDaysAreOptional": "Optional: Wie viele Trainingseinheiten erstellt und auf wie viele Tage sie verteilt werden sollen (höchstens eine pro Tag). Lass beide Felder leer, damit die KI anhand deines Zwecks eine passende Aufteilung wählt. Alter, Größe, Gewicht und Tempo aus deinem Profil werden berücksichtigt.",
     "yourGoals": "Deine Ziele",
     "yourQuestionOrRequest": "Deine Frage oder dein Wunsch",
-    "yourWorkoutPlan": "Dein Trainingsplan"
+    "yourWorkoutPlan": "Dein Trainingsplan",
+    "disclaimer": "KI-Vorschlag, keine medizinische Beratung. Hör auf deinen Körper und brich bei Schmerzen ab."
   },
   "usersManager": {
     "created": "Erstellt",
     "activity": "Aktivität",
     "training": "Training",
-    "aiThisMonth": "KI diesen Monat",
     "membership": "Mitgliedschaft",
     "actions": "Aktionen",
     "moreActions": "Weitere Aktionen für {{who}}",
@@ -598,7 +601,9 @@
     "permanentlyDeleteAndAllTheir": "{{who}} und alle zugehörigen Trainingsdaten endgültig löschen?",
     "removeAdmin": "Adminrechte entziehen",
     "removeAdminFrom": "{{who}} die Adminrechte entziehen?",
-    "you": "du"
+    "you": "du",
+    "ai": "KI",
+    "aiHint": "KI-Anfragen diesen Monat / gesamt"
   },
   "workout": {
     "planWorkoutWithAi": "Trainingseinheit mit KI planen"
@@ -742,7 +747,11 @@
     "back": "Zurück zu RappGym",
     "footerLink": "Datenschutz & Daten",
     "medicalTitle": "Training, keine medizinische Versorgung",
-    "medicalText": "RappGym ist ein Trainingstagebuch. KI-Vorschläge sind allgemeine Trainingsinformationen, keine medizinische Beratung, Diagnose oder Behandlung. Wähle Lasten entsprechend deinen Fähigkeiten. Höre bei Schmerzen, Schwindel oder anderen Warnzeichen auf und suche bei Bedarf geeignete medizinische Hilfe."
+    "medicalText": "RappGym ist ein Trainingstagebuch. KI-Vorschläge sind allgemeine Trainingsinformationen, keine medizinische Beratung, Diagnose oder Behandlung. Wähle Lasten entsprechend deinen Fähigkeiten. Höre bei Schmerzen, Schwindel oder anderen Warnzeichen auf und suche bei Bedarf geeignete medizinische Hilfe.",
+    "decline": "Ablehnen",
+    "declineExplain": "Ohne Zustimmung zu den Bedingungen kannst du die App nicht nutzen. Du kannst dich abmelden und später entscheiden oder dein Konto mit allen Daten löschen.",
+    "declineDelete": "Konto löschen",
+    "declineDeleteConfirm": "Dein Konto und alle Daten werden dauerhaft gelöscht. Fortfahren?"
   },
   "tonnageChart": {
     "title": "Tonnage",
@@ -896,5 +905,12 @@
   "workoutEdit": {
     "title": "Training bearbeiten",
     "couldNotSave": "Training konnte nicht gespeichert werden."
+  },
+  "aiHistory": {
+    "kindPlan": "Plan",
+    "kindCustom": "Eigene",
+    "kindAnalysis": "Analyse",
+    "actions": "Aktionen",
+    "open": "Anzeigen"
   }
 }

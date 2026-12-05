@@ -38,7 +38,7 @@ Every rule from those files is kept below; rules contradicted by the current cod
 - The shared default location automatically gains each new equipment row. Ordinary users list only the default location and their own; private-location writes require dated supporter access, enforced by RLS.
 - Selected location is stored in localStorage (`src/lib/gym.ts`); no selection shows every exercise.
 - Active location is a header chip beside the avatar (ProfileMenu), always visible.
-- Location equipment is edited by the shared LocationEquipmentEditor (category-grouped, collapsed, all/none per group, photo scan) in Settings and in a nested drawer from the location chip; access via pure `canEditLocationEquipment` (default location = admin, else creator only).
+- Location equipment is edited by the shared LocationEquipmentEditor (flat, locale-sorted multi-column checklist with all/none and photo scan; not grouped by category because one equipment serves several categories, e.g. kettlebell in Power and Pull) in Settings and in a nested drawer from the location chip; access via pure `canEditLocationEquipment` (default location = admin, else creator only).
 - Supporters can create a location directly from the location drawer; it is selected automatically.
 - Location photo scans run only on explicit request via an authenticated server function; AI-matched exercises reduce to their equipment and only toggle `gym_equipment` (plus a description note) – locations never store per-exercise links.
 
@@ -68,6 +68,7 @@ Every rule from those files is kept below; rules contradicted by the current cod
 - Progress exercise selection is searchable, grouped by database categories.
 - Workout PDF and log Excel share pure `src/lib/workout-export.ts` (jspdf, SheetJS; statically imported, generated synchronously in the click so user activation survives); exports read completed facts only.
 - Log Excel is a multi-sheet report (raw, workouts, ISO weeks Monday-start, weekdays, exercises, categories, locations) built by pure `src/lib/log-report.ts`.
+- Logg groups workouts per ISO month (current month open, others collapsed) with a month summary of workouts, duration and tonnage (cards: in the heading, list: compact row); the Excel export requires ConfirmHost confirmation.
 
 ## 7. AI
 - AI analysis/planning/history live on the dedicated authenticated AI route.
@@ -81,6 +82,7 @@ Every rule from those files is kept below; rules contradicted by the current cod
 - Soft goals in owner-scoped `training_goals`, passed to AI as untrusted data.
 - Per-user exercise ratings in sparse `user_exercise_preferences` (missing = normal). Rating 1 is filtered server-side before the call; 5 is mandatory in the prompt – vetoes never depend on model obedience.
 - AI history context is compressed to the last 10 workout days plus latest kg per exercise/location – prompt size stays constant.
+- Every AI result shows a fixed i18n disclaimer (not medical advice); AI history is a month-grouped dense list (ISO date, kind analysis/plan/custom, first line) with row actions in a trailing "…" menu.
 
 ## 8. Internationalization
 - UI texts are i18next keys in `src/locales/{lang}.json`, typed from `sv.json`, fallback English; read via `useLanguage().t` or `i18n.getFixedT` on the server. Never inline sv/en pairs.
@@ -91,6 +93,7 @@ Every rule from those files is kept below; rules contradicted by the current cod
 - AI history stores the request language as FK to `languages`. Servers validate language-code format, not a fixed enum.
 - Intl formatting uses `intlLocale` and runtime `Intl.DisplayNames`.
 - Language choice via LanguagePicker / LanguageMenuSub (scales to any number of languages); choice persisted in browser storage. Original user notes are never translated in place.
+- Language pickers iterate public_languages() rows in sort_order, limited to languages with a locale file; locale files without a DB row are listed last (`orderLanguages`).
 
 ## 9. Auth, access and accounts
 - Sign-in with Google and Microsoft only; OAuth methods in a tested shared module; sign-in only on "/" of the app host (/auth redirects).
@@ -103,6 +106,7 @@ Every rule from those files is kept below; rules contradicted by the current cod
 - The root auth listener remounts the app only when the user id changes; same-user events only invalidate the router – saving metadata never closes open dialogs.
 - User-view bootstrap runs only inside the authenticated layout; public pages SSR without waiting for browser auth; identity changes remount the Outlet.
 - Preserve queries on view bootstrap/navigation; pending loaders can reject.
+- Terms can be declined via a low-emphasis link; declining is not stored and offers sign-out or account erasure (existing deleteMyAccount). Billing redirects reset busy state on bfcache `pageshow` so the account dialog stays closable after returning from Stripe.
 
 ## 10. Billing
 - Supporter: €4/month or €40/year, one RappGym Stripe product. Price IDs are code constants in `billing-policy.ts` (open question, see doc corrections).
@@ -136,6 +140,7 @@ Every rule from those files is kept below; rules contradicted by the current cod
 - Row actions live only in one trailing "..." overflow menu beside the row title.
 - Shared components per job: WorkoutEditDrawer (planned cards and Log; date field only when unfinished), LocationEquipmentEditor, EffortRuler (five integer zones on a token colour band; confirm buttons show the localized selection), Stopwatch, ConfirmHost, LogDatePicker, WorkoutSummary.
 - Nested drawers instead of navigating away (e.g. location equipment from the location drawer).
+- A "+" icon marks create actions only, never save/update. Expanding Mina mål or Statistics scrolls the section into view (shared hook).
 
 ## 15. Configuration
 - All developer tunables live in `src/config/app-config.ts`, one line each with an English `//` comment; brand palette in `appConfig.brand.colors`, derived defaults reference it.

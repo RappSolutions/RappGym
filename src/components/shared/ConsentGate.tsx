@@ -6,6 +6,10 @@ import { CURRENT_TERMS_VERSION, consentPrompt, latestConsent, type ConsentRow } 
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { Button } from "@/components/ui/button";
 import { ConsentPoints } from "@/components/shared/ConsentPoints";
+import { confirmDialog } from "@/components/shared/ConfirmHost";
+import { useServerFn } from "@tanstack/react-start";
+import { deleteMyAccount } from "@/lib/account.functions";
+import { toast } from "sonner";
 
 export const consentsQuery = (userId: string) => queryOptions({
   queryKey: ["user_consents", userId],
@@ -26,6 +30,17 @@ export function ConsentDialog({ mode, open, rows, onAccept, onOpenChange, saving
   const { t } = useLanguage();
   const blocking = mode !== "view";
   const latest = latestConsent(rows);
+  const [declined, setDeclined] = useState(false);
+  const [leaving, setLeaving] = useState(false);
+  const remove = useServerFn(deleteMyAccount);
+  // Declining is not stored: the user either signs out or erases the account.
+  async function signOut() { setLeaving(true); await supabase.auth.signOut(); window.location.assign("/"); }
+  async function erase() {
+    if (!(await confirmDialog(t("consent.declineDeleteConfirm")))) return;
+    setLeaving(true);
+    try { await remove({ data: { confirmation: "DELETE" } }); await signOut(); }
+    catch (e) { setLeaving(false); toast.error(e instanceof Error ? e.message : t("profileMenu.couldNotDelete")); }
+  }
   const title = mode === "first" ? t("consent.titleFirst") : mode === "update" ? t("consent.titleUpdate", { version: CURRENT_TERMS_VERSION }) : t("consent.title");
   const intro = mode === "first" ? t("consent.introFirst") : mode === "update" ? t("consent.introUpdate", { version: latest?.terms_version ?? 0 }) : t("consent.introView");
   return (
@@ -45,9 +60,20 @@ export function ConsentDialog({ mode, open, rows, onAccept, onOpenChange, saving
         )}
         <ConsentPoints />
         {error && <p className="text-sm text-destructive">{t("consent.error")}</p>}
-        <DialogFooter>
+        {blocking && declined && (
+          <div className="space-y-3 rounded-md border px-3 py-2 text-sm" role="status">
+            <p>{t("consent.declineExplain")}</p>
+            <div className="flex flex-wrap gap-2">
+              <Button variant="outline" size="sm" disabled={leaving} onClick={() => void signOut()}>{t("profileMenu.signOut")}</Button>
+              <Button variant="outline" size="sm" className="text-destructive" disabled={leaving} onClick={() => void erase()}>{t("consent.declineDelete")}</Button>
+              <Button variant="ghost" size="sm" disabled={leaving} onClick={() => setDeclined(false)}>{t("common.cancel")}</Button>
+            </div>
+          </div>
+        )}
+        <DialogFooter className="items-center">
+          {blocking && !declined && <Button variant="link" size="sm" className="h-auto px-1 text-xs font-normal text-muted-foreground" onClick={() => setDeclined(true)}>{t("consent.decline")}</Button>}
           {blocking
-            ? <Button onClick={onAccept} disabled={saving}>{mode === "first" ? t("consent.acceptFirst") : t("consent.acceptUpdate")}</Button>
+            ? <Button onClick={onAccept} disabled={saving || declined}>{mode === "first" ? t("consent.acceptFirst") : t("consent.acceptUpdate")}</Button>
             : <Button variant="outline" onClick={() => onOpenChange?.(false)}>{t("consent.close")}</Button>}
         </DialogFooter>
       </DialogContent>

@@ -1,24 +1,23 @@
 import { useState } from "react";
 import { useQueryClient, useSuspenseQuery } from "@tanstack/react-query";
 import { toast } from "sonner";
-import { ChevronDown, ChevronRight } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { supabase } from "@/integrations/supabase/client";
 import { useLanguage } from "@/lib/i18n";
 import { exerciseEquipmentQuery, exercisesQuery, type Gym } from "@/lib/gym";
-import { equipmentAt, gymEquipmentQuery, groupEquipmentByCategory } from "@/lib/exercise-locations";
+import { equipmentAt, gymEquipmentQuery } from "@/lib/exercise-locations";
+import { intlLocale } from "@/lib/i18n-core";
 import { LocationPhotoScan } from "@/components/settings/LocationPhotoScan";
 
 /** Equipment editor for one location, shared by Settings and the location drawer. */
 export function LocationEquipmentEditor({ gym }: { gym: Gym }) {
-  const { t, refName } = useLanguage();
+  const { t, refName, language } = useLanguage();
   const qc = useQueryClient();
   const { data: exercises } = useSuspenseQuery(exercisesQuery);
   const { data: links } = useSuspenseQuery(gymEquipmentQuery);
   const { data: equipment } = useSuspenseQuery(exerciseEquipmentQuery);
   const [busy, setBusy] = useState(false);
-  const [openGroups, setOpenGroups] = useState<Set<string>>(new Set());
   const here = equipmentAt(links, gym.id);
   const refreshLinks = () => qc.invalidateQueries({ queryKey: ["gym-equipment"] });
 
@@ -67,70 +66,21 @@ export function LocationEquipmentEditor({ gym }: { gym: Gym }) {
     void qc.invalidateQueries({ queryKey: ["gyms"] });
   }
 
-  const groups = groupEquipmentByCategory(
-    [...equipment].sort((a, b) => refName(a).localeCompare(refName(b))),
-    exercises,
-    (e) => ({ name: refName({ name: e.category, translations: e.category_translations }), color: e.category_color }),
-  ) as { categoryId: string | null; category: { name: string; color: string } | null; items: typeof equipment }[];
+  const sorted = [...equipment].sort((a, b) => refName(a).localeCompare(refName(b), intlLocale(language)));
+  const ids = sorted.map((q) => q.id);
+  const have = ids.filter((id) => here.has(id)).length;
 
   return (
     <div className="space-y-3">
       <LocationPhotoScan gymId={gym.id} onApply={(ids, eq) => applyScan(ids, eq)} />
-      <div className="divide-y rounded-lg border">
-        {groups.map((grp) => {
-          const key = grp.categoryId ?? "_other";
-          const open = openGroups.has(key);
-          const ids = grp.items.map((q) => q.id);
-          const have = ids.filter((id) => here.has(id)).length;
-          return (
-            <div key={key}>
-              <div className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-1 px-2 py-1">
-                <button
-                  type="button"
-                  className="flex min-w-0 items-center gap-2 py-1 text-left text-sm font-medium"
-                  aria-expanded={open}
-                  onClick={() =>
-                    setOpenGroups((s) => {
-                      const n = new Set(s);
-                      if (n.has(key)) n.delete(key);
-                      else n.add(key);
-                      return n;
-                    })
-                  }
-                >
-                  {open ? <ChevronDown className="size-4 shrink-0" /> : <ChevronRight className="size-4 shrink-0" />}
-                  {grp.category && (
-                    <span className="size-2.5 shrink-0 rounded-full" style={{ background: grp.category.color }} />
-                  )}
-                  <span className="truncate">{grp.category?.name ?? t("locationsManager.otherEquipment")}</span>
-                  <span className="shrink-0 text-xs text-muted-foreground">
-                    {have}/{ids.length}
-                  </span>
-                </button>
-                <div className="flex shrink-0 gap-1">
-                  <Button
-                    size="sm"
-                    variant="ghost"
-                    className="h-7 px-2 text-xs"
-                    disabled={busy || have === ids.length}
-                    onClick={() => void addLinks(ids)}
-                  >
-                    {t("locationsManager.all")}
-                  </Button>
-                  <Button
-                    size="sm"
-                    variant="ghost"
-                    className="h-7 px-2 text-xs"
-                    disabled={busy || have === 0}
-                    onClick={() => void removeLinks(ids.filter((id) => here.has(id)))}
-                  >
-                    {t("locationsManager.none")}
-                  </Button>
-                </div>
-              </div>
-              {open && (
-                <div className="grid gap-1 px-3 pb-2 sm:grid-cols-2">
-                  {grp.items.map((q) => {
+      <div className="rounded-lg border">
+        <div className="flex items-center gap-1 border-b px-2 py-1">
+          <span className="flex-1 text-sm font-medium">{t("locationsManager.equipment")} <span className="text-xs text-muted-foreground">{have}/{ids.length}</span></span>
+          <Button size="sm" variant="ghost" className="h-7 px-2 text-xs" disabled={busy || have === ids.length} onClick={() => void addLinks(ids)}>{t("locationsManager.all")}</Button>
+          <Button size="sm" variant="ghost" className="h-7 px-2 text-xs" disabled={busy || have === 0} onClick={() => void removeLinks(ids.filter((id) => here.has(id)))}>{t("locationsManager.none")}</Button>
+        </div>
+        <div className="grid gap-x-4 gap-y-1 px-3 py-2 sm:grid-cols-2 lg:grid-cols-3">
+          {sorted.map((q) => {
                     const n = exercises.filter((e) => e.equipment_id === q.id).length;
                     const link = links.find((l) => l.gym_id === gym.id && l.equipment_id === q.id);
                     return (
@@ -162,12 +112,8 @@ export function LocationEquipmentEditor({ gym }: { gym: Gym }) {
                         )}
                       </div>
                     );
-                  })}
-                </div>
-              )}
-            </div>
-          );
-        })}
+          })}
+        </div>
       </div>
       <p className="text-xs text-muted-foreground">{t("locationsManager.noEquipmentAlways")}</p>
     </div>

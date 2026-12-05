@@ -5,6 +5,7 @@ import type { Translation } from "./exercise-refs";
 import { useQuery } from "@tanstack/react-query";
 import { languagesQuery } from "./languages";
 import { translated } from "./exercise-refs";
+import { orderLanguages } from "./language-order";
 import { Button } from "@/components/ui/button";
 import { ChevronDown, Languages } from "lucide-react";
 import { DropdownMenu, DropdownMenuTrigger, DropdownMenuContent, DropdownMenuRadioGroup, DropdownMenuRadioItem, DropdownMenuSub, DropdownMenuSubTrigger, DropdownMenuSubContent } from "@/components/ui/dropdown-menu";
@@ -48,7 +49,8 @@ function Flag({ value }: { value: Language }) {
 function LanguageItems() {
   const { language, setLanguage } = useLanguage();
   const metadata = useLanguageMetadata();
-  return <DropdownMenuRadioGroup value={language} onValueChange={(v) => { const m = supportedLanguages.find((l) => l === v); if (m) setLanguage(m); }}>{supportedLanguages.map((l) => <DropdownMenuRadioItem key={l} value={l} className="h-11 gap-2"><Flag value={l} />{metadata(l)?.native_name ?? l}</DropdownMenuRadioItem>)}</DropdownMenuRadioGroup>;
+  const { data: rows = [] } = useQuery(languagesQuery);
+  return <DropdownMenuRadioGroup value={language} onValueChange={(v) => { const m = supportedLanguages.find((l) => l === v); if (m) setLanguage(m); }}>{orderLanguages(supportedLanguages, rows).map((l) => <DropdownMenuRadioItem key={l} value={l} className="h-11 gap-2"><Flag value={l} />{metadata(l)?.native_name ?? l}</DropdownMenuRadioItem>)}</DropdownMenuRadioGroup>;
 }
 /** Standalone language dropdown (scales to any number of languages). */
 export function LanguagePicker() {

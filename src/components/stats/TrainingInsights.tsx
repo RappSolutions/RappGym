@@ -10,6 +10,7 @@ import { quotaAllowed, quotaRemaining } from "@/lib/ai-quota";
 import { Link } from "@tanstack/react-router";
 import { Sparkles, LoaderCircle, Send, CalendarPlus, Check, RotateCcw, Square } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
+import { AiHistoryList } from "@/components/stats/AiHistoryList";
 import { analysisDateTime, suggestionRows } from "@/lib/workout-suggestions";
 import { insertPlannedExercises } from "@/lib/workout-edit";
 import { Button } from "@/components/ui/button";
@@ -557,27 +558,13 @@ export function TrainingInsights(props: TrainingInsightsProps) {
         )}
       </form>
       {scopedHistory.length > 0 && (
-        <div className="space-y-1">
-          <label htmlFor={`${id}-history`} className="text-sm font-semibold">
-            {t("trainingInsights.aiHistory")}
-          </label>
-          <select
-            id={`${id}-history`}
-            className="h-12 w-full rounded-md border border-input bg-background px-3 text-sm"
-            value={current?.id ?? ""}
-            disabled={busy || saving !== null}
-            onChange={(event) => setSelectedId(event.target.value || null)}
-          >
-            <option value="">{t("trainingInsights.pickAPreviousAnswer")}</option>
-            {scopedHistory.map((row) => (
-              <option key={row.id} value={row.id}>
-                {analysisDateTime(row.generatedAt)}
-                {row.gymId ? ` · ${gyms.find((g) => g.id === row.gymId)?.name ?? ""}` : ""}
-                {row.request.purpose || row.question ? ` · ${(row.request.purpose || row.question).slice(0, 70)}` : ""}
-              </option>
-            ))}
-          </select>
-        </div>
+        <AiHistoryList
+          rows={scopedHistory}
+          selectedId={current?.id ?? null}
+          disabled={busy || saving !== null}
+          onOpen={setSelectedId}
+          onReuse={(r) => { const row = scopedHistory.find((x) => x.id === r.id); if (row) reuseRequest(row.request, row.gymId); }}
+        />
       )}
       {!hasLog && mode !== "plan" && (
         <p className="text-sm text-muted-foreground">{t("trainingInsights.noWorkoutsLoggedYet")}</p>
@@ -689,6 +676,7 @@ export function TrainingInsights(props: TrainingInsightsProps) {
               </>
             )}
             <p className="text-xs leading-relaxed text-muted-foreground">{current.insights.caution}</p>
+            <p className="text-xs text-muted-foreground">{t("trainingInsights.disclaimer")}</p>
           </div>
         )}
       </div>

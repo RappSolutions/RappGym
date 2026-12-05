@@ -1,3 +1,4 @@
+import { confirmDialog } from "@/components/shared/ConfirmHost";
 import { useUserView } from "@/lib/user-view";
 import { insertPlannedExercises } from "@/lib/workout-edit";
 import type { RepsUnit } from "@/lib/reps-unit";
@@ -35,6 +36,7 @@ import { downloadLogXlsx, LOG_EXPORT_COLUMNS, logExportRows } from "@/lib/workou
 import { buildLogReport, REPORT_COLUMNS } from "@/lib/log-report";
 import { groupLogByWorkout, logRemovalOutcome, replanRows } from "@/lib/log-workouts";
 import { formatTonnage, tonnageSummary } from "@/lib/tonnage";
+import { groupByMonth, monthLogSummary } from "@/lib/month-groups";
 import {
   exercisesQuery,
   gymsQuery,
@@ -80,6 +82,7 @@ function LogPage() {
   const [entry, setEntry] = useState<LogEntry | null>(null);
   const [summaryId, setSummaryId] = useState<string | null>(null);
   const [overrides, setOverrides] = useState<Map<string, boolean>>(new Map());
+  const [monthOverrides, setMonthOverrides] = useState<Map<string, boolean>>(new Map());
   const [deleting, setDeleting] = useState<Group | null>(null);
   const [busy, setBusy] = useState(false);
   const [copying, setCopying] = useState<Group | null>(null);
@@ -95,6 +98,7 @@ function LogPage() {
   const byCode = new Map(exercises.map((e) => [e.code, localize(e)]));
   const rawByCode = new Map(exercises.map((e) => [e.code, e]));
   const groups = groupLogByWorkout(log);
+  const formatMinutes = (min: number) => (min >= 60 ? `${Math.floor(min / 60)} h ${min % 60} min` : `${min} min`);
   const titleOf = (g: Group) => g.entries[0]?.workout?.title ?? t("log.singleExercises");
   const isOpen = (g: Group) => overrides.get(g.key) ?? g.date === today;
   const summaryAction = (g: Group) => {
@@ -275,7 +279,7 @@ function LogPage() {
             {groups.length} {t("log.workouts")} · {log.reduce((n, x) => n + (x.sets ?? 1), 0)} {t("common.sets")}{(() => { const kg = tonnageSummary(log).kg; return kg ? ` · ${formatTonnage(kg, language)}` : ""; })()}
           </span>
           <span className="flex gap-1">
-            <Button variant="ghost" size="icon" disabled={!log.length} aria-label={t("log.exportExcel")} title={t("log.exportExcel")} onClick={() => { try { const rep = buildLogReport(log, exercises, gyms, t("log.report.weekdays").split(","), new Map(log.flatMap((x) => (x.workout_id && x.workout?.title ? [[x.workout_id, x.workout.title] as const] : []))));
+            <Button variant="ghost" size="icon" disabled={!log.length} aria-label={t("log.exportExcel")} title={t("log.exportExcel")} onClick={async () => { if (!(await confirmDialog(t("log.exportConfirm")))) return; try { const rep = buildLogReport(log, exercises, gyms, t("log.report.weekdays").split(","), new Map(log.flatMap((x) => (x.workout_id && x.workout?.title ? [[x.workout_id, x.workout.title] as const] : []))));
                   const sheet = (k: keyof typeof REPORT_COLUMNS) => ({ name: t(`log.report.sheet.${k}`), header: REPORT_COLUMNS[k].map((c) => t(`log.report.col.${c}`)), rows: rep[k] });
                   downloadLogXlsx([{ name: t("log.report.sheet.raw"), header: LOG_EXPORT_COLUMNS.map((c) => t(`log.col.${c}`)), rows: logExportRows(log, exercises, gyms) }, sheet("workouts"), sheet("weeks"), sheet("weekdayRows"), sheet("perExercise"), sheet("categories"), sheet("places")], todayISO()); } catch { toast.error(t("log.exportFailed")); } }}><FileSpreadsheet className="size-4" /></Button>
             {[false, true].map((c) => (
@@ -296,7 +300,26 @@ function LogPage() {
         </div>
       )}
       <div className={compact ? "divide-y rounded-xl border bg-card" : "space-y-4"}>
-        {groups.map((g) => {
+        {groupByMonth(groups, (g) => g.date).map(({ month, items }) => {
+          const mOpen = monthOverrides.get(month) ?? month === today.slice(0, 7);
+          const ms = monthLogSummary(items);
+          const msText = [t("log.monthWorkouts", { count: ms.workouts }), ms.minutes ? formatMinutes(ms.minutes) : null, ms.kg ? formatTonnage(ms.kg, language) : null].filter(Boolean).join(" · ");
+          const toggleMonth = () => setMonthOverrides((m) => new Map(m).set(month, !mOpen));
+          return <Fragment key={month}>
+            {compact ? (
+              <button type="button" aria-expanded={mOpen} onClick={toggleMonth} className="flex w-full items-center gap-2 bg-muted/60 px-3 py-1.5 text-left text-xs font-semibold">
+                {mOpen ? <ChevronDown className="size-3.5 shrink-0" /> : <ChevronRight className="size-3.5 shrink-0" />}
+                <span className="w-20 shrink-0 tabular-nums">{month}</span>
+                <span className="min-w-0 flex-1 truncate text-right font-normal text-muted-foreground">{msText}</span>
+              </button>
+            ) : (
+              <Button variant="ghost" aria-expanded={mOpen} onClick={toggleMonth} className="h-auto w-full justify-start gap-2 px-1 text-left">
+                {mOpen ? <ChevronDown className="size-4 shrink-0" /> : <ChevronRight className="size-4 shrink-0" />}
+                <span className="font-display text-lg font-bold tabular-nums">{month}</span>
+                <span className="min-w-0 truncate text-sm font-normal text-muted-foreground">{msText}</span>
+              </Button>
+            )}
+            {mOpen && items.map((g) => {
           const entries = workoutRecordingOrder(g.entries);
           const headers = logSectionHeaders(entries, g.entries[0]?.workout?.is_circuit ?? false);
           const sectionHeader = (i: number) => {
@@ -480,6 +503,8 @@ function LogPage() {
               </div>
             </section>
           );
+        })}
+          </Fragment>;
         })}
       </div>
       <AlertDialog

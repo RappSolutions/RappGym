@@ -1,3 +1,4 @@
+import { useScrollIntoViewOnOpen } from "@/hooks/use-scroll-into-view-on-open";
 import { useUserView } from "@/lib/user-view";
 import { confirmDialog } from "@/components/shared/ConfirmHost";
 import { useState } from "react";
@@ -133,8 +134,9 @@ export function GoalsCard() {
     </li>
   );
 
+  const scrollRef = useScrollIntoViewOnOpen<HTMLElement>(expanded);
   return (
-    <section className="space-y-4 border-t pt-3" aria-label={t("goalsCard.myGoals")}>
+    <section ref={scrollRef} className="scroll-mt-16 space-y-4 border-t pt-3" aria-label={t("goalsCard.myGoals")}>
       <Button
         variant="ghost"
         className="w-full justify-start gap-2 px-0"
@@ -175,7 +177,7 @@ export function GoalsCard() {
               aria-label={t("goalsCard.targetDateOptional")}
             />
             <Button type="submit" disabled={!text.trim()}>
-              <Plus className="size-4" />
+              {!editing && <Plus className="size-4" />}
               {editing ? t("common.save") : t("common.add")}
             </Button>
             {editing && (

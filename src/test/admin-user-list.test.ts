@@ -10,6 +10,7 @@ function user(id: string, values: Partial<AdminUserListRow> = {}): AdminUserList
     workouts: 0,
     sets: 0,
     aiRequestsThisMonth: 0,
+    aiRequestsTotal: 0,
     paidUntil: null,
     ...values,
   };

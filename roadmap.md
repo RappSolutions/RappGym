@@ -82,3 +82,10 @@
 - [x] Dela Träna i Övningar + Pass
 - [x] AI: fullbredd lägesväljare, ingen historik vald, bort 'Gå till passet'
 - [x] Round B: normalized content translations + dynamic locale registration, migration counts, regression tests and authenticated Playwright category/equipment/exercise editing (approved cap 21 credits).
+
+## Ideas (not scheduled)
+- Sale pricing via Stripe coupons/`billing_campaigns`, and a `billing_prices` table for permanent price changes (idea 18).
+- Tiers/capabilities model: `ai_tiers` → `tiers` + `tier_capabilities`, so levels are data.
+- Pro: Supporter may create one own location; Pro may create many and share them with others (ideas 19, 2; waits on `gym_members`).
+- `equipment_groups` if the equipment list grows beyond about 50 items.
+- Replace `phone-landscape` with layout driven by the actual available size (idea 22).

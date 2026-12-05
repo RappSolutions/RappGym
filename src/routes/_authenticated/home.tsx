@@ -1,9 +1,10 @@
+import { appConfig } from "@/config/app-config";
 import { intlLocale } from "@/lib/i18n-core";
 import { SupporterLink } from "@/components/shared/SupporterLink";
 import { isWorkoutFinished, workoutSetProgress } from "@/lib/circuit";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useSuspenseQuery } from "@tanstack/react-query";
-import { useMemo, useState } from "react";
+import { useMemo } from "react";
 import { Play, Sparkles } from "lucide-react";
 import { WorkoutBuilder } from "@/components/workout/WorkoutBuilder";
 import { useStartWorkout } from "@/components/workout/ActiveWorkout";
@@ -27,7 +28,7 @@ import {
   type PlannedRow,
 } from "@/lib/gym";
 import { useLanguage } from "@/lib/i18n";
-import rappgymLogo from "@/assets/RappGym_1024.png";
+import spotifyIcon from "@/assets/brand/spotify-icon.svg";
 
 export const Route = createFileRoute("/_authenticated/home")({
   staticData: { sitemap: false },
@@ -61,7 +62,6 @@ function HomePage() {
   const { data: gyms } = useSuspenseQuery(gymsQuery);
   const { data: links } = useSuspenseQuery(gymEquipmentQuery);
   const [gymId] = useSelectedGym();
-  const [spinning, setSpinning] = useState(false);
   const gym = gyms.find((g) => g.id === gymId) ?? gyms[0];
   const last = useMemo(() => lastByCode(log), [log]);
   const atPlace = exercisesAtLocation(
@@ -90,17 +90,10 @@ function HomePage() {
 
   return (
     <main className="space-y-4 px-4">
-      <div className="flex justify-center">
-        <img
-          src={rappgymLogo}
-          alt="RappGym"
-          width={240}
-          height={240}
-          onClick={() => setSpinning(true)}
-          onAnimationEnd={(e) => e.animationName === "landing-spin-hop" && setSpinning(false)}
-          className={`h-28 w-28 cursor-pointer object-contain md:h-48 md:w-48 ${spinning ? "is-spinning" : ""}`}
-        />
-      </div>
+      <a href={appConfig.spotifyPlaylist.url} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-2 text-sm font-medium hover:underline">
+        <img src={spotifyIcon} alt="Spotify" width={21} height={21} className="size-[21px] shrink-0" />
+        {appConfig.spotifyPlaylist.name}
+      </a>
       <section
         className="space-y-2 rounded-xl border-2 border-primary bg-card p-4"
         aria-label={t("home.trainNow")}

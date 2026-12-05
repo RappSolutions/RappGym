@@ -33,35 +33,3 @@ export function canEditLocationEquipment(
   return gym.is_default ? actor.isAdmin : gym.user_id === actor.userId;
 }
 
-export type EquipmentGroup<Q, C> = { categoryId: string | null; category: C | null; sort: number; items: Q[] };
-
-/** Groups equipment under the category most of its exercises belong to (ties: lowest sort); unused equipment lands in a trailing null group. */
-export function groupEquipmentByCategory<
-  Q extends { id: string },
-  E extends { equipment_id: string | null; category_id: string; category_sort: number },
->(equipment: Q[], exercises: E[], categoryOf: (e: E) => unknown = () => null): EquipmentGroup<Q, unknown>[] {
-  const groups = new Map<string | null, EquipmentGroup<Q, unknown>>();
-  for (const q of equipment) {
-    const counts = new Map<string, { n: number; sort: number; ex: E }>();
-    for (const e of exercises) {
-      if (e.equipment_id !== q.id) continue;
-      const c = counts.get(e.category_id) ?? { n: 0, sort: e.category_sort, ex: e };
-      c.n += 1;
-      counts.set(e.category_id, c);
-    }
-    let best: [string, { n: number; sort: number; ex: E }] | null = null;
-    for (const entry of counts) {
-      if (!best || entry[1].n > best[1].n || (entry[1].n === best[1].n && entry[1].sort < best[1].sort)) best = entry;
-    }
-    const key = best?.[0] ?? null;
-    const g = groups.get(key) ?? {
-      categoryId: key,
-      category: best ? categoryOf(best[1].ex) : null,
-      sort: best ? best[1].sort : Number.POSITIVE_INFINITY,
-      items: [],
-    };
-    g.items.push(q);
-    groups.set(key, g);
-  }
-  return [...groups.values()].sort((a, b) => a.sort - b.sort);
-}

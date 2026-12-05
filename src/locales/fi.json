@@ -350,7 +350,10 @@
         "topExercise": "Yleisin liike",
         "workouts": "Harjoitukset"
       }
-    }
+    },
+    "exportConfirm": "Ladataanko loki Excel-tiedostona?",
+    "monthWorkouts_one": "{{count}} treeni",
+    "monthWorkouts_other": "{{count}} treeniä"
   },
   "logSheet": {
     "1IdenticalSet": "+1 samanlainen sarja",
@@ -564,13 +567,13 @@
     "workoutsAndDaysAreOptional": "Valinnainen: kuinka monta harjoitusta luodaan ja kuinka monelle päivälle ne jaetaan (enintään yksi päivässä). Jätä molemmat tyhjiksi, niin tekoäly valitsee tarkoitukseesi sopivan kokonaisuuden. Profiilisi ikää, pituutta, painoa ja harjoittelutahtia käytetään.",
     "yourGoals": "Omat tavoitteet",
     "yourQuestionOrRequest": "Kysymyksesi tai pyyntösi",
-    "yourWorkoutPlan": "Harjoitussuunnitelmasi"
+    "yourWorkoutPlan": "Harjoitussuunnitelmasi",
+    "disclaimer": "Tekoälyn ehdotus, ei lääketieteellinen neuvo. Kuuntele kehoasi ja lopeta, jos tunnet kipua."
   },
   "usersManager": {
     "created": "Luotu",
     "activity": "Aktiivisuus",
     "training": "Harjoittelu",
-    "aiThisMonth": "Tekoäly tässä kuussa",
     "membership": "Jäsenyys",
     "actions": "Toiminnot",
     "moreActions": "Lisää toimintoja käyttäjälle {{who}}",
@@ -598,7 +601,9 @@
     "permanentlyDeleteAndAllTheir": "Poistetaanko {{who}} ja kaikki hänen harjoittelutietonsa pysyvästi?",
     "removeAdmin": "Poista ylläpito-oikeudet",
     "removeAdminFrom": "Poistetaanko käyttäjän {{who}} ylläpito-oikeudet?",
-    "you": "sinä"
+    "you": "sinä",
+    "ai": "AI",
+    "aiHint": "Tekoälypyynnöt tässä kuussa / yhteensä"
   },
   "workout": {
     "planWorkoutWithAi": "Suunnittele harjoitus tekoälyllä"
@@ -742,7 +747,11 @@
     "back": "Takaisin RappGymiin",
     "footerLink": "Yksityisyys ja tiedot",
     "medicalTitle": "Harjoittelua, ei terveydenhuoltoa",
-    "medicalText": "RappGym on harjoituspäiväkirja. Tekoälyehdotukset ovat yleistä harjoittelutietoa, eivät lääketieteellisiä neuvoja, diagnooseja tai hoitoa. Valitse suorituskykyysi sopivat kuormat. Lopeta, jos tunnet kipua, huimausta tai muita varoitusmerkkejä, ja hakeudu tarvittaessa asianmukaiseen hoitoon."
+    "medicalText": "RappGym on harjoituspäiväkirja. Tekoälyehdotukset ovat yleistä harjoittelutietoa, eivät lääketieteellisiä neuvoja, diagnooseja tai hoitoa. Valitse suorituskykyysi sopivat kuormat. Lopeta, jos tunnet kipua, huimausta tai muita varoitusmerkkejä, ja hakeudu tarvittaessa asianmukaiseen hoitoon.",
+    "decline": "Hylkää",
+    "declineExplain": "Et voi käyttää sovellusta hyväksymättä ehtoja. Voit kirjautua ulos ja päättää myöhemmin tai poistaa tilisi ja kaikki tietosi.",
+    "declineDelete": "Poista tili",
+    "declineDeleteConfirm": "Tilisi ja kaikki tietosi poistetaan pysyvästi. Jatketaanko?"
   },
   "tonnageChart": {
     "title": "Kokonaiskuorma",
@@ -896,5 +905,12 @@
   "workoutEdit": {
     "title": "Muokkaa treeniä",
     "couldNotSave": "Treenin tallennus epäonnistui."
+  },
+  "aiHistory": {
+    "kindPlan": "Suunnitelma",
+    "kindCustom": "Oma",
+    "kindAnalysis": "Analyysi",
+    "actions": "Toiminnot",
+    "open": "Näytä"
   }
 }

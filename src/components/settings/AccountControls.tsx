@@ -1,6 +1,6 @@
 import { MARKETING_ORIGIN } from "@/lib/site-host";
 import { AvatarSettings } from "@/components/settings/AvatarSettings";
-import { useState, type ReactNode } from "react";
+import { useEffect, useState, type ReactNode } from "react";
 import { consentsQuery } from "@/components/shared/ConsentGate";
 import { latestConsent } from "@/lib/consent";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
@@ -49,6 +49,12 @@ export function AccountControls({
   const qc = useQueryClient();
   const [confirmation, setConfirmation] = useState("");
   const [busy, setBusy] = useState(false);
+  // Leaving for Stripe keeps busy=true; a back navigation restores the page from bfcache with that state.
+  useEffect(() => {
+    const onShow = (e: PageTransitionEvent) => { if (e.persisted) setBusy(false); };
+    window.addEventListener("pageshow", onShow);
+    return () => window.removeEventListener("pageshow", onShow);
+  }, []);
   const consents = useQuery({ ...consentsQuery(consentUserId ?? userId), enabled: open });
   const consent = latestConsent(consents.data ?? []);
   const { data: membership } = useQuery({

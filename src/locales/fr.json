@@ -350,7 +350,10 @@
         "topExercise": "Exercice le plus fréquent",
         "workouts": "Séances"
       }
-    }
+    },
+    "exportConfirm": "Télécharger le journal en fichier Excel ?",
+    "monthWorkouts_one": "{{count}} séance",
+    "monthWorkouts_other": "{{count}} séances"
   },
   "logSheet": {
     "1IdenticalSet": "+1 série identique",
@@ -564,13 +567,13 @@
     "workoutsAndDaysAreOptional": "Facultatif : le nombre de séances à créer et le nombre de jours sur lesquels les répartir (au plus une par jour). Laissez les deux champs vides pour que l’IA choisisse une organisation adaptée à votre objectif. L’âge, la taille, le poids et le rythme de votre profil sont utilisés.",
     "yourGoals": "Vos objectifs",
     "yourQuestionOrRequest": "Votre question ou demande",
-    "yourWorkoutPlan": "Votre programme d’entraînement"
+    "yourWorkoutPlan": "Votre programme d’entraînement",
+    "disclaimer": "Suggestion de l'IA, pas un avis médical. Écoutez votre corps et arrêtez en cas de douleur."
   },
   "usersManager": {
     "created": "Créé le",
     "activity": "Activité",
     "training": "Entraînement",
-    "aiThisMonth": "IA ce mois-ci",
     "membership": "Adhésion",
     "actions": "Actions",
     "moreActions": "Autres actions pour {{who}}",
@@ -598,7 +601,9 @@
     "permanentlyDeleteAndAllTheir": "Supprimer définitivement {{who}} et toutes ses données d’entraînement ?",
     "removeAdmin": "Retirer les droits d’administration",
     "removeAdminFrom": "Retirer les droits d’administration de {{who}} ?",
-    "you": "vous"
+    "you": "vous",
+    "ai": "IA",
+    "aiHint": "Requêtes IA ce mois-ci / total"
   },
   "workout": {
     "planWorkoutWithAi": "Planifier une séance avec l’IA"
@@ -742,7 +747,11 @@
     "back": "Retour à RappGym",
     "footerLink": "Confidentialité et données",
     "medicalTitle": "De l’entraînement, pas des soins",
-    "medicalText": "RappGym est un journal d’entraînement. Les suggestions de l’IA sont des informations générales sur l’entraînement, pas un avis médical, un diagnostic ou un traitement. Choisissez des charges adaptées à vos capacités. Arrêtez-vous en cas de douleur, de vertiges ou d’autres signes d’alerte et consultez un professionnel de santé si nécessaire."
+    "medicalText": "RappGym est un journal d’entraînement. Les suggestions de l’IA sont des informations générales sur l’entraînement, pas un avis médical, un diagnostic ou un traitement. Choisissez des charges adaptées à vos capacités. Arrêtez-vous en cas de douleur, de vertiges ou d’autres signes d’alerte et consultez un professionnel de santé si nécessaire.",
+    "decline": "Refuser",
+    "declineExplain": "Vous ne pouvez pas utiliser l'app sans accepter les conditions. Vous pouvez vous déconnecter et décider plus tard, ou supprimer votre compte et toutes vos données.",
+    "declineDelete": "Supprimer le compte",
+    "declineDeleteConfirm": "Votre compte et toutes vos données seront supprimés définitivement. Continuer ?"
   },
   "tonnageChart": {
     "title": "Tonnage",
@@ -896,5 +905,12 @@
   "workoutEdit": {
     "title": "Modifier la séance",
     "couldNotSave": "Impossible d'enregistrer la séance."
+  },
+  "aiHistory": {
+    "kindPlan": "Plan",
+    "kindCustom": "Perso",
+    "kindAnalysis": "Analyse",
+    "actions": "Actions",
+    "open": "Afficher"
   }
 }

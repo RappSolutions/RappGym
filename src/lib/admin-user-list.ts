@@ -16,6 +16,7 @@ export type AdminUserListRow = {
   workouts: number;
   sets: number;
   aiRequestsThisMonth: number;
+  aiRequestsTotal: number;
   paidUntil: string | null;
 };
 

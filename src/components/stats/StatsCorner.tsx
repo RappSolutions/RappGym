@@ -1,3 +1,4 @@
+import { useScrollIntoViewOnOpen } from "@/hooks/use-scroll-into-view-on-open";
 import { appConfig } from "@/config";
 import { formatTonnage, rowTonnage, tonnageSummary } from "@/lib/tonnage";
 import { TonnageChart } from "@/components/stats/TonnageChart";
@@ -113,8 +114,9 @@ export function StatsCorner() {
     invalidate();
   }
 
+  const scrollRef = useScrollIntoViewOnOpen<HTMLElement>(open);
   return (
-    <section className="space-y-4 border-t pt-3" aria-label={t("statsCorner.statistics")}>
+    <section ref={scrollRef} className="scroll-mt-16 space-y-4 border-t pt-3" aria-label={t("statsCorner.statistics")}>
       <Button
         variant="ghost"
         className="w-full justify-start gap-2 px-0"
