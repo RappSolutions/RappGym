@@ -1,4 +1,5 @@
 # Roadmap
+- [x] Apply DOC_CORRECTIONS A–C: reviewed docs, AGENTS pointers, README and LAUNCH corrections; preserve LOVABLE block and leave D unchanged.
 - [x] Persist local stopwatch drafts in LogSheet and CircuitRunner; 12 targeted tests passed, no Playwright.
 - [x] Add public /about with Jonas's corrected story, supporter rationale, shared navigation; Playwright verified mobile/desktop layout, portrait, links and sitemap; 5 sitemap tests passed.
 - [x] Add router-derived rappgym.com sitemap and preserve robots crawler rules; HTTP 200/XML verified for all six public pages, no synthetic lastmod, 301 tests passed (Lean).

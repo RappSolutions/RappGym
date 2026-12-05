@@ -1,22 +1,22 @@
 # RappGym launch checklist
 
-## Pricing proposal, not an activated price
+## Approved pricing
 
 Price: **€4/month or €40/year** (approved), charged in EUR. Private locations with actual equipment are the paid benefit; core logging, history and exports remain free. The supporter default is 30 successful training-AI answers per UTC month, not unlimited. Free remains 10. This is not a hard limit on spending: parallel requests and admin calls still need a separate cost/concurrency budget before broad promotion.
 
-Validate willingness to pay with the first 10–20 active users, then reconsider 39 vs 49 SEK. Do not create or activate the Stripe price before the owner confirms the price and VAT treatment. No profitability claim: model usage, hosting, support, payment fees and taxes determine actual margin.
+No profitability claim: model usage, hosting, support, payment fees and taxes determine actual margin.
 
-## Stripe: existing Rapp Solutions account, separate RappGym product
+## Stripe: current state and remaining owner checks
 
-Stripe integration is connected using the existing-account option; the merchant/account identity still needs confirmation before live activation. Checkout code, customer mapping, subscription storage and a signature-verified webhook are implemented but **charging is disabled**.
+Stripe Supporter pricing is live in the existing Rapp Solutions account, using a separate RappGym product with recurring EUR prices of **€4/month** and **€40/year**. Product and month/year price IDs are code constants in `src/lib/billing-policy.ts`, not `RAPPGYM_STRIPE_PRODUCT_ID` / `RAPPGYM_STRIPE_PRICE_ID` environment variables.
 
-1. Confirm VAT collection, product tax classification, price, renewal/cancellation wording and any withdrawal-right requirements for the markets served.
-2. Create a separate product named **RappGym Supporter**, with a recurring monthly SEK price. Do not reuse the other tools' donation product or price. Use `app=rappgym` metadata for reports.
-3. Configure `RAPPGYM_STRIPE_PRODUCT_ID` and `RAPPGYM_STRIPE_PRICE_ID`. Product/price IDs are configuration, not private credentials.
-4. Publish the code, then register `https://rappgym.app/api/public/stripe-webhook` for `customer.subscription.created`, `.updated`, `.deleted`. Store its provider-issued signing secret as `RAPPGYM_STRIPE_WEBHOOK_SECRET` using the secure secret form.
-5. Configure Stripe Customer Portal to permit cancellation and show the agreed terms. Separate RappGym customer objects prevent this portal from exposing subscriptions to other tools.
-6. Test with Stripe test keys/price first: different receipt email, subscription renewal, duplicate/out-of-order events, failed payment, cancellation and account deletion. Use matching live/test configuration.
-7. Only after those checks set `RAPPGYM_BILLING_ENABLED=true`. No value is currently set by this implementation.
+Checkout is enabled when the Stripe key exists unless `RAPPGYM_BILLING_ENABLED="false"` (kill switch). Customer mapping and subscription storage are implemented. Subscription status syncs from Stripe per customer on read; the signature-verified webhook is optional.
+
+Remaining owner checks:
+1. Confirm VAT collection and Stripe Tax setup, product tax classification, renewal/cancellation wording and withdrawal-right requirements for the markets served.
+2. Verify Stripe Customer Portal cancellation and agreed terms. Separate RappGym customer objects prevent this portal from exposing subscriptions to other tools.
+3. If using the webhook, register `https://rappgym.app/api/public/stripe-webhook` for `customer.subscription.created`, `.updated`, `.deleted` and store its provider-issued signing secret as `RAPPGYM_STRIPE_WEBHOOK_SECRET` using the secure secret form.
+4. Verify subscription renewal, duplicate/out-of-order events, failed payment, cancellation and account deletion using matching test keys and test prices before exercising live billing.
 
 Identity is the authenticated app UUID. Checkout assigns the Stripe customer server-side and stores a unique mapping; receipt email never grants access. Webhooks retrieve the current subscription from Stripe, require RappGym metadata and the configured price, then upsert by subscription ID. Manual access records are separate from automated subscriptions. In Settings → Users, verify the real Stripe payment first, then record reference and paid date range. Manual access does not automatically update on refunds: the admin must change the end date.
 

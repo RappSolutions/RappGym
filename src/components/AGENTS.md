@@ -1,8 +1,1 @@
-- Active location is a header chip beside the avatar (ProfileMenu), not a menu item, so it is always visible.
-- WorkoutBuilder and ExercisePickList share a category/equipment selector and pure FK-based grouping of supplied location-filtered exercises; default to collapsed categories without search, so selection does not duplicate filtering or database reads.
-- Row actions in lists (users, exercises etc.) live only in one trailing "..." overflow menu beside the row title, never a mix of standalone buttons and a menu, so rows stay compact and consistent.
-- Components are grouped by domain: dotcom/ (public rappgym.com pages), workout/, exercises/, settings/, stats/, shared/; never by widget type, so one feature's files stay together.
-- In-app links to public pages (about, features, exercises, membership, privacy) are external links to MARKETING_ORIGIN in a new tab; rappgym.com is the only public site, with no app-side duplicates or redirects.
-- Timed exercises (reps_unit sec/min) show the shared Stopwatch in LogSheet and CircuitRunner; elapsed > 0 locks the value field and only the confirm button persists it, so a running clock never writes facts. Wake lock lives in src/hooks/use-wake-lock.ts.
-- Location equipment is edited by the shared LocationEquipmentEditor (category-grouped, collapsed, all/none per group, photo scan) in Settings and in a nested drawer from the location chip; drawer access uses pure canEditLocationEquipment (default=admin, else creator only), so both places share one editor.
-- Workout name/date edits use the shared WorkoutEditDrawer (planned cards and Logg); the pure workoutDetailsPatch changes scheduled_date only on unfinished workouts, so completed facts and log dates are never rewritten.
+Decisions for this area: docs/DECISIONS.md. Add new decisions there, not here.

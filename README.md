@@ -1,13 +1,13 @@
 # ![logo](./src/assets/RappGym_64.png) RappGym
 
-A mobile-first training log for a home gym (Gymstick HomeGym 3.0 and other locations). Browse illustrated exercise instructions, plan workouts (yourself or with AI), run them as circuits, log every set and follow your progress over time.
+A mobile-first training log for a home gym (Gymstick HomeGym 3.0 and other locations). Browse illustrated exercise instructions, plan workouts (yourself or with AI), run them linear or as circuits, log every set and follow your progress over time.
 
 Live: https://rappgym.app
 
 ## Features
 
-- **Exercise bank:** stored in the database and edited in the app (codes such as `LE6`, `PU1`), with categories, illustrations, Swedish/English text and per-location availability.
-- **Train:** planned workouts (own or AI) with a guided circuit runner. Each lap logs one completed set per exercise, and you can adjust loads between laps.
+- **Exercise bank:** stored in the database and edited in the app (codes such as `LE6`, `PU1`), with categories, illustrations, text in every configured language and per-location availability.
+- **Train:** planned workouts (own or AI) with a guided runner to run them linear or as circuits. Linear mode completes all sets of one exercise before the next; circuit mode logs one completed set per exercise per lap. You can adjust loads during the workout.
 - **Log:** completed facts only, grouped per workout with ISO dates and weekday. "Plan again" copies a workout with a new name, date, location and circuit setting.
 - **Statistics:** weight and set trends per exercise, filtered by location and period. Planned work is never counted.
 - **AI:** analysis and structured workout planning through Lovable AI Gateway, on explicit request only. It keeps a persistent history and uses finite per-user quotas.
@@ -126,7 +126,6 @@ erDiagram
     text reps_unit "reps|sec|min"
     text instructions
     jsonb image_urls
-    jsonb translations
     boolean is_active
   }
   EXERCISE_CATEGORIES {
@@ -261,19 +260,12 @@ erDiagram
 
 ## Adding a language (i18n)
 
-Example: Finnish, ISO 639-1 code `fi`. Translating texts is a separate later step.
-
-1. **Locale file:** copy `src/locales/en.json` to `src/locales/fi.json`. Keys must match `sv.json` (the typed source); values may stay untranslated.
-2. **Registration:** in `src/lib/i18n-core.ts`, import `fi.json`, add `fi: { translation: fi }` to `resources` and `"fi"` to `supportedLanguages`.
-3. **Flag:** upload a flag SVG as a lovable asset into `src/assets/flags/` (e.g. `finland.svg.asset.json`), import it in `src/lib/i18n.tsx` and add it to `LanguagePicker` (it currently lists `["sv", "en"]` and picks flag/label inline; extend both). Use image assets, not emoji flags.
-4. **Server functions:** add `"fi"` to `language: z.enum([...])` in `src/lib/training-insights.functions.ts`, `src/lib/location-scan.functions.ts` and `src/lib/user-view.functions.ts`.
-5. **Database:** no migration. Exercises, categories and equipment store English in base columns and other languages in `translations` jsonb keyed by language code (`{ "fi": { "name": "..." } }`). The category/equipment dialog shows one field per entry in `supportedLanguages` automatically.
-6. Run typecheck and tests.
+Add a locale JSON file and a `languages` row; no language-list code changes are needed. See [TRANSLATIONS.md](TRANSLATIONS.md) for the complete process.
 
 ## Public pages, memberships and launch
 
 - `/about`, `/features`, `/membership` and `/exercises` are public English pages; `/exercise-bank` retains the signed-in exercise workflow.
 - New ordinary users start at Gymmet with all equipment. Active supporters manage private locations in Settings.
 - Users can delete their account from the avatar menu; admins can search users and verify manual Stripe payments by account ID and date range.
-- Stripe Checkout/webhook code is prepared but charging is disabled pending approved product/price, VAT and webhook configuration.
-- See [LAUNCH.md](LAUNCH.md) for setup, pricing proposal, LinkedIn copy, legal checks and remaining security/verification work.
+- Stripe Supporter pricing is live at €4/month or €40/year in EUR. Checkout is enabled when the Stripe key exists unless `RAPPGYM_BILLING_ENABLED="false"`; subscription status syncs from Stripe on read, with an optional signature-verified webhook. VAT/Stripe Tax checks remain owner actions.
+- See [LAUNCH.md](LAUNCH.md) for current billing state, LinkedIn copy, legal checks and remaining security/verification work.

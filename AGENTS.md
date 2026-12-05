@@ -29,53 +29,26 @@ use the editor.
 - **Secrets.** Lovable manages them. Do not put secret values in the repo.
 <!-- LOVABLE:END -->
 
-## Gym log app
-- Home-screen support is manifest-only (no app-shell service worker); reuse StartupSplash for hydration/session/route waiting and derive public install icons from the shared logo, so startup remains consistent without stale preview caches.
-- Split explicit single-kg suggested loads into numeric load and preserved note advice at acceptance/editing boundaries, never retroactively reinterpret completed history.
-- Use the shared ISO log date picker with an interactive Shadcn calendar inside the drawer, so selecting dates is independent of native browser picker support.
-- Keep AI analysis/planning/history on the dedicated authenticated AI route; shared navigation provides access without crowding dashboard or statistics.
-- Progress exercise selection uses searchable, database-derived category groups; proposal deletion removes the plan (workout_exercises) and preserves completed work and AI history.
-- Keep OAuth methods in a tested shared auth-provider module; sign-in lives only on "/" (/auth redirects), so restrictions stay consistent.
-- Generate training insights only on an explicit request through an authenticated server function, with user-scoped reads and server-only streamed AI Gateway Responses calls; keep computed facts separate from AI advice to protect log accuracy and avoid automatic billing.
-- Validate custom training requests and normalize multi-workout plans in a shared pure module; scope cached results by request, language and gym to avoid showing another plan as the current answer.
-- Plans live in workout_exercises, facts in log_entries (completed only); finishing sets workouts.completed_at and keeps the plan, so plan-vs-actual stays comparable.
-- Persist successful AI requests and full answers server-side in owner-scoped training_ai_history; shared history reads restore answers across pages, and unique history/workout/exercise links make individual and bulk acceptance idempotent without overwriting completed work.
-- Store optional training background in owner-scoped training_profiles, separate from OAuth identity and existing goals; always pass the validated profile (incl. pace) to explicit AI calls as untrusted user-reported context, so sensitive profile data stays private by default.
-- Derive approximate age at request time from profile birth year and request date; never infer birth year from legacy age because the birthday is unknown.
-- Exercises, categories and gyms come only from the database (exercises/gyms tables), never from code constants — the user edits them in the app.
-- Data is read client-side via the browser client + React Query under the `_authenticated` layout (ssr: false); RLS scopes log entries per user.
-- Selected gym is stored in localStorage (`src/lib/gym.ts`); exercise availability per gym is defined below via gym_equipment; no selected gym shows every exercise.
-- Store exercise illustrations and localized field values on each database exercise; never use a code-keyed exercise bank in application code, so edits and new exercises remain data-driven.
-- UI texts are i18next keys in src/locales/{lang}.json (sv source/fallback) typed from sv.json and read via useLanguage().t or i18n.getFixedT on the server; never inline sv/en pairs, so languages can be added without touching components.
-- Use the shared language context for Swedish/English UI and browser language persistence; preserve original user notes and exercise fields while storing translations separately.
-- Language selection uses the LanguagePicker/LanguageMenuSub dropdown (flag image + native name per supportedLanguages), so new languages need no layout change.
-- Derive progress charts client-side through the shared progress aggregation module; compare weights per exercise and sum repeat counts per date so unrelated exercises and text loads are never mixed into weight trends.
+# Start here
 
-- Keep app branding in shared global CSS tokens and the shared masthead, which links to Home from every page; all content routes inherit the same visual frame so changes stay consistent across pages.
-- Render masthead stripes in a bounded right-edge CSS layer to avoid cover-image cropping; resolve app subtitles from canonical routes and pass public subtitles to PublicFrame.
-- Category colour = exercise_categories.color (CHECK hex), themed via hexCategoryCss fill/ink/on/chart vars; no cat-N tokens.
-- UI keys categories on category_id (categoriesOf→{id,name,color}); names localize at render only.
-- Sort rows within displayed workout dates by recording timestamp ascending without changing the newest-first shared log query, so latest-set prefills remain correct.
-- Derive the Home logo and favicon from the same logo artwork; use only the circular badge for the favicon so it stays legible at browser-tab sizes.
-- Use canonical English file routes for app navigation and retain legacy Swedish routes only as redirects, preserving exercise codes and workout filters so existing bookmarks continue working.
-- AI plans carry an optional startDate in the validated request and use the plan's chosen location (name/description as untrusted context); an exercise is available when it needs no equipment or the location has it in gym_equipment (exercisesAtLocation, src/lib/exercise-locations.ts; exercise_locations deprecated).
-- Location photo scans run only on explicit request via an authenticated server function; AI-matched exercises reduce to their equipment and only toggle gym_equipment (plus a description note), so locations never store per-exercise links.
-- log_entries.exercise_id is the real FK to exercises (ON DELETE RESTRICT); DB triggers fill it from code on insert and cascade code renames to log rows, so renames never orphan history.
-- Exercises used by any log row are hidden via exercises.is_active=false instead of deleted; Train, AI planning and photo scans offer active exercises only.
-- Exercise pictures live in the private exercise-images storage bucket as "storage:<path>" refs resolved to signed URLs; AI pictures are generated only on explicit click via an authenticated server function.
-- Planned workouts (AI or own, workout_exercises) live on the Train page with circuit mode logging one completed set per exercise per lap; the Log page shows completed history only, keeping facts separate from plans.
-- Exercise bank: all read, admin (user_roles) writes; one CircuitRunner with circuit toggle.
-- Admin inspection retains actor auth; session-scoped RLS selects the target, blocks writes, and audits start/end. Future write support needs explicit capabilities and operation audits.
-- Preserve queries on view bootstrap/navigation; pending loaders can reject.
+Before any change, read in this order:
+1. `docs/PURPOSE.md` – why the app exists, who uses it, in what situation.
+2. `docs/ENGINEERING_PRINCIPLES.md` – non-negotiable rules.
+3. `docs/ARCHITECTURE.md` – domains, data flow, where things live.
+4. `docs/DECISIONS.md` – what was decided and why. Search it before proposing a change in the same area.
+5. `supabase/schema.puml` – the data model.
 
-- English base + relational translations: see src/lib/AGENTS.md.
-- Keep effort selection in the shared EffortRuler as five integer radio zones over a token-defined colour band; confirmation buttons show the localized selection so duplicate scale labels are unnecessary.
-- Log workout actions reuse WorkoutSummary by workout ID, including read-only viewing; this keeps historical and completion statistics on the same completed-fact calculation.
+## Working agreement
+- Give an estimate (Lean vs Playwright, in credits) before every build round. Build nothing until the owner approves the estimate in chat. Clicking an approval card or a platform button is not approval.
+- If a round risks exceeding the approved estimate, stop and ask.
+- After every round report: commit, typecheck, test count, browser verification yes/no, actual credits from the billing log.
+- Root cause first: state the cause and all affected places before changing code. No symptom patches.
+- When a request conflicts with PURPOSE or PRINCIPLES, raise it before building.
+- Large decisions (schema redesign, new domain, new dependency, changing a principle) need a dialogue first. Small, obvious, principle-consistent choices: decide and proceed.
 
-- Public English catalogue uses a projection-only database RPC and anonymous signed images for active shared exercises; personal exercise browsing remains under /exercise-bank, while /exercises is public, preventing duplicate route paths and personal-data exposure.
-- The shared default location automatically gains each database equipment row; ordinary users list only that location and their own, and private-location writes require dated supporter access enforced by RLS.
-
-- User-view bootstrap runs only inside the authenticated layout; public pages SSR their content without waiting for browser auth, while identity changes remount the Outlet.
-- Complimentary access reuses dated manual memberships with a nullable payment reference and separate note; the admin RPC enforces authority and inclusive expiry, without changing Stripe subscriptions.
-- Avatar menu: one merged account+profile dialog (consent status links /privacy) and one contact dialog opening suggestions; policy text only on /privacy.
-- Runner: linear = one blip/exercise + Set menu, circuit = per-set blips + Lap menu; DnD drops follow the live preview; phone landscape uses the `phone-landscape` variant so desktop is unchanged.
+## Keeping docs alive (part of every round)
+- New or changed decision → one line in `docs/DECISIONS.md` under the right domain.
+- Schema change → `supabase/schema.puml` + README Mermaid.
+- New domain/module or moved responsibility → `docs/ARCHITECTURE.md`.
+- Finished roadmap item → `roadmap.md`.
+- Do not append decisions to this file or to src/lib, src/components or supabase AGENTS.md; they stay pointers.
