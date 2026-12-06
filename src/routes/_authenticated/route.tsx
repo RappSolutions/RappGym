@@ -61,13 +61,13 @@ function AppFrame() {
   }
   return (
     <div className="app-sheet mx-auto min-h-screen max-w-2xl pb-24 md:max-w-4xl phone-landscape:max-w-none">
-      <header className="app-masthead mb-6 flex items-center justify-between gap-3 px-4 py-4 sm:px-6">
+      <header className="app-masthead mb-6 flex items-center justify-between gap-3 py-1.5 pl-1.5 pr-4 sm:pr-6">
         <Link
           to="/home"
           aria-label={t("nav.goToHome")}
           className="brand-wordmark flex min-w-0 items-center gap-3 font-display font-bold no-underline hover:opacity-90"
         >
-          <img src={logo} alt="" className="-my-3 size-[72px] shrink-0 sm:size-[80px]" />
+          <img src={logo} alt="" className="size-[72px] shrink-0 sm:size-[80px]" />
           <span className="min-w-0">
             <span className="block truncate text-2xl sm:text-3xl">RappGym.app</span>
             {page && <span className="block truncate text-sm font-normal sm:text-base">{page}</span>}

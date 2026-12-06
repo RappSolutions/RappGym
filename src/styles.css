@@ -205,7 +205,6 @@ body { background: var(--page-surround); }
   background-color: var(--brand-blue);
   background-image: var(--masthead-background);
   color: var(--primary-foreground);
-  border-bottom: 4px solid var(--brand-royal);
 }
 .app-masthead::before {
   content: "";
