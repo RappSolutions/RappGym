@@ -67,7 +67,7 @@ function AppFrame() {
           aria-label={t("nav.goToHome")}
           className="brand-wordmark flex min-w-0 items-center gap-3 font-display font-bold no-underline hover:opacity-90"
         >
-          <img src={logo} alt="" className="size-12 shrink-0 sm:size-14" />
+          <img src={logo} alt="" className="-my-3 size-[72px] shrink-0 sm:size-[80px]" />
           <span className="min-w-0">
             <span className="block truncate text-2xl sm:text-3xl">RappGym.app</span>
             {page && <span className="block truncate text-sm font-normal sm:text-base">{page}</span>}
