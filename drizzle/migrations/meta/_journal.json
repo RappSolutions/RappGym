@@ -421,6 +421,13 @@
       "when": 1796548460955,
       "tag": "0059_ai_provider_model_catalogue",
       "breakpoints": true
+    },
+    {
+      "idx": 60,
+      "version": "7",
+      "when": 1796550366293,
+      "tag": "0060_restrict_ai_catalogue_grants",
+      "breakpoints": true
     }
   ]
 }

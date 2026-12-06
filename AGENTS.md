@@ -52,3 +52,6 @@ Before any change, read in this order:
 - New domain/module or moved responsibility → `docs/ARCHITECTURE.md`.
 - Finished roadmap item → `roadmap.md`.
 - Do not append decisions to this file or to src/lib, src/components or supabase AGENTS.md; they stay pointers.
+
+## AI provider boundary
+- Keep inference in the server-only provider module and enforce catalogue selection there; the owner-approved gateway exception and schema rules are in docs/DECISIONS.md §7, so credentials and model overrides never become client authority.

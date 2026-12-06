@@ -24,7 +24,8 @@ Decide where a value belongs:
 | Kind of value | Lives in |
 |---|---|
 | Domain data the user/admin edits (exercises, categories, equipment, locations, languages, tiers) | Database |
-| Tunables a developer adjusts (defaults, steps, windows, TTLs, model name, brand colours) | `src/config/app-config.ts`, one line + English `//` comment each |
+| Tunables a developer adjusts (defaults, steps, windows, TTLs, brand colours) | `src/config/app-config.ts`, one line + English `//` comment each |
+| AI model catalogue, prices and active model per purpose | Database; `app-config.ts` keeps seed/defaults only |
 | UI text | `src/locales/{lang}.json` via i18n keys |
 | Credentials / signing keys | Secrets, never in repo |
 | Truly fixed facts (ISO formats, protocol constants) | Code constant, named, in one place |

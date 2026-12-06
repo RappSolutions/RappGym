@@ -158,6 +158,7 @@ entity training_ai_history {
   * today : date
   gym_id : uuid <<FK>>
   model : text
+  model_id : uuid <<FK ai_models RESTRICT, legacy NULL>>
   input_tokens, output_tokens : int
   cost_usd : numeric
   * generated_at : timestamptz
@@ -288,4 +289,31 @@ languages ||--o{ exercise_translations
 languages ||--o{ category_translations
 languages ||--o{ equipment_translations
 languages ||--o{ training_ai_history
+entity ai_providers {
+  * id : text <<PK>>
+  * name : text
+  * kind : text (lovable_gateway|azure_openai)
+  * created_at : timestamptz
+}
+entity ai_models {
+  * id : uuid <<PK, UQ(id,purpose)>>
+  * provider_id : text <<FK RESTRICT>>
+  * purpose : text (text|image)
+  * model_name : text <<UQ(provider_id,model_name,purpose)>>
+  * display_name : text
+  input_usd_per_mtoken : numeric <<required for text, >=0>>
+  output_usd_per_mtoken : numeric <<required for text, >=0>>
+  image_usd_per_image : numeric <<required for image, >=0>>
+  * is_active : boolean
+  * created_at : timestamptz
+}
+entity ai_active_models {
+  * purpose : text <<PK>>
+  * model_id : uuid <<composite FK(model_id,purpose) RESTRICT>>
+  * updated_at : timestamptz
+  updated_by : uuid
+}
+ai_providers ||--o{ ai_models : "RESTRICT"
+ai_models ||--o{ ai_active_models : "purpose match / RESTRICT"
+ai_models |o--o{ training_ai_history : "RESTRICT; no backfill"
 @enduml

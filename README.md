@@ -10,7 +10,7 @@ Live: https://rappgym.app
 - **Train:** planned workouts (own or AI) with a guided runner to run them linear or as circuits. Linear mode completes all sets of one exercise before the next; circuit mode logs one completed set per exercise per lap. You can adjust loads during the workout.
 - **Log:** completed facts only, grouped per workout with ISO dates and weekday. "Plan again" copies a workout with a new name, date, location and circuit setting.
 - **Statistics:** weight and set trends per exercise, filtered by location and period. Planned work is never counted.
-- **AI:** analysis and structured workout planning through Lovable AI Gateway, on explicit request only. It keeps a persistent history and uses finite per-user quotas.
+- **AI:** analysis and structured workout planning through Lovable AI or Microsoft Foundry, on explicit request only. It keeps a persistent history and uses finite per-user quotas.
 - **Home:** dashboard with key figures, the ongoing or today's workout, and soft goals.
 - **Access:** sign in with Google or Microsoft only. A global admin manages exercises, locations and users. Everyone else is a normal user who sees only their own data.
 - **Admin user view:** view an ordinary user's app read-only, retaining the admin identity. A persistent banner ends the view; session-scoped database rules block writes and audit start/end. Future support writes require explicit capabilities and operation-level auditing.
@@ -28,7 +28,7 @@ Live: https://rappgym.app
 - Tailwind CSS v4 with semantic design tokens in `src/styles.css`
 - PostgreSQL with row-level security, auth and storage on Lovable Cloud
 - React Query for client-side data reads
-- Lovable AI Gateway for training insights and exercise pictures
+- Server-only Lovable AI Gateway SDK / Microsoft Foundry provider for insights, photo scans and exercise pictures
 - Vitest for tests of the pure domain modules in `src/lib`
 
 ## Getting started
@@ -187,6 +187,33 @@ erDiagram
     smallint lap "actual circuit lap; NULL for legacy"
     smallint set_number "actual set ordinal; NULL for legacy"
   }
+  AI_PROVIDERS ||--o{ AI_MODELS : "RESTRICT"
+  AI_MODELS ||--o{ AI_ACTIVE_MODELS : "purpose match / RESTRICT"
+  AI_MODELS |o--o{ TRAINING_AI_HISTORY : "RESTRICT; legacy NULL"
+  AI_PROVIDERS {
+    text id PK
+    text name
+    text kind "lovable_gateway | azure_openai"
+    timestamptz created_at
+  }
+  AI_MODELS {
+    uuid id PK "unique(id,purpose)"
+    text provider_id FK
+    text purpose "text | image"
+    text model_name "unique(provider_id,model_name,purpose)"
+    text display_name
+    numeric input_usd_per_mtoken "text only; >=0"
+    numeric output_usd_per_mtoken "text only; >=0"
+    numeric image_usd_per_image "image only; >=0"
+    boolean is_active
+    timestamptz created_at
+  }
+  AI_ACTIVE_MODELS {
+    text purpose PK
+    uuid model_id FK "composite(model_id,purpose); active required"
+    timestamptz updated_at
+    uuid updated_by
+  }
   TRAINING_AI_HISTORY {
     uuid id PK
     uuid user_id
@@ -195,6 +222,8 @@ erDiagram
     int input_tokens
     int output_tokens
     numeric cost_usd
+    text model "recorded name"
+    uuid model_id FK "legacy NULL; no backfill"
     timestamptz generated_at
   }
   TRAINING_GOALS {
@@ -269,3 +298,23 @@ Add a locale JSON file and a `languages` row; no language-list code changes are 
 - Users can delete their account from the avatar menu; admins can search users and verify manual Stripe payments by account ID and date range.
 - Stripe Supporter pricing is live at €4/month or €40/year in EUR. Checkout is enabled when the Stripe key exists unless `RAPPGYM_BILLING_ENABLED="false"`; subscription status syncs from Stripe on read, with an optional signature-verified webhook. VAT/Stripe Tax checks remain owner actions.
 - See [LAUNCH.md](LAUNCH.md) for current billing state, LinkedIn copy, legal checks and remaining security/verification work.
+
+## Foundry catalogue example
+
+Secrets `FOUNDRY_ENDPOINT` and `FOUNDRY_API_KEY` are entered through Lovable’s secure form.
+Endpoint shape: `https://YOUR-RESOURCE.openai.azure.com/openai/v1` (resource root also accepted); no `api-version`.
+Text and image deployments use the same resource and credentials. `model_name` must be the **deployment name**, not the underlying GPT model name.
+
+Example row (not automatically inserted or activated; replace deployment/display name and **illustrative prices** with your own):
+
+```sql
+INSERT INTO public.ai_models
+  (provider_id, purpose, model_name, display_name, input_usd_per_mtoken, output_usd_per_mtoken)
+VALUES
+  ('foundry', 'text', 'rappgym-gpt-deployment', 'Foundry GPT', 1.25, 10);
+-- For an image row: purpose='image', token prices NULL, image_usd_per_image set.
+```
+
+Choose the new model under Settings → AI models, or compare it on one admin AI request.
+Retire via `is_active=false`; do not delete. A retired active model fails explicitly until another is selected.
+Prices are configured USD estimates; historical `cost_usd` is never recalculated. Lovable seeds preserve the earlier text estimate; the new image seed is 0.15 USD/image, not an invoice.

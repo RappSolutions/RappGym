@@ -71,15 +71,39 @@ export async function generateStructured<T>(request: Request, resolved: Resolved
       throw new Error("aiModels.unsupported");
     }) };
   });
-  const stream = await streamResponse({ model: model.model_name, input,
+  const common = { input,
     ...(instructions ? { instructions } : {}),
-    text: { format: { type: "json_schema", name: "rappgym_result", strict: true, schema: await zodSchema(schema).jsonSchema } },
-    ...(model.model_name !== "openai/chat-latest" ? { reasoning: { effort: "low", summary: "auto" }, include: ["reasoning.encrypted_content"] } : {}),
-  }, { signal: request.signal, maxRetries: 0 });
+    text: { format: { type: "json_schema" as const, name: "rappgym_result", strict: true, schema: { ...await zodSchema(schema).jsonSchema } } },
+  };
+  // Literal discriminants are required by the SDK's model-specific payload union.
+  // This dispatch validates protocol contracts; the DB still chooses the model.
+  const reasoning = { reasoning: { effort: "low" as const, summary: "auto" as const }, include: ["reasoning.encrypted_content" as const] };
+  const payload = ((): Parameters<typeof streamResponse>[0] => {
+    switch (model.model_name) {
+      case "openai/chat-latest": return { ...common, model: model.model_name };
+      case "openai/gpt-5": return { ...common, ...reasoning, model: model.model_name };
+      case "openai/gpt-5-mini": return { ...common, ...reasoning, model: model.model_name };
+      case "openai/gpt-5-nano": return { ...common, ...reasoning, model: model.model_name };
+      case "openai/gpt-5.2": return { ...common, ...reasoning, model: model.model_name };
+      case "openai/gpt-5.4": return { ...common, ...reasoning, model: model.model_name };
+      case "openai/gpt-5.4-mini": return { ...common, ...reasoning, model: model.model_name };
+      case "openai/gpt-5.4-nano": return { ...common, ...reasoning, model: model.model_name };
+      case "openai/gpt-5.4-pro": return { ...common, ...reasoning, model: model.model_name };
+      case "openai/gpt-5.5": return { ...common, ...reasoning, model: model.model_name };
+      case "openai/gpt-5.5-pro": return { ...common, ...reasoning, model: model.model_name };
+      case "openai/gpt-5.6-luna": return { ...common, ...reasoning, model: model.model_name };
+      case "openai/gpt-5.6-sol": return { ...common, ...reasoning, model: model.model_name };
+      case "openai/gpt-5.6-terra": return { ...common, ...reasoning, model: model.model_name };
+      case "openai/gpt-6-astra": return { ...common, ...reasoning, model: model.model_name };
+      default: throw new Error("aiModels.unsupported");
+    }
+  })();
+  const stream = await streamResponse(payload, { signal: request.signal, maxRetries: 0 });
   let response: z.infer<typeof completedResponse> | undefined;
   for await (const event of stream) {
     if (event.type === "response.completed") response = completedResponse.parse(event.response);
-    if (event.type === "response.failed" || event.type === "response.incomplete" || event.type === "error") throw new Error("aiModels.requestFailed");
+    // The SDK throws GatewayError for failed/error frames; incomplete remains a native event.
+    if (event.type === "response.incomplete") throw new Error("aiModels.requestFailed");
   }
   if (!response) throw new Error("aiModels.requestFailed");
   const text = response.output.flatMap((item) => item.content ?? []).filter((part) => part.type === "output_text").map((part) => part.text ?? "").join("");

@@ -1,4 +1,17 @@
 {
+  "aiModels": {
+    "title": "KI-Modelle",
+    "text": "Text / Fotoscan",
+    "image": "Übungsbilder",
+    "tokenPrice": "{{input}} / {{output}} USD pro 1M Tokens",
+    "imagePrice": "{{price}} USD pro Bild",
+    "adminOnly": "Die Modellauswahl erfordert einen Administrator.",
+    "unavailable": "Das aktive KI-Modell fehlt, ist deaktiviert oder hat den falschen Zweck.",
+    "notConfigured": "Foundry ist nicht konfiguriert. Endpunkt und API-Schlüssel prüfen.",
+    "unsupported": "Das Modell hat keinen kompatiblen API-Vertrag.",
+    "requestFailed": "Die KI-Anfrage ist fehlgeschlagen. Kein anderer Anbieter wurde aufgerufen.",
+    "noImage": "Die KI hat kein Bild zurückgegeben."
+  },
   "userView": {
     "viewAs": "Als Benutzer ansehen",
     "viewing": "Ansicht für {{name}}",

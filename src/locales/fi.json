@@ -1,4 +1,17 @@
 {
+  "aiModels": {
+    "title": "Tekoälymallit",
+    "text": "Teksti / kuvaskannaus",
+    "image": "Harjoituskuvat",
+    "tokenPrice": "{{input}} / {{output}} USD / 1M tokenia",
+    "imagePrice": "{{price}} USD / kuva",
+    "adminOnly": "Mallin valinta vaatii ylläpitäjän.",
+    "unavailable": "Aktiivinen tekoälymalli puuttuu, on poistettu käytöstä tai sen tarkoitus on väärä.",
+    "notConfigured": "Foundrya ei ole määritetty. Tarkista päätepiste ja API-avain.",
+    "unsupported": "Mallilla ei ole yhteensopivaa API-sopimusta.",
+    "requestFailed": "Tekoälypyyntö epäonnistui. Toista palveluntarjoajaa ei kutsuttu.",
+    "noImage": "Tekoäly ei palauttanut kuvaa."
+  },
   "userView": {
     "viewAs": "Näytä käyttäjänä",
     "viewing": "Käyttäjän {{name}} näkymä",

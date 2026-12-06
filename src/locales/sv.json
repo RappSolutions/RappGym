@@ -1,4 +1,17 @@
 {
+  "aiModels": {
+    "title": "AI-modeller",
+    "text": "Text / fotoskanning",
+    "image": "Övningsbilder",
+    "tokenPrice": "{{input}} / {{output}} USD per 1M tokens",
+    "imagePrice": "{{price}} USD per bild",
+    "adminOnly": "Modellval kräver administratör.",
+    "unavailable": "Aktiv AI-modell saknas, är pensionerad eller har fel syfte.",
+    "notConfigured": "Foundry är inte konfigurerat. Kontrollera endpoint och API-nyckel.",
+    "unsupported": "Modellen saknar ett kompatibelt API-kontrakt.",
+    "requestFailed": "AI-anropet misslyckades. Ingen annan provider har anropats.",
+    "noImage": "AI returnerade ingen bild."
+  },
   "userView": {
     "viewAs": "Visa som användare",
     "viewing": "Visar {{name}}",

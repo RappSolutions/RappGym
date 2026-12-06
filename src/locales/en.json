@@ -1,4 +1,17 @@
 {
+  "aiModels": {
+    "title": "AI models",
+    "text": "Text / photo scan",
+    "image": "Exercise images",
+    "tokenPrice": "{{input}} / {{output}} USD per 1M tokens",
+    "imagePrice": "{{price}} USD per image",
+    "adminOnly": "Model selection requires an administrator.",
+    "unavailable": "The active AI model is missing, retired or has the wrong purpose.",
+    "notConfigured": "Foundry is not configured. Check the endpoint and API key.",
+    "unsupported": "The model has no compatible API contract.",
+    "requestFailed": "The AI request failed. No other provider was called.",
+    "noImage": "AI returned no image."
+  },
   "userView": {
     "viewAs": "View as user",
     "viewing": "Viewing {{name}}",

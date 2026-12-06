@@ -1,4 +1,17 @@
 {
+  "aiModels": {
+    "title": "Modèles IA",
+    "text": "Texte / analyse photo",
+    "image": "Images d’exercices",
+    "tokenPrice": "{{input}} / {{output}} USD par 1M tokens",
+    "imagePrice": "{{price}} USD par image",
+    "adminOnly": "La sélection du modèle nécessite un administrateur.",
+    "unavailable": "Le modèle IA actif est absent, retiré ou destiné à un autre usage.",
+    "notConfigured": "Foundry n’est pas configuré. Vérifiez le point de terminaison et la clé API.",
+    "unsupported": "Le modèle ne possède pas de contrat API compatible.",
+    "requestFailed": "La requête IA a échoué. Aucun autre fournisseur n’a été appelé.",
+    "noImage": "L’IA n’a renvoyé aucune image."
+  },
   "userView": {
     "viewAs": "Voir en tant qu’utilisateur",
     "viewing": "Vue de {{name}}",

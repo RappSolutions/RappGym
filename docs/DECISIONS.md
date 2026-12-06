@@ -84,6 +84,12 @@ Every rule from those files is kept below; rules contradicted by the current cod
 - AI history context is compressed to the last 10 workout days plus latest kg per exercise/location – prompt size stays constant.
 - Every AI result shows a fixed i18n disclaimer (not medical advice); AI history is a month-grouped dense list (ISO date, kind analysis/plan/custom, first line) with row actions in a trailing "…" menu.
 
+- 2026-12-06: Explicit exception to the untouched LOVABLE block’s “Keep model calls on Lovable’s gateway”: all three app AI flows may use Microsoft Foundry through one server-only provider module alongside Lovable Gateway SDK – owner-approved own-account GPT deployments, no automatic provider fallback.
+- 2026-12-06: Providers, models, prices and active text/image selection are normalized DB data with explicit ON DELETE RESTRICT FKs; app-config keeps seed/defaults only – new deployments require rows, not model-selection code changes. Lovable requests must fit a generated SDK surface contract; unsupported contracts fail explicitly.
+- 2026-12-06: Catalogue is authenticated read-only; admin global changes use a role-checked RPC and request overrides are checked server-side – ordinary users cannot alter model selection.
+- 2026-12-06: training_ai_history.model_id is nullable for untouched legacy rows and populated on new requests; recorded model name and cost remain generation-time facts – no backfill or recalculation.
+- 2026-12-06: Image catalogue pricing is a configured USD-per-image estimate (seed 0.15 USD), not an invoice; text seed preserves the prior 1.25/10 USD-per-million estimate – owner edits provider/model prices in the catalogue.
+
 ## 8. Internationalization
 - UI texts are i18next keys in `src/locales/{lang}.json`, typed from `sv.json`, fallback English; read via `useLanguage().t` or `i18n.getFixedT` on the server. Never inline sv/en pairs.
 - UI locales register through eager `import.meta.glob`; language metadata (native name, flag) comes from the `languages` table, code badge when no flag – adding a language needs a locale file and a `languages` row, no code edits.

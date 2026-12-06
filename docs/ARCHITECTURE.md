@@ -8,7 +8,7 @@ Decisions with their reasons are in DECISIONS.md.
 - Lovable Cloud: PostgreSQL with RLS, Auth (Google + Microsoft OAuth only), Storage (private buckets).
 - Reads: browser client + React Query under the `_authenticated` layout (ssr: false).
 - Writes needing privilege, AI, Stripe, email: server functions `src/lib/*.functions.ts` and `*.server.ts`.
-- AI: Lovable AI Gateway, server-only, model from `appConfig.ai.model`.
+- AI: server-only `src/lib/ai/provider.server.ts` resolves DB model/provider selection; Lovable Gateway SDK or Microsoft Foundry OpenAI-compatible API, never automatic fallback.
 - Two hosts, one codebase: rappgym.com = public marketing (SSR), rappgym.app = the app (`src/lib/site-host.ts`).
 
 ## Code layout
@@ -51,10 +51,12 @@ Decisions with their reasons are in DECISIONS.md.
 - Client-only drafts (runner cursor, stopwatch) live in localStorage until confirmed; a running clock never writes facts.
 
 ### 5. AI
-`training_ai_history` (insert-only for users), `training_goals`, `training_profiles`, `user_exercise_preferences`.
+`ai_providers`, `ai_models`, `ai_active_models`, `training_ai_history` (insert-only for users), `training_goals`, `training_profiles`, `user_exercise_preferences`.
 - Explicit request only, server-side, quota checked first via `ai_quota_status()`.
 - User data passed as untrusted context. Computed facts kept separate from AI advice.
 - Vetoes (rating 1) filtered server-side, not by prompt.
+- Catalogue reads use authenticated RLS; only the admin-only `set_active_ai_model` RPC switches global purpose selection. Request overrides are server-validated.
+- New history records the model FK and generation-time price calculation; legacy history is never backfilled. Foundry text/images share endpoint/key secrets.
 
 ### 6. Account, access and billing
 `user_roles`, `user_consents`, `ai_tiers`, `user_ai_quotas`, `user_memberships`, `billing_accounts`, `billing_subscriptions`, `admin_user_views`, `admin_notification_events`.

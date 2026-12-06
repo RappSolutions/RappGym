@@ -11,7 +11,7 @@ const imageSchema = z.string().max(4_000_000).refine((s) => /^https?:\/\//i.test
 export const scanLocationPhoto = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
   .inputValidator(z.object({ gymId: z.string().uuid(), image: imageSchema, language: languageCodeSchema, modelId: z.string().uuid().optional() }))
-  .handler(async ({ data, context }): Promise<{ equipmentIds: string[]; equipment: string; error: string | null }> => {
+  .handler(async ({ data, context }): Promise<{ equipmentIds: string[]; equipment: string; error: string | null; costUsd?: number | null }> => {
     const { supabase, userId } = context;
     await assertUserViewWritable(supabase, data.language);
     const fail = (error: string) => ({ equipmentIds: [], equipment: "", error });
@@ -24,11 +24,13 @@ export const scanLocationPhoto = createServerFn({ method: "POST" })
       const { resolveModel } = await import("@/lib/ai/provider.server");
       const model = await resolveModel(supabase, userId, "text", data.modelId);
       const { scanLocationImage } = await import("@/lib/ai/location-scan.server");
-      const { output } = await scanLocationImage(getRequest(), model, data.image, exercises.map(({ code, name, equipment, category }) => ({ code, name, equipment, category })), data.language);
+      const { output, inputTokens, outputTokens } = await scanLocationImage(getRequest(), model, data.image, exercises.map(({ code, name, equipment, category }) => ({ code, name, equipment, category })), data.language);
+      const { aiCostUsd } = await import("@/lib/ai-cost");
+      const costUsd = inputTokens != null && outputTokens != null ? aiCostUsd(model.model, inputTokens, outputTokens) : null;
       const wanted = new Set(output.codes.map((c) => c.toUpperCase()));
       // Matched exercises only reveal which stations exist; the location stores equipment, never exercise links.
       const equipmentIds = [...new Set(exercises.filter((e) => wanted.has(e.code.toUpperCase()) && e.equipment_id).map((e) => e.equipment_id as string))];
-      return { equipmentIds, equipment: output.equipment.slice(0, 300), error: null };
+      return { equipmentIds, equipment: output.equipment.slice(0, 300), error: null, costUsd };
     } catch (err) {
       if (err instanceof Error && err.message.startsWith("aiModels.")) return fail(i18n.getFixedT(data.language)(err.message as "aiModels.unavailable"));
       const { APICallError } = await import("ai");

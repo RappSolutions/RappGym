@@ -1,4 +1,17 @@
 {
+  "aiModels": {
+    "title": "Modelos de IA",
+    "text": "Texto / escaneo de fotos",
+    "image": "Imágenes de ejercicios",
+    "tokenPrice": "{{input}} / {{output}} USD por 1M tokens",
+    "imagePrice": "{{price}} USD por imagen",
+    "adminOnly": "La selección del modelo requiere un administrador.",
+    "unavailable": "El modelo de IA activo falta, está retirado o tiene un propósito incorrecto.",
+    "notConfigured": "Foundry no está configurado. Revisa el endpoint y la clave API.",
+    "unsupported": "El modelo no tiene un contrato API compatible.",
+    "requestFailed": "La solicitud de IA falló. No se llamó a otro proveedor.",
+    "noImage": "La IA no devolvió ninguna imagen."
+  },
   "userView": {
     "viewAs": "Ver como usuario",
     "viewing": "Viendo a {{name}}",
