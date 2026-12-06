@@ -70,6 +70,106 @@ export type Database = {
         }
         Relationships: []
       }
+      ai_active_models: {
+        Row: {
+          model_id: string
+          purpose: string
+          updated_at: string
+          updated_by: string | null
+        }
+        ComputedFields: never
+        Insert: {
+          model_id: string
+          purpose: string
+          updated_at?: string
+          updated_by?: string | null
+        }
+        Update: {
+          model_id?: string
+          purpose?: string
+          updated_at?: string
+          updated_by?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "ai_active_models_model_id_purpose_fkey"
+            columns: ["model_id", "purpose"]
+            isOneToOne: false
+            referencedRelation: "ai_models"
+            referencedColumns: ["id", "purpose"]
+          },
+        ]
+      }
+      ai_models: {
+        Row: {
+          created_at: string
+          display_name: string
+          id: string
+          image_usd_per_image: number | null
+          input_usd_per_mtoken: number | null
+          is_active: boolean
+          model_name: string
+          output_usd_per_mtoken: number | null
+          provider_id: string
+          purpose: string
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          display_name: string
+          id?: string
+          image_usd_per_image?: number | null
+          input_usd_per_mtoken?: number | null
+          is_active?: boolean
+          model_name: string
+          output_usd_per_mtoken?: number | null
+          provider_id: string
+          purpose: string
+        }
+        Update: {
+          created_at?: string
+          display_name?: string
+          id?: string
+          image_usd_per_image?: number | null
+          input_usd_per_mtoken?: number | null
+          is_active?: boolean
+          model_name?: string
+          output_usd_per_mtoken?: number | null
+          provider_id?: string
+          purpose?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "ai_models_provider_id_fkey"
+            columns: ["provider_id"]
+            isOneToOne: false
+            referencedRelation: "ai_providers"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      ai_providers: {
+        Row: {
+          created_at: string
+          id: string
+          kind: string
+          name: string
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          id: string
+          kind: string
+          name: string
+        }
+        Update: {
+          created_at?: string
+          id?: string
+          kind?: string
+          name?: string
+        }
+        Relationships: []
+      }
       ai_tiers: {
         Row: {
           created_at: string
@@ -697,6 +797,7 @@ export type Database = {
           insights: NonNullable<Json>
           language: string
           model: string | null
+          model_id: string | null
           output_tokens: number | null
           request: NonNullable<Json>
           today: string
@@ -712,6 +813,7 @@ export type Database = {
           insights: NonNullable<Json>
           language: string
           model?: string | null
+          model_id?: string | null
           output_tokens?: number | null
           request: NonNullable<Json>
           today: string
@@ -726,6 +828,7 @@ export type Database = {
           insights?: NonNullable<Json>
           language?: string
           model?: string | null
+          model_id?: string | null
           output_tokens?: number | null
           request?: NonNullable<Json>
           today?: string
@@ -745,6 +848,13 @@ export type Database = {
             isOneToOne: false
             referencedRelation: "languages"
             referencedColumns: ["code"]
+          },
+          {
+            foreignKeyName: "training_ai_history_model_id_fkey"
+            columns: ["model_id"]
+            isOneToOne: false
+            referencedRelation: "ai_models"
+            referencedColumns: ["id"]
           },
         ]
       }
@@ -1178,6 +1288,10 @@ export type Database = {
       save_exercise_draft: {
         Args: { _base?: Json; _id?: string; _translations?: Json }
         Returns: string
+      }
+      set_active_ai_model: {
+        Args: { _model_id: string; _purpose: string }
+        Returns: undefined
       }
       set_manual_membership:
         | {

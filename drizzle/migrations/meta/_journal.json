@@ -414,6 +414,13 @@
       "when": 1796410208414,
       "tag": "0058_languages_public_rpc",
       "breakpoints": true
+    },
+    {
+      "idx": 59,
+      "version": "7",
+      "when": 1796548460955,
+      "tag": "0059_ai_provider_model_catalogue",
+      "breakpoints": true
     }
   ]
 }

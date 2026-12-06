@@ -33,7 +33,7 @@ export const appConfig = {
     categoryFallbackColor: brandColors.background.toLowerCase(), // Category colour used when none is set or recognised; lowercase for the HTML colour input and hex check.
   },
   ai: {
-    model: "openai/gpt-6-astra", // AI Gateway model for insights, plans and location scans.
+    catalogueSeed: { text: { model: "openai/gpt-6-astra", inputUsdPerMtoken: 1.25, outputUsdPerMtoken: 10 }, image: { model: "openai/gpt-image-2.5-sunburst", usdPerImage: 0.15 } }, // Initial catalogue defaults only; runtime models/prices come from DB. Image price is an estimate, not an invoice.
     planDefaults: { workoutCount: 1, periodDays: 1, sessionMinutes: 45 }, // Plan form prefill when no earlier plan request exists; counts are also the AI fallback.
     defaultUsage: { summary: { input: 4000, output: 1500 }, plan: { input: 4500, output: 3500 } }, // Token estimate per request mode before any history exists.
     supporterMonthlyQuota: 30, // AI requests per month included for supporters.

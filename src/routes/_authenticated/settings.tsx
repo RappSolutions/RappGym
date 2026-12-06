@@ -2,6 +2,7 @@ import { createFileRoute } from "@tanstack/react-router";
 import { ExerciseManager } from "@/components/exercises/ExerciseManager";
 import { UsersManager } from "@/components/settings/UsersManager";
 import { AiUsageManager } from "@/components/settings/AiUsageManager";
+import { AiModelsManager } from "@/components/settings/AiModelsManager";
 import { RefsManager } from "@/components/settings/RefsManager";
 import { SettingsBlock } from "@/components/settings/SettingsBlock";
 import { LocationsManager } from "@/components/settings/LocationsManager";
@@ -36,6 +37,7 @@ function SettingsPage() {
     <main className="space-y-3 px-4">
       <SettingsBlock title={t("common.users")}><UsersManager /></SettingsBlock>
       <SettingsBlock title={t("settings.aiQuotasUsage")}><AiUsageManager /></SettingsBlock>
+      <SettingsBlock title={t("aiModels.title")}><AiModelsManager /></SettingsBlock>
       <SettingsBlock title={t("settings.locations")}><LocationsManager /></SettingsBlock>
       <SettingsBlock title={t("settings.categories")}><RefsManager only="cat" /></SettingsBlock>
       <SettingsBlock title={t("common.equipment")}><RefsManager only="eq" /></SettingsBlock>

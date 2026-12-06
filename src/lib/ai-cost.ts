@@ -1,11 +1,16 @@
 import { intlLocale, type Language } from "./i18n-core";
 import { appConfig } from "@/config";
-/** Approximate AI Gateway price per 1M tokens (USD) and SEK conversion; the gateway bills in credits, so this is an estimate. */
-export const AI_PRICE_USD_PER_MTOKEN = { input: 1.25, output: 10 } as const;
+import type { AiModel } from "@/lib/ai-model-policy";
 export const SEK_PER_USD = appConfig.ai.sekPerUsd;
 
-export function aiCostUsd(inputTokens: number, outputTokens: number): number {
-  return (inputTokens * AI_PRICE_USD_PER_MTOKEN.input + outputTokens * AI_PRICE_USD_PER_MTOKEN.output) / 1_000_000;
+export function aiCostUsd(model: Pick<AiModel, "input_usd_per_mtoken" | "output_usd_per_mtoken">, inputTokens: number, outputTokens: number): number {
+  if (model.input_usd_per_mtoken == null || model.output_usd_per_mtoken == null) throw new Error("Missing token prices");
+  return (inputTokens * model.input_usd_per_mtoken + outputTokens * model.output_usd_per_mtoken) / 1_000_000;
+}
+
+export function imageCostUsd(model: Pick<AiModel, "image_usd_per_image">): number {
+  if (model.image_usd_per_image == null) throw new Error("Missing image price");
+  return model.image_usd_per_image;
 }
 
 export const DEFAULT_USAGE = appConfig.ai.defaultUsage;
@@ -19,9 +24,9 @@ export function estimateUsage(mode: "summary" | "plan", past: readonly { mode: s
 }
 
 /** "0,09 kr · 2 640 tokens" style text, Swedish or English number formatting. */
-export function formatAiCost(inputTokens: number, outputTokens: number, language: Language, approx = false) {
+export function formatAiCost(model: Pick<AiModel, "input_usd_per_mtoken" | "output_usd_per_mtoken">, inputTokens: number, outputTokens: number, language: Language, approx = false) {
   const locale = intlLocale(language);
-  const sek = aiCostUsd(inputTokens, outputTokens) * SEK_PER_USD;
+  const sek = aiCostUsd(model, inputTokens, outputTokens) * SEK_PER_USD;
   const kr = sek.toLocaleString(locale, { minimumFractionDigits: 2, maximumFractionDigits: 2 });
   const tokens = (inputTokens + outputTokens).toLocaleString(locale);
   return `${approx ? "~" : ""}${kr} kr · ${approx ? "~" : ""}${tokens} tokens`;

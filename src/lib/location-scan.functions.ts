@@ -10,7 +10,7 @@ const imageSchema = z.string().max(4_000_000).refine((s) => /^https?:\/\//i.test
 
 export const scanLocationPhoto = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
-  .inputValidator(z.object({ gymId: z.string().uuid(), image: imageSchema, language: languageCodeSchema }))
+  .inputValidator(z.object({ gymId: z.string().uuid(), image: imageSchema, language: languageCodeSchema, modelId: z.string().uuid().optional() }))
   .handler(async ({ data, context }): Promise<{ equipmentIds: string[]; equipment: string; error: string | null }> => {
     const { supabase, userId } = context;
     await assertUserViewWritable(supabase, data.language);
@@ -20,17 +20,17 @@ export const scanLocationPhoto = createServerFn({ method: "POST" })
     const { data: exerciseRows, error } = await supabase.from("exercises").select(EXERCISE_SELECT).eq("is_active", true);
     if (error) throw new Error(error.message);
     const exercises = (exerciseRows as unknown as Parameters<typeof normalizeExercise>[0][]).map(normalizeExercise);
-    const key = process.env["LOVABLE_API_KEY"];
-    if (!key) return fail(i18n.getFixedT(data.language)("server.aiIsNotConfiguredYet"));
     try {
+      const { resolveModel } = await import("@/lib/ai/provider.server");
+      const model = await resolveModel(supabase, userId, "text", data.modelId);
       const { scanLocationImage } = await import("@/lib/ai/location-scan.server");
-      const result = scanLocationImage(getRequest(), key, data.image, exercises.map(({ code, name, equipment, category }) => ({ code, name, equipment, category })), data.language);
-      const output = await result.output;
+      const { output } = await scanLocationImage(getRequest(), model, data.image, exercises.map(({ code, name, equipment, category }) => ({ code, name, equipment, category })), data.language);
       const wanted = new Set(output.codes.map((c) => c.toUpperCase()));
       // Matched exercises only reveal which stations exist; the location stores equipment, never exercise links.
       const equipmentIds = [...new Set(exercises.filter((e) => wanted.has(e.code.toUpperCase()) && e.equipment_id).map((e) => e.equipment_id as string))];
       return { equipmentIds, equipment: output.equipment.slice(0, 300), error: null };
     } catch (err) {
+      if (err instanceof Error && err.message.startsWith("aiModels.")) return fail(i18n.getFixedT(data.language)(err.message as "aiModels.unavailable"));
       const { APICallError } = await import("ai");
       if (APICallError.isInstance(err)) {
         let message = err.message;

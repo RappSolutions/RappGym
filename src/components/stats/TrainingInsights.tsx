@@ -1,4 +1,8 @@
 import { useUserView } from "@/lib/user-view";
+import { useIsAdmin } from "@/lib/roles";
+import { AiModelSelect } from "@/components/shared/AiModelSelect";
+import { aiCatalogueQuery } from "@/lib/ai-models";
+import { estimateUsage, formatAiCost } from "@/lib/ai-cost";
 import { useEffect, useId, useState } from "react";
 import { appConfig } from "@/config";
 import { useBlocker } from "@tanstack/react-router";
@@ -57,6 +61,9 @@ export function TrainingInsights(props: TrainingInsightsProps) {
   const { exercises, hasLog } = props;
   const { t, language, localize } = useLanguage();
   const { readOnly } = useUserView();
+  const { isAdmin } = useIsAdmin();
+  const [modelId, setModelId] = useState<string>();
+  const { data: catalogue } = useQuery(aiCatalogueQuery);
   const queryClient = useQueryClient();
   const generate = useServerFn(getTrainingInsights);
   const fetchQuota = useServerFn(getMyAiQuota);
@@ -111,6 +118,7 @@ export function TrainingInsights(props: TrainingInsightsProps) {
     today: string;
     question: string;
     request: ReturnType<typeof trainingRequestSchema.parse>;
+    receipt: { modelId: string; modelName: string; inputTokens: number | null; outputTokens: number | null; costUsd: number | null } | undefined;
   } | null>(null);
 
   async function analyze() {
@@ -141,7 +149,7 @@ export function TrainingInsights(props: TrainingInsightsProps) {
         const gymId = mode === "plan" ? requestGym : getSelectedGym();
         const today = todayISO();
         const request = parsed.data;
-        const response = await generate({ data: { language, gymId, today, request }, signal: controller.signal });
+        const response = await generate({ data: { language, gymId, today, request, ...(isAdmin && modelId ? { modelId } : {}) }, signal: controller.signal });
         if (controller.signal.aborted) return null;
         await queryClient.invalidateQueries({ queryKey: ["ai-history"] });
         if (response.insights && response.generatedAt) {
@@ -154,6 +162,7 @@ export function TrainingInsights(props: TrainingInsightsProps) {
             today,
             question: request.question,
             request,
+            receipt: response.receipt,
           };
           setResult(next);
           setSelectedId(next.id);
@@ -225,6 +234,7 @@ export function TrainingInsights(props: TrainingInsightsProps) {
             request: current.request,
             insights: current.insights,
             generated_at: current.generatedAt,
+            ...(current.receipt ? { model_id: current.receipt.modelId, model: current.receipt.modelName, input_tokens: current.receipt.inputTokens, output_tokens: current.receipt.outputTokens, cost_usd: current.receipt.costUsd } : {}),
           })
           .select("id")
           .single();
@@ -324,6 +334,8 @@ export function TrainingInsights(props: TrainingInsightsProps) {
       </ul>
     );
   }
+  const estimatedModel = catalogue?.models.find((m) => m.id === (isAdmin && modelId ? modelId : catalogue.active.find((a) => a.purpose === "text")?.model_id));
+  const usageEstimate = estimateUsage(mode, history.map((h) => ({ mode: h.request.mode, inputTokens: h.inputTokens, outputTokens: h.outputTokens })));
   return (
     <section
       className="space-y-4 border-t border-border pt-5"
@@ -503,6 +515,8 @@ export function TrainingInsights(props: TrainingInsightsProps) {
             {t("trainingInsights.workoutsAndDaysAreOptional")}
           </p>
         )}
+        {isAdmin && <AiModelSelect purpose="text" {...(modelId ? { value: modelId } : {})} onChange={setModelId} disabled={busy} />}
+        {estimatedModel && <p className="text-xs text-muted-foreground">{formatAiCost(estimatedModel, usageEstimate.input, usageEstimate.output, language, true)}</p>}
         <Button type="submit" disabled={readOnly || busy || (mode !== "plan" && !hasLog) || !quotaOk} className="w-full sm:w-auto">
           {busy ? (
             <LoaderCircle className="size-4 animate-spin motion-reduce:animate-none" />
