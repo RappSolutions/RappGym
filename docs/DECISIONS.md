@@ -77,6 +77,7 @@ Every rule from those files is kept below; rules contradicted by the current cod
 - Successful requests and full answers are persisted in owner-scoped `training_ai_history` (insert-only for users – quota cannot be reset). Unique history/workout/exercise links make individual and bulk acceptance idempotent without overwriting completed work.
 - Custom requests are validated and multi-workout plans normalized in a shared pure module; cached results scoped by request, language and location. Plans carry optional `startDate` and use the chosen location (name/description as untrusted context).
 - Plan form prefills workout count, days and session length from the latest plan request; otherwise `appConfig.ai.planDefaults` (1 / 1 / 45 min).
+- Plan count edits reconcile workouts ≤ days on blur by adjusting the other field; session length uses configured preset buttons only (including 120), with unsupported prefills unselected – avoid invalid combinations and unnecessary typing.
 - Optional training background in owner-scoped `training_profiles`, separate from OAuth identity and goals; passed (incl. pace) to explicit AI calls as untrusted user-reported context when `use_for_ai`.
 - Approximate age derived at request time from birth year; never inferred from a legacy age.
 - Soft goals in owner-scoped `training_goals`, passed to AI as untrusted data.

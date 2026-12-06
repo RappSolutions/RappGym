@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
-import { normalizeTrainingPlan, planFormPrefill, planStartDate, plannedWorkoutDate, trainingRequestSchema, trainingResultSections } from "@/lib/training-request";
+import { normalizeTrainingPlan, planFormPrefill, planStartDate, plannedWorkoutDate, reconcilePlanCounts, selectedSessionMinutes, trainingRequestSchema, trainingResultSections } from "@/lib/training-request";
+import { appConfig } from "@/config";
 import type { TrainingInsights } from "@/lib/training-insights-schema";
 
 const suggestion = { code: "DB-EX", phase: "main" as const, sets: 2, reps: 12, load: "15", reason: "" };
@@ -55,7 +56,7 @@ d2("long sessions", () => {
       { mode: "plan", question: "", workoutCount: 1, periodDays: 1, sessionMinutes: 75, purpose: "", startDate: null },
       ex.map((e) => e.code),
     );
-    e2(out.workouts[0]!.exercises).toHaveLength(10);
+    e2(out.workouts[0]?.exercises).toHaveLength(10);
   });
 });
 
@@ -80,5 +81,27 @@ describe("planFormPrefill", () => {
   it("uses the newest plan request", () => {
     const rows = [{ mode: "summary" }, { mode: "plan", workoutCount: 5, periodDays: 6, sessionMinutes: 60 }, { mode: "plan", workoutCount: 2, periodDays: 2, sessionMinutes: 30 }];
     expect(planFormPrefill(rows, d)).toEqual({ workoutCount: "5", periodDays: "6", sessionMinutes: "60" });
+  });
+});
+
+describe("plan field reconciliation", () => {
+  it("raises days to match an increased workout count", () => {
+    expect(reconcilePlanCounts("5", "3", "workoutCount")).toEqual({ workoutCount: "5", periodDays: "5" });
+  });
+  it("lowers workouts to match decreased days", () => {
+    expect(reconcilePlanCounts("5", "2", "periodDays")).toEqual({ workoutCount: "2", periodDays: "2" });
+  });
+  it("keeps compatible counts and optional empty fields unchanged", () => {
+    expect(reconcilePlanCounts("3", "7", "workoutCount")).toEqual({ workoutCount: "3", periodDays: "7" });
+    expect(reconcilePlanCounts("", "2", "periodDays")).toEqual({ workoutCount: "", periodDays: "2" });
+    expect(reconcilePlanCounts("3", "", "workoutCount")).toEqual({ workoutCount: "3", periodDays: "" });
+  });
+  it("offers only the seven approved session lengths including 120 minutes", () => {
+    expect(appConfig.ai.sessionMinutesOptions).toEqual([15, 30, 45, 60, 75, 90, 120]);
+    expect(selectedSessionMinutes("120", appConfig.ai.sessionMinutesOptions)).toBe("120");
+  });
+  it("leaves unsupported prefilled lengths unselected", () => {
+    expect(selectedSessionMinutes("100", appConfig.ai.sessionMinutesOptions)).toBe("");
+    expect(selectedSessionMinutes("45", appConfig.ai.sessionMinutesOptions)).toBe("45");
   });
 });

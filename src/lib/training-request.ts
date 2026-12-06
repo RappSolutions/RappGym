@@ -15,6 +15,22 @@ export const trainingRequestSchema = z.object({
 
 export type TrainingRequest = z.infer<typeof trainingRequestSchema>;
 
+/** Reconcile optional counts only when the edited field loses focus. */
+export function reconcilePlanCounts(workoutCount: string, periodDays: string, edited: "workoutCount" | "periodDays") {
+  const count = Number(workoutCount);
+  const days = Number(periodDays);
+  if (Number.isInteger(count) && count > 0 && Number.isInteger(days) && days > 0 && count > days) {
+    return edited === "workoutCount"
+      ? { workoutCount, periodDays: workoutCount }
+      : { workoutCount: periodDays, periodDays };
+  }
+  return { workoutCount, periodDays };
+}
+
+export function selectedSessionMinutes(value: string, options: readonly number[]) {
+  return options.some((minutes) => String(minutes) === value) ? value : "";
+}
+
 export function trainingResultSections(mode: TrainingRequest["mode"]) {
   return { analysis: mode === "summary", plan: mode === "plan" };
 }

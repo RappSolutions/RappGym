@@ -28,6 +28,8 @@ import {
   trainingRequestSchema,
   trainingResultSections,
   planFormPrefill,
+  reconcilePlanCounts,
+  selectedSessionMinutes,
 } from "@/lib/training-request";
 import { getTrainingInsights } from "@/lib/training-insights.functions";
 import type { Exercise } from "@/lib/gym";
@@ -80,7 +82,12 @@ export function TrainingInsights(props: TrainingInsightsProps) {
   const [workoutCount, setWorkoutCount] = useState(prefill.workoutCount);
   const [periodDays, setPeriodDays] = useState(prefill.periodDays);
   const [purpose, setPurpose] = useState("");
-  const [minutes, setMinutes] = useState(prefill.sessionMinutes);
+  const [minutes, setMinutes] = useState(() => selectedSessionMinutes(prefill.sessionMinutes, appConfig.ai.sessionMinutesOptions));
+  function reconcileCounts(edited: "workoutCount" | "periodDays") {
+    const next = reconcilePlanCounts(workoutCount, periodDays, edited);
+    setWorkoutCount(next.workoutCount);
+    setPeriodDays(next.periodDays);
+  }
   const { data: gyms } = useSuspenseQuery(gymsQuery);
   const [planGym, setPlanGym] = useState<string | null | undefined>(undefined);
   const [startDate, setStartDate] = useState("");
@@ -196,7 +203,7 @@ export function TrainingInsights(props: TrainingInsightsProps) {
     setWorkoutCount(r.workoutCount ? String(r.workoutCount) : "");
     setPeriodDays(r.periodDays ? String(r.periodDays) : "");
     setPurpose(r.purpose ?? "");
-    setMinutes(r.sessionMinutes ? String(r.sessionMinutes) : "");
+    setMinutes(selectedSessionMinutes(r.sessionMinutes ? String(r.sessionMinutes) : "", appConfig.ai.sessionMinutesOptions));
     setStartDate("");
     window.scrollTo({ top: 0, behavior: "smooth" });
   }
@@ -397,7 +404,7 @@ export function TrainingInsights(props: TrainingInsightsProps) {
           </div>
         )}
         {mode === "plan" && (
-          <div className="grid grid-cols-2 gap-3 sm:grid-cols-[7rem_7rem_minmax(0,1fr)]">
+          <div className="grid grid-cols-2 items-end gap-3 sm:grid-cols-[7rem_7rem_minmax(0,1fr)]">
             <div className="space-y-1">
               <label htmlFor={`${id}-count`} className="text-sm font-medium">
                 {t("trainingInsights.workouts")}
@@ -411,6 +418,7 @@ export function TrainingInsights(props: TrainingInsightsProps) {
                 value={workoutCount}
                 disabled={busy}
                 onChange={(event) => setWorkoutCount(event.target.value)}
+                onBlur={() => reconcileCounts("workoutCount")}
               />
             </div>
             <div className="space-y-1">
@@ -426,6 +434,7 @@ export function TrainingInsights(props: TrainingInsightsProps) {
                 value={periodDays}
                 disabled={busy}
                 onChange={(event) => setPeriodDays(event.target.value)}
+                onBlur={() => reconcileCounts("periodDays")}
               />
             </div>
             <div className="col-span-2 space-y-1 sm:col-span-1">
@@ -445,11 +454,11 @@ export function TrainingInsights(props: TrainingInsightsProps) {
         )}
         {mode === "plan" && (
           <div className="space-y-1">
-            <label htmlFor={`${id}-minutes`} className="text-sm font-medium">
+            <p id={`${id}-minutes-label`} className="text-sm font-medium">
               {t("trainingInsights.approximateLengthPerWorkoutMin")}
-            </label>
-            <div className="flex flex-wrap gap-2">
-              {[15, 30, 45, 60, 75, 90].map((m) => (
+            </p>
+            <div role="group" aria-labelledby={`${id}-minutes-label`} className="flex flex-wrap gap-2">
+              {appConfig.ai.sessionMinutesOptions.map((m) => (
                 <Button
                   key={m}
                   type="button"
@@ -462,18 +471,6 @@ export function TrainingInsights(props: TrainingInsightsProps) {
                   {m}
                 </Button>
               ))}
-              <Input
-                id={`${id}-minutes`}
-                type="number"
-                min={5}
-                max={240}
-                step={5}
-                placeholder={t("trainingInsights.other")}
-                value={minutes}
-                disabled={busy}
-                onChange={(event) => setMinutes(event.target.value)}
-                className="h-9 w-24"
-              />
             </div>
           </div>
         )}

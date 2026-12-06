@@ -1,4 +1,5 @@
 # Roadmap
+- [x] Align AI planning fields, reconcile workouts/days on blur, and replace free-text session length with configured presets through 120 minutes (Lean; no browser verification).
 - [x] Foundry + Lovable AI: normalized read-only model catalogue, admin global/request selection, all three server AI flows, per-model pricing, untouched legacy history (Lean; no browser verification).
 - [x] Apply DOC_CORRECTIONS A–C: reviewed docs, AGENTS pointers, README and LAUNCH corrections; preserve LOVABLE block and leave D unchanged.
 - [x] Persist local stopwatch drafts in LogSheet and CircuitRunner; 12 targeted tests passed, no Playwright.
