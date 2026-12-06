@@ -8,6 +8,7 @@ const brandColors = {
 
 // Central app tunables. Plain literals so values stay easy to change and review.
 export const appConfig = {
+  language: { default: "en" }, // Default language when no explicit language is supplied or saved.
   /** Home page playlist link; name and URL only, nothing fetched from Spotify. */
   spotifyPlaylist: { name: "RappGym", url: "https://open.spotify.com/playlist/10rf2lR4V9T9HX87sKuaxB" },
   brand: { colors: brandColors }, // Brand palette shared by app chrome and derived defaults.

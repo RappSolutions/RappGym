@@ -1,4 +1,5 @@
 import i18next from "i18next";
+import { appConfig } from "@/config/app-config";
 import sv from "@/locales/sv.json";
 import { z } from "zod";
 
@@ -6,6 +7,7 @@ const localeFiles = import.meta.glob<{ default: typeof sv }>("../locales/*.json"
 export const resources = Object.fromEntries(Object.entries(localeFiles).map(([path, module]) => [path.split("/").at(-1)?.replace(/\.json$/, "") ?? "", { translation: module.default }]));
 export const supportedLanguages = Object.keys(resources);
 export type Language = Extract<keyof typeof resources, string>;
+export const defaultLanguage = appConfig.language.default;
 export const languageCodeSchema = z.string().regex(/^[a-z]{2,3}(-[A-Za-z0-9]{2,8})*$/);
 
 declare module "i18next" {
@@ -20,7 +22,7 @@ export const i18n = i18next.createInstance();
 void i18n.init({
   resources,
   defaultNS: "translation",
-  lng: "sv",
+  lng: defaultLanguage,
   fallbackLng: "en",
   supportedLngs: [...supportedLanguages],
   interpolation: { escapeValue: false },

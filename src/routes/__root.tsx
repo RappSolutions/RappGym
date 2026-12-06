@@ -129,7 +129,7 @@ function RootShell({ children }: { children: ReactNode }) {
   // Hydration is a hold too: its release grace bridges to the first route's own hold.
   useSplashHold(!hydrated);
   return (
-    <html lang="sv">
+    <html lang={appConfig.language.default}>
       <head>
         <HeadContent />
       </head>

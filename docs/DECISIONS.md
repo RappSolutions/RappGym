@@ -92,6 +92,7 @@ Every rule from those files is kept below; rules contradicted by the current cod
 - 2026-12-06: Image catalogue pricing is a configured USD-per-image estimate (seed 0.15 USD), not an invoice; text seed preserves the prior 1.25/10 USD-per-million estimate – owner edits provider/model prices in the catalogue.
 
 ## 8. Internationalization
+- Unspecified language defaults to English via appConfig.language.default across the provider, i18next, HTML, date helper and server validators; saved choices remain unchanged.
 - UI texts are i18next keys in `src/locales/{lang}.json`, typed from `sv.json`, fallback English; read via `useLanguage().t` or `i18n.getFixedT` on the server. Never inline sv/en pairs.
 - UI locales register through eager `import.meta.glob`; language metadata (native name, flag) comes from the `languages` table, code badge when no flag – adding a language needs a locale file and a `languages` row, no code edits.
 - Content: English on parent rows; other languages in composite-PK translation rows (`exercise_translations`, `category_translations`, `equipment_translations`) with parent CASCADE and `languages` FK. Missing or blank fields fall back to English; fallback never rewrites facts.

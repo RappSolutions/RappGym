@@ -1,5 +1,5 @@
 import { createContext, useContext, useEffect, useState, type ReactNode } from "react";
-import { i18n, supportedLanguages, type Language } from "./i18n-core";
+import { i18n, defaultLanguage, supportedLanguages, type Language } from "./i18n-core";
 import type { Exercise } from "./gym";
 import type { Translation } from "./exercise-refs";
 import { useQuery } from "@tanstack/react-query";
@@ -11,9 +11,9 @@ import { ChevronDown, Languages } from "lucide-react";
 import { DropdownMenu, DropdownMenuTrigger, DropdownMenuContent, DropdownMenuRadioGroup, DropdownMenuRadioItem, DropdownMenuSub, DropdownMenuSubTrigger, DropdownMenuSubContent } from "@/components/ui/dropdown-menu";
 
 export type { Language } from "./i18n-core";
-const LanguageContext = createContext<{ language: Language; setLanguage: (v: Language) => void }>({ language: "sv", setLanguage: () => {} });
+const LanguageContext = createContext<{ language: Language; setLanguage: (v: Language) => void }>({ language: defaultLanguage, setLanguage: () => {} });
 export function LanguageProvider({ children }: { children: ReactNode }) {
-  const [language, setLanguageState] = useState<Language>("sv");
+  const [language, setLanguageState] = useState<Language>(defaultLanguage);
   useEffect(() => { const stored = localStorage.getItem("gym-language"); const match = supportedLanguages.find((l) => l === stored); if (match) setLanguageState(match); }, []);
   useEffect(() => { document.documentElement.lang = language; void i18n.changeLanguage(language); }, [language]);
   const setLanguage = (v: Language) => { localStorage.setItem("gym-language", v); setLanguageState(v); };

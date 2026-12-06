@@ -2,12 +2,12 @@ import { createServerFn } from "@tanstack/react-start";
 import { assertUserViewWritable } from "@/lib/user-view-guard";
 import { z } from "zod";
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
-import { i18n, languageCodeSchema } from "@/lib/i18n-core";
+import { i18n, defaultLanguage, languageCodeSchema } from "@/lib/i18n-core";
 
 /** Generates one exercise illustration on explicit request and stores it in the caller's private folder. */
 export const generateExerciseImage = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
-  .inputValidator(z.object({ exerciseId: z.string().uuid(), wishes: z.string().max(1000).default(""), modelId: z.string().uuid().optional(), language: languageCodeSchema.default("sv") }))
+  .inputValidator(z.object({ exerciseId: z.string().uuid(), wishes: z.string().max(1000).default(""), modelId: z.string().uuid().optional(), language: languageCodeSchema.default(defaultLanguage) }))
   .handler(async ({ data, context }): Promise<{ path: string | null; error: string | null; costUsd?: number }> => {
     const { supabase, userId } = context;
     await assertUserViewWritable(supabase);

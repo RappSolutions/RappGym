@@ -1,5 +1,6 @@
 import { cleanup, fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { i18n } from "@/lib/i18n-core";
 import { TrainingInsights } from "@/components/stats/TrainingInsights";
 
 const { generate, viewState } = vi.hoisted(() => ({ generate: vi.fn(), viewState: { readOnly: false } }));
@@ -29,12 +30,12 @@ describe("TrainingInsights initial request mode", () => {
   it("cannot issue paid AI requests while viewing another user", () => {
     viewState.readOnly = true;
     render(<TrainingInsights exercises={[]} hasLog initialMode="plan" />);
-    fireEvent.click(screen.getByRole("button", { name: "Ge mig passförslag" }));
+    fireEvent.click(screen.getByRole("button", { name: i18n.getFixedT("en")("trainingInsights.suggestWorkouts") }));
     expect(generate).not.toHaveBeenCalled();
   });
   it("submits a plan when opened from the workout AI shortcut", async () => {
     render(<TrainingInsights exercises={[]} hasLog initialMode="plan" />);
-    fireEvent.click(screen.getByRole("button", { name: "Ge mig passförslag" }));
+    fireEvent.click(screen.getByRole("button", { name: i18n.getFixedT("en")("trainingInsights.suggestWorkouts") }));
     await waitFor(() => expect(generate).toHaveBeenCalledWith(expect.objectContaining({
       data: expect.objectContaining({ request: expect.objectContaining({ mode: "plan", question: "" }) }),
     })));
@@ -42,7 +43,7 @@ describe("TrainingInsights initial request mode", () => {
 
   it("defaults to planning without an initial mode", async () => {
     render(<TrainingInsights exercises={[]} hasLog />);
-    fireEvent.click(screen.getByRole("button", { name: "Ge mig passförslag" }));
+    fireEvent.click(screen.getByRole("button", { name: i18n.getFixedT("en")("trainingInsights.suggestWorkouts") }));
     await waitFor(() => expect(generate).toHaveBeenCalledWith(expect.objectContaining({
       data: expect.objectContaining({ request: expect.objectContaining({ mode: "plan" }) }),
     })));
@@ -50,8 +51,8 @@ describe("TrainingInsights initial request mode", () => {
 
   it("allows switching to analysis after opening in planning mode", async () => {
     render(<TrainingInsights exercises={[]} hasLog initialMode="plan" />);
-    fireEvent.click(screen.getByRole("button", { name: "Analys & frågor" }));
-    fireEvent.click(screen.getByRole("button", { name: "Analysera mina pass" }));
+    fireEvent.click(screen.getByRole("button", { name: i18n.getFixedT("en")("trainingInsights.analysisQuestions") }));
+    fireEvent.click(screen.getByRole("button", { name: i18n.getFixedT("en")("trainingInsights.analyzeMyWorkouts") }));
     await waitFor(() => expect(generate).toHaveBeenCalledWith(expect.objectContaining({
       data: expect.objectContaining({ request: expect.objectContaining({ mode: "summary" }) }),
     })));

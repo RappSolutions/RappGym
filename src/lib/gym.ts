@@ -1,4 +1,4 @@
-import { intlLocale, type Language } from "./i18n-core";
+import { defaultLanguage, intlLocale, type Language } from "./i18n-core";
 import { toLogEntry, type LogRow } from "@/lib/log-entry";
 export { toLogEntry };
 import { queryOptions, useQueryClient } from "@tanstack/react-query";
@@ -158,7 +158,7 @@ export function formatDate(iso: string) {
 }
 
 /** ISO 8601 date with the weekday appended, e.g. "2026-11-14 · lör". */
-export function formatDateWithWeekday(iso: string, language: Language = "sv") {
+export function formatDateWithWeekday(iso: string, language: Language = defaultLanguage) {
   const weekday = new Date(iso.slice(0, 10) + "T12:00:00").toLocaleDateString(intlLocale(language), { weekday: "short" });
   return `${formatDate(iso)} · ${weekday}`;
 }

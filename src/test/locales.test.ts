@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import sv from "@/locales/sv.json";
 import en from "@/locales/en.json";
-import { i18n, resources, supportedLanguages } from "@/lib/i18n-core";
+import { i18n, defaultLanguage, resources, supportedLanguages } from "@/lib/i18n-core";
 
 const flat = (o: object, p = ""): string[] => Object.entries(o).flatMap(([k, v]) => (typeof v === "object" && v ? flat(v, `${p}${k}.`) : [`${p}${k}`]));
 const leaves = (o: object, p = ""): [string, unknown][] => Object.entries(o).flatMap(([k, v]): [string, unknown][] =>
@@ -9,6 +9,11 @@ const leaves = (o: object, p = ""): [string, unknown][] => Object.entries(o).fla
 const tokens = (s: string, pattern: RegExp) => (s.match(pattern) ?? []).sort();
 
 describe("locale resources", () => {
+  it("defaults to English when no language is supplied", () => {
+    expect(defaultLanguage).toBe("en");
+    expect(i18n.options.lng).toBe("en");
+    expect(i18n.resolvedLanguage).toBe("en");
+  });
   it("registers every locale file automatically", () => {
     expect(supportedLanguages.length).toBeGreaterThan(0);
     expect(Object.keys(resources)).toEqual([...supportedLanguages]);
